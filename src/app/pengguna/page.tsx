@@ -1,8 +1,9 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import { CheckCircle2, Clock, Link2, RefreshCw, Shield, Trash2, Users } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import ResetPasswordModal from "@/components/ResetPasswordModal";
 
 type UserProfile = {
   id: string;
@@ -203,7 +204,13 @@ export default function PenggunaPage() {
                           <CheckCircle2 className="h-3 w-3" /> Setujui
                         </button>
                       )}
-                      <button
+                      <div className="inline-flex items-center justify-center gap-1.5">
+  <ResetPasswordModal
+    userId={u.id}
+    email={u.email}
+    studentName={u.full_name || u.email || "Akun"}
+  />
+  <button
                         type="button"
                         onClick={() => handleDelete(u.id, u.email)}
                         title="Hapus"
@@ -211,6 +218,7 @@ export default function PenggunaPage() {
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
+</div>
                     </div>
                   </td>
                 </tr>
