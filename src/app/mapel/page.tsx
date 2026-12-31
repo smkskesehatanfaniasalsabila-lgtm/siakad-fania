@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import { BookOpen, Plus, Printer, RefreshCw, Search, Trash2 } from "lucide-react";
@@ -26,7 +26,7 @@ export default function MapelPage() {
 
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
-  const [group, setGroup] = useState<"Umum" | "Kejuruan" | "Muatan Lokal">("Kejuruan");
+  const [group, setGroup] = useState<"Umum" | "Kejuruan" | "Muatan Lokal" | "Mapel Pilihan">("Kejuruan");
   const [major, setMajor] = useState("Semua Jurusan");
   const [jp, setJp] = useState(4);
   const [kktp, setKktp] = useState(75);
@@ -57,7 +57,7 @@ export default function MapelPage() {
     if (!code.trim() || !name.trim()) return;
     setSaving(true);
     try {
-      const cat = group === "Umum" ? "UMUM" : "KEJURUAN";
+      const cat = group === "Umum" ? "UMUM" : group === "Mapel Pilihan" ? "PILIHAN" : "KEJURUAN";
       const { error } = await supabase.from("md_subjects").insert({
         code: code.trim().toUpperCase(),
         name: name.trim(),
@@ -101,7 +101,7 @@ export default function MapelPage() {
     <div className="p-6 max-w-7xl mx-auto space-y-5">
       <PrintHeaderF4
         title="STRUKTUR MATA PELAJARAN"
-        subtitle="Tahun Ajaran 2026/2027 • Semester Genap"
+        subtitle="Tahun Ajaran 2026/2027 � Semester Genap"
       />
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 print:hidden">
@@ -168,12 +168,13 @@ export default function MapelPage() {
             <label className="block text-[11px] font-semibold text-slate-600 mb-1">Kelompok</label>
             <select
               value={group}
-              onChange={(e) => setGroup(e.target.value as "Umum" | "Kejuruan" | "Muatan Lokal")}
+              onChange={(e) => setGroup(e.target.value as "Umum" | "Kejuruan" | "Muatan Lokal" | "Mapel Pilihan")}
               className="w-full rounded-lg border border-slate-200 px-2.5 py-2 text-xs bg-white"
             >
               <option value="Umum">Umum</option>
               <option value="Kejuruan">Kejuruan</option>
               <option value="Muatan Lokal">Muatan Lokal</option>
+              <option value="Mapel Pilihan">Mapel Pilihan</option>
             </select>
           </div>
           <div>
@@ -235,7 +236,7 @@ export default function MapelPage() {
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          {["SEMUA", "Umum", "Kejuruan", "Muatan Lokal"].map((g) => (
+          {["SEMUA", "Umum", "Kejuruan", "Muatan Lokal", "Mapel Pilihan"].map((g) => (
             <button
               key={g}
               type="button"
