@@ -31,6 +31,9 @@ export default function SiswaPage() {
   const [majors, setMajors] = useState<Major[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [majorFilter, setMajorFilter] = useState("ALL");
+  const [classFilter, setClassFilter] = useState("ALL");
+  const [rombelOptions, setRombelOptions] = useState<string[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -54,6 +57,18 @@ export default function SiswaPage() {
     ]);
 
     setStudents((sData as unknown as Student[]) || []);
+    supabase
+      .from("md_rombels")
+      .select("name")
+      .order("name")
+      .then(({ data }) => {
+        if (data) {
+          const names = Array.from(
+            new Set(data.map((r: { name?: string | null }) => (r.name || "").trim()).filter(Boolean))
+          );
+          setRombelOptions(names);
+        }
+      })
     setMajors(mData || []);
     if (mData && mData.length > 0 && !majorId) {
       setMajorId(mData[0].id);
@@ -343,6 +358,34 @@ export default function SiswaPage() {
                 placeholder="Cari nama atau NISN..."
                 className="w-full rounded-xl border border-slate-200 pl-9 pr-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
               />
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                aria-label="Filter Jurusan"
+                value={majorFilter}
+                onChange={(e) => setMajorFilter(e.target.value)}
+                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-teal-500 focus:outline-none"
+              >
+                <option value="ALL">Semua Jurusan</option>
+                {majors.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.code} — {m.name}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label="Filter Kelas"
+                value={classFilter}
+                onChange={(e) => setClassFilter(e.target.value)}
+                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-teal-500 focus:outline-none"
+              >
+                <option value="ALL">Semua Kelas</option>
+                {rombelOptions.map((cls) => (
+                  <option key={cls} value={cls}>
+                    {cls}
+                  </option>
+                ))}
+              </select>
             </div>
             <span className="text-xs font-medium text-slate-500 inline-flex items-center gap-1.5">
               <Users className="h-4 w-4 text-teal-600" />
