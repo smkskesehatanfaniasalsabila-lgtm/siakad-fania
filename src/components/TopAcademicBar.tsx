@@ -1,82 +1,150 @@
 ﻿"use client";
 
 import { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
-import { CalendarDays, ChevronRight, LogOut, UserCircle2 } from "lucide-react";
+import { LogOut, UserCircle } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabase";
 
-const PAGE_LABELS: Record<string, string> = {
-  "/": "Dashboard",
-  "/siswa": "Data Siswa",
-  "/guru": "Data Guru",
-  "/jadwal": "Jadwal Blok",
-  "/presensi": "Presensi & Jurnal",
-  "/rapor": "E-Rapor",
-  "/transkrip": "Transkrip & Ijazah",
-  "/pkl": "PKL / DUDIKA",
+type SessionUser = {
+  name: string;
+  role: string;
+  avatar_url?: string | null;
+};
+
+const DEFAULT_USER: SessionUser = {
+  name: "Arvandi, S.Kep.",
+  role: "admin",
+  avatar_url: null,
 };
 
 export default function TopAcademicBar() {
-  const pathname = usePathname();
   const router = useRouter();
-  const [user, setUser] = useState<{ name: string; role: string }>({
-    name: "Arvandi, S.Kep.",
-    role: "ADMIN",
-  });
+  const [user, setUser] = useState<SessionUser>(DEFAULT_USER);
+  const [tahunAjaran, setTahunAjaran] = useState("2026/2027");
+  const [semester, setSemester] = useState("Genap");
+
+  const loadUserFromStorageAndDb = async () => {
+    let nextUser: SessionUser = { ...DEFAULT_USER };
+
+    try {
+      const raw = localStorage.getItem("siakad_user");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        nextUser = {
+          name: parsed?.name || parsed?.full_name || DEFAULT_USER.name,
+          role: String(parsed?.role || DEFAULT_USER.role).toLowerCase(),
+          avatar_url: parsed?.avatar_url ?? null,
+        };
+        setUser(nextUser);
+      }
+    } catch {}
+
+    const { data: authData } = await supabase.auth.getUser();
+    const authUser = authData?.user;
+    if (!authUser) return;
+
+    const { data: profile } = await supabase
+      .from("user_profiles")
+      .select("full_name, role, avatar_url")
+      .eq("id", authUser.id)
+      .single();
+
+    if (profile) {
+      nextUser = {
+        name: profile.full_name || authUser.user_metadata?.full_name || nextUser.name,
+        role: String(profile.role || nextUser.role).toLowerCase(),
+        avatar_url: profile.avatar_url ?? nextUser.avatar_url ?? null,
+      };
+      setUser(nextUser);
+      try {
+        localStorage.setItem(
+          "siakad_user",
+          JSON.stringify({
+            id: authUser.id,
+            email: authUser.email,
+            name: nextUser.name,
+            role: nextUser.role,
+            avatar_url: nextUser.avatar_url,
+          })
+        );
+      } catch {}
+    }
+  };
 
   useEffect(() => {
+    loadUserFromStorageAndDb();
+
+    supabase
+      .from("app_settings")
+      .select("tahun_ajaran, semester")
+      .eq("id", 1)
+      .single()
+      .then(({ data }) => {
+        if (data?.tahun_ajaran) setTahunAjaran(data.tahun_ajaran);
+        if (data?.semester) setSemester(data.semester);
+      });
+
+    const handleSync = () => {
+      loadUserFromStorageAndDb();
+    };
+
+    window.addEventListener("storage", handleSync);
+    window.addEventListener("siakad_user_updated", handleSync);
+
+    return () => {
+      window.removeEventListener("storage", handleSync);
+      window.removeEventListener("siakad_user_updated", handleSync);
+    };
+  }, []);
+
+  const handleLogout = async () => {
     try {
-      const saved = localStorage.getItem("siakad_user");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed?.name && parsed?.role) setUser({ name: parsed.name, role: parsed.role });
-      }
-    } catch {
-      // Abaikan jika JSON tidak valid
-    }
-  }, [pathname]);
-
-  if (pathname === "/login") return null;
-
-  const currentLabel = PAGE_LABELS[pathname] || pathname.replace("/", "").toUpperCase() || "Dashboard";
-
-  const handleLogout = () => {
-    localStorage.removeItem("siakad_user");
+      localStorage.removeItem("siakad_user");
+    } catch {}
+    await supabase.auth.signOut();
     router.push("/login");
   };
 
   return (
-    <header className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-slate-200 bg-white/90 backdrop-blur px-6 py-3 print:hidden">
-      {/* Breadcrumb */}
-      <div className="flex items-center gap-1.5 text-xs text-slate-500">
-        <span className="font-medium text-slate-400">Beranda</span>
-        <ChevronRight className="h-3.5 w-3.5 text-slate-300" />
-        <span className="font-medium text-slate-400">Akademik</span>
-        <ChevronRight className="h-3.5 w-3.5 text-slate-300" />
-        <span className="font-semibold text-slate-800">{currentLabel}</span>
+    <header className="h-14 bg-white border-b border-slate-200 px-4 lg:px-6 flex items-center justify-between gap-3 print:hidden">
+      <div className="text-[11px] text-slate-400 truncate">
+        Beranda <span className="mx-1">&rsaquo;</span> Akademik
       </div>
 
-      {/* Periode Aktif & Profil */}
-      <div className="flex items-center gap-3">
-        <div className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-semibold text-emerald-700">
-          <CalendarDays className="h-3.5 w-3.5" />
-          TA 2026/2027 • Semester Genap
-        </div>
+      <div className="flex items-center gap-3 shrink-0">
+        <span className="hidden sm:inline-flex items-center rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
+          TA {tahunAjaran} &bull; Semester {semester}
+        </span>
 
-        <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
-          <UserCircle2 className="h-7 w-7 text-slate-400" />
-          <div className="hidden md:block leading-tight">
-            <p className="text-xs font-semibold text-slate-800">{user.name}</p>
-            <p className="text-[10px] font-medium text-emerald-600">{user.role}</p>
+        <button
+          type="button"
+          onClick={() => router.push("/profil")}
+          className="flex items-center gap-2 text-left hover:bg-slate-50 rounded-lg px-2 py-1 transition-colors"
+          title="Buka Profil & Keamanan Akun"
+        >
+          {user.avatar_url ? (
+            <img
+              src={user.avatar_url}
+              alt={user.name}
+              className="h-7 w-7 rounded-full object-cover border border-slate-200"
+            />
+          ) : (
+            <UserCircle className="h-7 w-7 text-slate-400" />
+          )}
+          <div className="leading-tight">
+            <div className="text-xs font-semibold text-slate-800">{user.name}</div>
+            <div className="text-[10px] text-slate-400">{user.role}</div>
           </div>
-          <button
-            type="button"
-            onClick={handleLogout}
-            title="Keluar"
-            className="ml-1 rounded-lg p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-          >
-            <LogOut className="h-4 w-4" />
-          </button>
-        </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+          title="Keluar"
+        >
+          <LogOut className="h-4 w-4" />
+        </button>
       </div>
     </header>
   );

@@ -17,6 +17,7 @@ export default function AppShell({
   const [authorized, setAuthorized] = useState(false);
 
   useEffect(() => {
+    const onUserUpdated = () => { window.dispatchEvent(new Event("storage")); }; window.addEventListener("siakad_user_updated", onUserUpdated);
     if (pathname === "/login") {
       setAuthorized(true);
       return;
@@ -59,3 +60,5 @@ export default function AppShell({
     </div>
   );
 }
+
+

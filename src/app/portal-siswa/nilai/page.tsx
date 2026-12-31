@@ -1,0 +1,121 @@
+﻿"use client";
+
+import { useEffect, useState } from "react";
+import { Award, Printer } from "lucide-react";
+import { supabase } from "@/lib/supabase";
+import PrintHeaderF4 from "@/components/PrintHeaderF4";
+import PrintSignatureF4 from "@/components/PrintSignatureF4";
+
+type GradeRow = { subject_code: string; tugas: number; uts: number; uas: number };
+
+function getPredicate(score: number) {
+  if (score >= 90) return { grade: "A", label: "Sangat Baik" };
+  if (score >= 80) return { grade: "B", label: "Baik" };
+  if (score >= 70) return { grade: "C", label: "Cukup" };
+  return { grade: "D", label: "Perlu Bimbingan" };
+}
+
+export default function NilaiSiswaPage() {
+  const [userName, setUserName] = useState("Peserta Didik");
+  const [grades, setGrades] = useState<GradeRow[]>([]);
+  const [subjectNames, setSubjectNames] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const load = async () => {
+      setLoading(true);
+      const { data: authData } = await supabase.auth.getUser();
+      const user = authData?.user;
+      if (user) {
+        const { data: profile } = await supabase
+          .from("user_profiles")
+          .select("full_name, student_id")
+          .eq("id", user.id)
+          .single();
+
+        if (profile?.full_name) setUserName(profile.full_name);
+        const targetId = profile?.student_id || user.id;
+
+        const [grRes, subRes] = await Promise.all([
+          supabase.from("tr_grades").select("subject_code, tugas, uts, uas").eq("student_id", targetId),
+          supabase.from("md_subjects").select("code, name"),
+        ]);
+        setGrades(grRes.data || []);
+        const map: Record<string, string> = {};
+        (subRes.data || []).forEach((s) => (map[s.code] = s.name));
+        setSubjectNames(map);
+      }
+      setLoading(false);
+    };
+    load();
+  }, []);
+
+  return (
+    <div className="p-6 max-w-6xl mx-auto space-y-5">
+      <PrintHeaderF4 title="KARTU HASIL STUDI (KHS) / E-RAPOR" subtitle={`Peserta Didik: ${userName}`} />
+
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 print:hidden">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
+            <Award className="h-6 w-6 text-emerald-600" />
+            Nilai E-Rapor (KHS)
+          </h1>
+          <p className="text-sm text-slate-500 mt-0.5">Daftar nilai tugas, UTS, UAS, dan predikat hasil belajar.</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white"
+        >
+          <Printer className="h-3.5 w-3.5" />
+          Download PDF / Cetak F4
+        </button>
+      </div>
+
+      <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto print:border-0">
+        <table className="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr className="bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-600">
+              <th className="py-3 px-4 border-r border-slate-100">Kode</th>
+              <th className="py-3 px-4 border-r border-slate-100">Mata Pelajaran</th>
+              <th className="py-3 px-4 text-center border-r border-slate-100">Tugas (30%)</th>
+              <th className="py-3 px-4 text-center border-r border-slate-100">UTS (30%)</th>
+              <th className="py-3 px-4 text-center border-r border-slate-100">UAS (40%)</th>
+              <th className="py-3 px-4 text-center border-r border-slate-100">Nilai Akhir</th>
+              <th className="py-3 px-4 text-center">Predikat</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {loading ? (
+              <tr><td colSpan={7} className="py-10 text-center text-slate-400">Memuat nilai...</td></tr>
+            ) : grades.length === 0 ? (
+              <tr><td colSpan={7} className="py-10 text-center text-slate-400">Belum ada nilai yang dipublikasikan.</td></tr>
+            ) : (
+              grades.map((g) => {
+                const akhir = Math.round(Number(g.tugas) * 0.3 + Number(g.uts) * 0.3 + Number(g.uas) * 0.4);
+                const pred = getPredicate(akhir);
+                return (
+                  <tr key={g.subject_code} className="hover:bg-slate-50/70">
+                    <td className="py-2.5 px-4 font-mono font-semibold text-emerald-700 border-r border-slate-100">{g.subject_code}</td>
+                    <td className="py-2.5 px-4 font-medium text-slate-900 border-r border-slate-100">{subjectNames[g.subject_code] || g.subject_code}</td>
+                    <td className="py-2.5 px-4 text-center border-r border-slate-100">{g.tugas}</td>
+                    <td className="py-2.5 px-4 text-center border-r border-slate-100">{g.uts}</td>
+                    <td className="py-2.5 px-4 text-center border-r border-slate-100">{g.uas}</td>
+                    <td className="py-2.5 px-4 text-center font-bold text-slate-900 border-r border-slate-100">{akhir}</td>
+                    <td className="py-2.5 px-4 text-center">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">
+                        {pred.grade} ({pred.label})
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <PrintSignatureF4 />
+    </div>
+  );
+}

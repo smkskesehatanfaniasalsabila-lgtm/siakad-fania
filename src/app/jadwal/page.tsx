@@ -26,6 +26,15 @@ const ROMBELS = [
 ];
 
 export default function JadwalPage() {
+  const [isSiswa, setIsSiswa] = useState(false);
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("siakad_user");
+      if (raw && String(JSON.parse(raw)?.role).toUpperCase() === "SISWA") {
+        setIsSiswa(true);
+      }
+    } catch {}
+  }, []);
   const [items, setItems] = useState<Schedule[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -359,7 +368,7 @@ export default function JadwalPage() {
                   <th className="px-4 py-3 print:border print:border-black print:py-2">Kelas</th>
                   <th className="px-4 py-3 print:border print:border-black print:py-2">Mata Pelajaran</th>
                   <th className="px-4 py-3 print:border print:border-black print:py-2">Guru / Ruang</th>
-                  <th className="print:hidden px-4 py-3 text-right">Aksi</th>
+                  {!isSiswa && <th className="print:hidden px-4 py-3 text-right">Aksi</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 print:divide-black">
@@ -438,4 +447,5 @@ export default function JadwalPage() {
     </main>
   );
 }
+
 
