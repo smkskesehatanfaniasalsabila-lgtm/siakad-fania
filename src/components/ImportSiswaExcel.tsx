@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useRef, useState } from "react";
 import * as XLSX from "xlsx";
@@ -14,11 +14,25 @@ type ImportSiswaExcelProps = {
   onSuccess?: () => void;
 };
 
+type StudentPayload = {
+  full_name: string;
+  nisn: string | null;
+  nipd: string | null;
+  gender: string;
+  rombel_name: string | null;
+  major_name: string | null;
+  birth_place: string | null;
+  birth_date: string | null;
+  religion: string | null;
+  phone: string | null;
+  email: string | null;
+  status: string;
+};
+
 export default function ImportSiswaExcel({ onSuccess }: ImportSiswaExcelProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
 
-  // 1. Download Template Excel siap pakai
   const handleDownloadTemplate = () => {
     const templateData = [
       {
@@ -38,17 +52,8 @@ export default function ImportSiswaExcel({ onSuccess }: ImportSiswaExcelProps) {
 
     const worksheet = XLSX.utils.json_to_sheet(templateData);
     worksheet["!cols"] = [
-      { wch: 28 },
-      { wch: 15 },
-      { wch: 15 },
-      { wch: 10 },
-      { wch: 12 },
-      { wch: 26 },
-      { wch: 18 },
-      { wch: 24 },
-      { wch: 12 },
-      { wch: 16 },
-      { wch: 24 },
+      { wch: 28 }, { wch: 15 }, { wch: 15 }, { wch: 10 }, { wch: 12 },
+      { wch: 26 }, { wch: 18 }, { wch: 24 }, { wch: 12 }, { wch: 16 }, { wch: 24 },
     ];
 
     const workbook = XLSX.utils.book_new();
@@ -56,7 +61,6 @@ export default function ImportSiswaExcel({ onSuccess }: ImportSiswaExcelProps) {
     XLSX.writeFile(workbook, "Template_Import_Siswa_Fania_Salsabila.xlsx");
   };
 
-  // 2. Proses Upload & Import ke Supabase
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -74,61 +78,126 @@ export default function ImportSiswaExcel({ onSuccess }: ImportSiswaExcelProps) {
 
       if (rows.length === 0) {
         alert("File Excel kosong!");
-        setLoading(false);
         return;
       }
 
-      const payload = rows
-        .filter((row) => {
-          const nama = String(row["Nama Lengkap"] || row["Nama"] || "").trim();
-          return nama !== "" && !nama.toLowerCase().startsWith("contoh:");
-        })
-        .map((row) => {
-          const rombel = String(row["Rombel"] || row["Rombel Saat Ini"] || "").trim();
-          let major = String(row["Jurusan"] || "").trim();
-          if (!major && rombel) {
-            const r = rombel.toUpperCase();
-            if (r.includes("AK") || r.includes("TLM")) major = "Teknik Laboratorium Medik";
-            else if (r.includes("FAR")) major = "Teknologi Farmasi";
-            else if (r.includes("KEP")) major = "Layanan Kesehatan";
+      const seenInFile = new Set<string>();
+      let skippedFileDuplicate = 0;
+
+      const parsed: StudentPayload[] = [];
+      for (const row of rows) {
+        const nama = String(row["Nama Lengkap"] || row["Nama"] || "").trim();
+        if (!nama || nama.toLowerCase().startsWith("contoh:")) continue;
+
+        const nisn = String(row["NISN"] || "").trim() || null;
+        if (nisn) {
+          if (seenInFile.has(nisn)) {
+            skippedFileDuplicate++;
+            continue;
           }
+          seenInFile.add(nisn);
+        }
 
-          const rawDate = String(
-            row["Tanggal Lahir (YYYY-MM-DD)"] || row["Tanggal Lahir"] || ""
-          ).trim();
-          const validDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : null;
+        const rombel = String(row["Rombel"] || row["Rombel Saat Ini"] || "").trim();
+        let major = String(row["Jurusan"] || "").trim();
+        if (!major && rombel) {
+          const r = rombel.toUpperCase();
+          if (r.includes("AK") || r.includes("TLM")) major = "Teknik Laboratorium Medik";
+          else if (r.includes("FAR")) major = "Teknologi Farmasi";
+          else if (r.includes("KEP")) major = "Layanan Kesehatan";
+        }
 
-          return {
-            full_name: String(row["Nama Lengkap"] || row["Nama"] || "").trim(),
-            nisn: String(row["NISN"] || "").trim() || null,
-            nipd: String(row["NIPD"] || "").trim() || null,
-            gender: String(row["JK (L/P)"] || row["JK"] || "P").trim().toUpperCase(),
-            rombel_name: rombel || null,
-            major_name: major || null,
-            birth_place: String(row["Tempat Lahir"] || "").trim() || null,
-            birth_date: validDate,
-            religion: String(row["Agama"] || "Islam").trim() || null,
-            phone: String(row["No HP"] || row["HP"] || "").trim() || null,
-            email: String(row["Email"] || row["E-Mail"] || "").trim() || null,
-            status: "AKTIF",
-          };
+        const rawDate = String(
+          row["Tanggal Lahir (YYYY-MM-DD)"] || row["Tanggal Lahir"] || ""
+        ).trim();
+        const validDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : null;
+
+        parsed.push({
+          full_name: nama,
+          nisn,
+          nipd: String(row["NIPD"] || "").trim() || null,
+          gender: String(row["JK (L/P)"] || row["JK"] || "P").trim().toUpperCase(),
+          rombel_name: rombel || null,
+          major_name: major || null,
+          birth_place: String(row["Tempat Lahir"] || "").trim() || null,
+          birth_date: validDate,
+          religion: String(row["Agama"] || "Islam").trim() || null,
+          phone: String(row["No HP"] || row["HP"] || "").trim() || null,
+          email: String(row["Email"] || row["E-Mail"] || "").trim() || null,
+          status: "AKTIF",
         });
+      }
+
+      if (parsed.length === 0) {
+        alert("Tidak ada baris siswa valid yang ditemukan.");
+        return;
+      }
+
+      // Ambil NISN yang sudah ada di DB agar tidak dimasukkan ulang
+      const existingNisn = new Set<string>();
+      const nisnList = parsed.map((p) => p.nisn).filter((n): n is string => Boolean(n));
+
+      for (let i = 0; i < nisnList.length; i += 200) {
+        const chunk = nisnList.slice(i, i + 200);
+        const { data: existingRows, error: fetchErr } = await supabase
+          .from("md_students")
+          .select("nisn")
+          .in("nisn", chunk);
+
+        if (fetchErr) throw fetchErr;
+        for (const r of existingRows || []) {
+          if (r.nisn) existingNisn.add(String(r.nisn).trim());
+        }
+      }
+
+      let skippedExistingDb = 0;
+      const payload = parsed.filter((student) => {
+        if (student.nisn && existingNisn.has(student.nisn)) {
+          skippedExistingDb++;
+          return false;
+        }
+        return true;
+      });
 
       if (payload.length === 0) {
-        alert("Tidak ada baris siswa valid yang ditemukan. Pastikan kolom 'Nama Lengkap' terisi.");
-        setLoading(false);
+        alert(
+          `Tidak ada siswa baru untuk diimpor.\nSudah ada di DB (NISN sama): ${skippedExistingDb}\nDuplikat di file: ${skippedFileDuplicate}`
+        );
         return;
       }
 
-      // Insert per batch 100 baris agar stabil
-      for (let i = 0; i < payload.length; i += 100) {
-        const batch = payload.slice(i, i + 100);
+      let insertedCount = 0;
+      const failedRows: string[] = [];
+
+      for (let i = 0; i < payload.length; i += 50) {
+        const batch = payload.slice(i, i + 50);
         const { error } = await supabase.from("md_students").insert(batch);
-        if (error) throw error;
+
+        if (!error) {
+          insertedCount += batch.length;
+          continue;
+        }
+
+        for (const student of batch) {
+          const { error: rowErr } = await supabase.from("md_students").insert([student]);
+          if (rowErr) {
+            failedRows.push(`${student.full_name} (${student.nisn || "-"}): ${rowErr.message}`);
+          } else {
+            insertedCount++;
+          }
+        }
       }
 
-      alert(`Berhasil mengimpor ${payload.length} data siswa!`);
-      onSuccess?.();
+      if (failedRows.length > 0) {
+        console.error("Baris gagal import:", failedRows);
+      }
+
+      alert(
+        `Selesai import.\nBerhasil (NISN baru): ${insertedCount}\nDilewati (sudah ada di DB): ${skippedExistingDb}\nDuplikat di file: ${skippedFileDuplicate}\nGagal: ${failedRows.length}` +
+          (failedRows.length ? `\nContoh error: ${failedRows[0]}` : "")
+      );
+
+      if (insertedCount > 0) onSuccess?.();
     } catch (err: unknown) {
       console.error("Import Excel error:", err);
       const e = err as { message?: string; details?: string; code?: string };
