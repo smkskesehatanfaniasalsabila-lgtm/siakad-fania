@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useRef, useState } from "react";
 import * as XLSX from "xlsx";
@@ -130,7 +130,13 @@ export default function ImportSiswaExcel({ onSuccess }: ImportSiswaExcelProps) {
       alert(`Berhasil mengimpor ${payload.length} data siswa!`);
       onSuccess?.();
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Terjadi kesalahan saat import.";
+      console.error("Import Excel error:", err);
+      const e = err as { message?: string; details?: string; code?: string };
+      const msg =
+        err instanceof Error
+          ? err.message
+          : [e?.code, e?.message, e?.details].filter(Boolean).join(" | ") ||
+            "Terjadi kesalahan saat import.";
       alert(`Gagal import Excel: ${msg}`);
     } finally {
       setLoading(false);
