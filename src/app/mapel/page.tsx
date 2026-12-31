@@ -101,7 +101,7 @@ export default function MapelPage() {
     <div className="p-6 max-w-7xl mx-auto space-y-5">
       <PrintHeaderF4
         title="STRUKTUR MATA PELAJARAN"
-        subtitle="Tahun Ajaran 2026/2027 • Semester Genap"
+        subtitle="Tahun Ajaran 2026/2027  Semester Genap"
       />
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 print:hidden">
