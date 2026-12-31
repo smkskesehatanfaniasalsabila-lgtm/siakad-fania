@@ -159,11 +159,26 @@ export default function SiswaPage() {
     window.print();
   }
 
-  const filtered = students.filter(
-    (s) =>
-      s.full_name.toLowerCase().includes(search.toLowerCase()) ||
-      s.nisn.includes(search)
-  );
+  const filtered = students.filter((s) => {
+    const q = search.trim().toLowerCase();
+    const matchSearch =
+      !q ||
+      (s.full_name || "").toLowerCase().includes(q) ||
+      (s.nisn || "").includes(search.trim());
+    const matchMajor =
+      majorFilter === "ALL" || String(s.major_id ?? "") === majorFilter;
+    const rec = s as {
+      rombel_name?: string | null;
+      rombel?: string | null;
+      class_name?: string | null;
+    };
+    const studentRombel = String(rec.rombel_name ?? rec.rombel ?? rec.class_name ?? "")
+      .trim()
+      .toUpperCase();
+    const matchClass =
+      classFilter === "ALL" || studentRombel === classFilter.toUpperCase();
+    return matchSearch && matchMajor && matchClass;
+  });
 
   const today = new Date().toLocaleDateString("id-ID", {
     day: "numeric",
@@ -386,6 +401,19 @@ export default function SiswaPage() {
                   </option>
                 ))}
               </select>
+              {(majorFilter !== "ALL" || classFilter !== "ALL" || search.trim() !== "") && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    setMajorFilter("ALL");
+                    setClassFilter("ALL");
+                  }}
+                  className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100"
+                >
+                  Reset Filter
+                </button>
+              )}
             </div>
             <span className="text-xs font-medium text-slate-500 inline-flex items-center gap-1.5">
               <Users className="h-4 w-4 text-teal-600" />
