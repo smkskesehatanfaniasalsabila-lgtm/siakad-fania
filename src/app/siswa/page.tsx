@@ -23,6 +23,9 @@ type Student = {
   gender: string | null;
   status: string;
   major_id: string | null;
+  rombel_name?: string | null;
+  rombel?: string | null;
+  class_name?: string | null;
   md_majors?: { code: string; name: string } | null;
 };
 
@@ -31,6 +34,8 @@ export default function SiswaPage() {
   const [majors, setMajors] = useState<Major[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [majorFilter, setMajorFilter] = useState("ALL");
+  const [classFilter, setClassFilter] = useState("ALL");
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -48,7 +53,7 @@ export default function SiswaPage() {
     const [{ data: sData }, { data: mData }] = await Promise.all([
       supabase
         .from("md_students")
-        .select("id, nisn, nis, full_name, gender, status, major_id, md_majors(code, name)")
+        .select("id, nisn, nis, full_name, gender, status, major_id, rombel_name, rombel, class_name, md_majors(code, name)")
         .order("full_name", { ascending: true }),
       supabase.from("md_majors").select("id, code, name").order("code"),
     ]);
@@ -143,6 +148,14 @@ export default function SiswaPage() {
   function handlePrintF4() {
     window.print();
   }
+const getStudentClass = (s: Student) =>
+    (s.rombel_name || s.rombel || s.class_name || "").trim();
+
+  const classOptions = Array.from(
+    new Set(students.map(getStudentClass).filter(Boolean))
+  ).sort((a, b) => a.localeCompare(b, "id"));
+
+
 
   const filtered = students.filter(
     (s) =>
