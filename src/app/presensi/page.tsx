@@ -42,6 +42,12 @@ export default function PresensiPage() {
   const [presentCount, setPresentCount] = useState(0);
   const [absentCount, setAbsentCount] = useState(0);
   const [notes, setNotes] = useState("");
+  type RosterStudent = { id: string; name: string; nisn?: string | null };
+  const [roster, setRoster] = useState<RosterStudent[]>([]);
+  const [rosterSearch, setRosterSearch] = useState("");
+  const [attendanceMap, setAttendanceMap] = useState<Record<string, "H" | "S" | "I" | "A">>({});
+  const [academicYear, setAcademicYear] = useState("2026/2027");
+  const [semesterLabel, setSemesterLabel] = useState("Ganjil");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
@@ -56,7 +62,69 @@ export default function PresensiPage() {
     );
     setJournalDate(now.toISOString().split("T")[0]);
     fetchData();
+    supabase
+      .from("md_config")
+      .select("tahun_ajaran, semester")
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data?.tahun_ajaran) setAcademicYear(data.tahun_ajaran);
+        if (data?.semester) setSemesterLabel(data.semester);
+      });
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    async function loadRoster() {
+      const { data } = await supabase
+        .from("user_profiles")
+        .select("id, student_id, full_name, nisn, rombel_name, role")
+        .eq("rombel_name", rombelName);
+      if (!active) return;
+      const list: RosterStudent[] = (data || [])
+        .filter((r: any) => !r.role || String(r.role).toLowerCase() === "siswa")
+        .map((r: any) => ({
+          id: String(r.student_id || r.id),
+          name: String(r.full_name || "Siswa").trim(),
+          nisn: r.nisn ?? null,
+        }))
+        .sort((a, b) => a.name.localeCompare(b.name, "id"));
+      setRoster(list);
+      const nextMap: Record<string, "H" | "S" | "I" | "A"> = {};
+      for (const s of list) nextMap[s.id] = "H";
+      setAttendanceMap(nextMap);
+      setPresentCount(list.length);
+      setAbsentCount(0);
+    }
+    loadRoster();
+    return () => {
+      active = false;
+    };
+  }, [rombelName]);
+
+  function setStudentStatus(studentId: string, st: "H" | "S" | "I" | "A") {
+    setAttendanceMap((prev) => {
+      const next = { ...prev, [studentId]: st };
+      let h = 0;
+      let ab = 0;
+      for (const s of roster) {
+        const val = next[s.id] || "H";
+        if (val === "H") h++;
+        else ab++;
+      }
+      setPresentCount(h);
+      setAbsentCount(ab);
+      return next;
+    });
+  }
+
+  function checkAllPresent() {
+    const next: Record<string, "H" | "S" | "I" | "A"> = {};
+    for (const s of roster) next[s.id] = "H";
+    setAttendanceMap(next);
+    setPresentCount(roster.length);
+    setAbsentCount(0);
+  }
 
   async function fetchData() {
     setLoading(true);
@@ -138,6 +206,22 @@ export default function PresensiPage() {
       } else {
         setMessage({ type: "ok", text: "Presensi & jurnal baru berhasil ditambahkan!" });
         resetForm();
+        if (roster.length > 0 && journalDate) {
+          const rows = roster.map((s) => ({
+            student_id: s.id,
+            nisn: s.nisn || null,
+            rombel_name: rombelName,
+            subject_code: subjectName.trim() || "UMUM",
+            academic_year: academicYear,
+            semester: semesterLabel,
+            attendance_date: journalDate,
+            status: attendanceMap[s.id] || "H",
+            updated_at: new Date().toISOString(),
+          }));
+          await supabase
+            .from("attendance_records")
+            .upsert(rows, { onConflict: "student_id,rombel_name,subject_code,attendance_date" });
+        }
         await fetchData();
       }
     }
@@ -337,7 +421,100 @@ export default function PresensiPage() {
                 />
               </div>
             </div>
-            <div className="flex justify-end gap-2 pt-2">
+            {/* QUICK-ATTENDANCE-MATRIX */}
+            <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h3 className="text-sm font-semibold text-slate-900">
+                    Absen Cepat per Siswa ({rombelName})
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Klik Ceklis Semua Hadir, lalu ubah pengecualian lewat ✓ / S / I / A. Rekap per akun otomatis tampil di Portal Siswa.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    value={rosterSearch}
+                    onChange={(e) => setRosterSearch(e.target.value)}
+                    placeholder="Cari nama / NISN..."
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                  />
+                  <button
+                    type="button"
+                    onClick={checkAllPresent}
+                    className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                  >
+                    ✓ Ceklis Semua Hadir
+                  </button>
+                </div>
+              </div>
+              <div className="max-h-72 overflow-y-auto rounded-lg border border-slate-200 bg-white">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-600 sticky top-0">
+                    <tr>
+                      <th className="py-2 px-3 w-10">No</th>
+                      <th className="py-2 px-3">NISN</th>
+                      <th className="py-2 px-3">Nama Siswa</th>
+                      <th className="py-2 px-3 text-center">Status (✓ / S / I / A)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {roster.length === 0 ? (
+                      <tr>
+                        <td colSpan={4} className="py-6 text-center text-slate-400">
+                          Belum ada siswa terdaftar di rombel {rombelName} (atau jumlah hadir/tidak hadir bisa diisi manual di atas).
+                        </td>
+                      </tr>
+                    ) : (
+                      roster
+                        .filter((s) => {
+                          const q = rosterSearch.trim().toLowerCase();
+                          if (!q) return true;
+                          return (
+                            s.name.toLowerCase().includes(q) ||
+                            String(s.nisn || "").toLowerCase().includes(q)
+                          );
+                        })
+                        .map((s, i) => {
+                          const cur = attendanceMap[s.id] || "H";
+                          return (
+                            <tr key={s.id} className="hover:bg-slate-50">
+                              <td className="py-2 px-3 text-slate-500">{i + 1}</td>
+                              <td className="py-2 px-3 font-mono text-slate-600">{s.nisn || "-"}</td>
+                              <td className="py-2 px-3 font-medium text-slate-900">{s.name}</td>
+                              <td className="py-2 px-3">
+                                <div className="flex items-center justify-center gap-1">
+                                  {(["H", "S", "I", "A"] as const).map((code) => (
+                                    <button
+                                      key={code}
+                                      type="button"
+                                      onClick={() => setStudentStatus(s.id, code)}
+                                      className={`px-2.5 py-1 rounded border text-[11px] font-semibold ${
+                                        cur === code
+                                          ? code === "H"
+                                            ? "bg-emerald-600 text-white border-emerald-600"
+                                            : code === "S"
+                                            ? "bg-amber-500 text-white border-amber-500"
+                                            : code === "I"
+                                            ? "bg-sky-600 text-white border-sky-600"
+                                            : "bg-rose-600 text-white border-rose-600"
+                                          : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100"
+                                      }`}
+                                    >
+                                      {code === "H" ? "✓" : code}
+                                    </button>
+                                  ))}
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+<div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={resetForm}

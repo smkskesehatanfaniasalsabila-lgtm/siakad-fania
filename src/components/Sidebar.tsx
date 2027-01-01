@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  LayoutDashboard,
+import { LayoutDashboard,
   Users,
   UserCheck,
   Building2,
@@ -21,8 +20,7 @@ import {
   Award,
   Megaphone,
   Menu,
-  X,
-} from "lucide-react";
+  X,  CalendarCheck } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
 const ADMIN_MENUS = [
@@ -62,6 +60,7 @@ const SISWA_MENUS = [
   { href: "/portal-siswa/nilai", label: "Nilai E-Rapor (KHS)", icon: Award },
   { href: "/portal-siswa/keuangan", label: "Keuangan & Tunggakan", icon: CreditCard },
   { href: "/portal-siswa/biodata", label: "Biodata & Profil", icon: UserCircle },
+  { href: "/portal-siswa/presensi", label: "Presensi & Kehadiran", icon: CalendarCheck },
   { href: "/jadwal", label: "Jadwal Blok", icon: CalendarDays },
   { href: "/presensi", label: "Presensi & Kehadiran", icon: ClipboardCheck },
   { href: "/profil", label: "Ganti Password", icon: Settings },
