@@ -6,7 +6,21 @@ import { supabase } from "@/lib/supabase";
 import PrintHeaderF4 from "@/components/PrintHeaderF4";
 import PrintSignatureF4 from "@/components/PrintSignatureF4";
 
-type GradeRow = { subject_code: string; tugas: number; uts: number; uas: number };
+type GradeRow = {
+  id?: string | number;
+  subject_code: string;
+  tugas: number;
+  uts: number;
+  uas: number;
+  semester?: string | null;
+  term?: string | null;
+  tahun_ajaran?: string | null;
+  academic_year?: string | null;
+  final_score?: number | null;
+  nilai_akhir?: number | null;
+  updated_at?: string | null;
+  created_at?: string | null;
+};
 
 function getPredicate(score: number) {
   if (score >= 90) return { grade: "A", label: "Sangat Baik" };
@@ -61,7 +75,7 @@ export default function NilaiSiswaPage() {
         const targetId = profile?.student_id || user.id;
 
         const [grRes, subRes] = await Promise.all([
-          supabase.from("tr_grades").select("subject_code, tugas, uts, uas").eq("student_id", targetId),
+          supabase.from("tr_grades").select("*").eq("student_id", targetId),
           supabase.from("md_subjects").select("code, name"),
         ]);
         setGrades(dedupeGrades(grRes.data || []));
@@ -75,11 +89,26 @@ export default function NilaiSiswaPage() {
   }, []);
 
   const normalizeSemesterLabel = (row: any) => {
-    const sem = String(row?.semester ?? row?.term ?? "").trim();
-    const ta = String(row?.tahun_ajaran ?? row?.academic_year ?? "").trim();
-    if (!sem && !ta) return "Tanpa Semester";
-    if (ta && sem) return `${ta} — ${sem}`;
-    return sem || ta;
+    const rawSem = String(row?.semester ?? row?.term ?? "").trim();
+    const rawTa = String(row?.tahun_ajaran ?? row?.academic_year ?? "").trim();
+    const semClean = rawSem
+      .replace(/^semester\s*/i, "Semester ")
+      .replace(/\bganjil\b/i, "Ganjil")
+      .replace(/\bgenap\b/i, "Genap");
+    if (!rawTa && !semClean) return "Tanpa Semester";
+    if (rawTa && semClean) {
+      return semClean.toLowerCase().includes(rawTa.toLowerCase())
+        ? semClean
+        : `${rawTa} — ${semClean}`;
+    }
+    return semClean || rawTa;
+  };
+
+  const semesterRank = (label: string) => {
+    const yr = Number(label.match(/(20\d{2})/)?.[1] ?? 0);
+    const semNum = Number(label.match(/semester\s*([1-6])/i)?.[1] ?? 0);
+    const half = /ganjil|1/i.test(label) ? 1 : /genap|2/i.test(label) ? 2 : 0;
+    return yr * 100 + semNum * 10 + half;
   };
 
   const semesterOptions = useMemo(() => {
@@ -88,7 +117,9 @@ export default function NilaiSiswaPage() {
       const label = normalizeSemesterLabel(g);
       if (label) set.add(label);
     });
-    return Array.from(set).sort((a, b) => a.localeCompare(b, "id"));
+    return Array.from(set).sort(
+      (a, b) => semesterRank(a) - semesterRank(b) || a.localeCompare(b, "id")
+    );
   }, [grades]);
 
   const visibleGrades = useMemo(() => {
@@ -97,16 +128,28 @@ export default function NilaiSiswaPage() {
     return rows.filter((g: any) => normalizeSemesterLabel(g) === selectedSemester);
   }, [grades, selectedSemester]);
 
+  const calcFinalScore = (g: GradeRow) => {
+    const direct = g?.final_score ?? g?.nilai_akhir;
+    if (direct !== null && direct !== undefined && direct !== "" && Number.isFinite(Number(direct))) {
+      return Number(direct);
+    }
+    return Math.round(
+      Number(g?.tugas ?? 0) * 0.3 + Number(g?.uts ?? 0) * 0.3 + Number(g?.uas ?? 0) * 0.4
+    );
+  };
+
   const semesterSummary = useMemo(() => {
     const scores = visibleGrades
-      .map((g: any) => Number(g?.final_score ?? g?.nilai_akhir ?? g?.score ?? NaN))
+      .map((g) => calcFinalScore(g))
       .filter((n) => Number.isFinite(n) && n > 0);
     const avg = scores.length
       ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(2)
       : "0.00";
-    const missingCount = visibleGrades.filter((g: any) => {
-      const val = g?.final_score ?? g?.nilai_akhir ?? g?.score;
-      return val === null || val === undefined || val === "" || Number(val) === 0;
+    const missingCount = visibleGrades.filter((g) => {
+      const hasRaw = [g?.tugas, g?.uts, g?.uas].some(
+        (v) => v === null || v === undefined || String(v).trim() === "" || Number(v) === 0
+      );
+      return hasRaw;
     }).length;
     return { totalMapel: visibleGrades.length, avg, missingCount };
   }, [visibleGrades]);
@@ -140,6 +183,19 @@ export default function NilaiSiswaPage() {
           <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
             Periode / Semester:
           </span>
+            <select
+              aria-label="Pilih Semester"
+              value={selectedSemester}
+              onChange={(e) => setSelectedSemester(e.target.value)}
+              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-teal-600 focus:outline-none"
+            >
+              <option value="ALL">Semua Semester (2024–2027)</option>
+              {semesterOptions.map((sem) => (
+                <option key={sem} value={sem}>
+                  {sem}
+                </option>
+              ))}
+            </select>
           <button
             type="button"
             onClick={() => setSelectedSemester("ALL")}
@@ -190,6 +246,9 @@ export default function NilaiSiswaPage() {
           <thead>
             <tr className="bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-600">
               <th className="py-3 px-4 border-r border-slate-100">Kode</th>
+              {selectedSemester === "ALL" && (
+                <th className="py-3 px-4 border-r border-slate-100">Periode</th>
+              )}
               <th className="py-3 px-4 border-r border-slate-100">Mata Pelajaran</th>
               <th className="py-3 px-4 text-center border-r border-slate-100">Tugas (30%)</th>
               <th className="py-3 px-4 text-center border-r border-slate-100">UTS (30%)</th>
@@ -201,15 +260,20 @@ export default function NilaiSiswaPage() {
           <tbody className="divide-y divide-slate-100">
             {loading ? (
               <tr><td colSpan={7} className="py-10 text-center text-slate-400">Memuat nilai...</td></tr>
-            ) : grades.length === 0 ? (
+            ) : visibleGrades.length === 0 ? (
               <tr><td colSpan={7} className="py-10 text-center text-slate-400">Belum ada nilai yang dipublikasikan.</td></tr>
             ) : (
-              grades.map((g) => {
-                const akhir = Math.round(Number(g.tugas) * 0.3 + Number(g.uts) * 0.3 + Number(g.uas) * 0.4);
+              visibleGrades.map((g, idx) => {
+                const akhir = calcFinalScore(g);
                 const pred = getPredicate(akhir);
                 return (
-                  <tr key={g.subject_code} className="hover:bg-slate-50/70">
+                  <tr key={`${normalizeSemesterLabel(g)}-${g.subject_code}-${idx}`} className="hover:bg-slate-50/70">
                     <td className="py-2.5 px-4 font-mono font-semibold text-emerald-700 border-r border-slate-100">{g.subject_code}</td>
+                    {selectedSemester === "ALL" && (
+                      <td className="py-2.5 px-4 text-slate-600 border-r border-slate-100 whitespace-nowrap">
+                        {normalizeSemesterLabel(g)}
+                      </td>
+                    )}
                     <td className="py-2.5 px-4 font-medium text-slate-900 border-r border-slate-100">{subjectNames[g.subject_code] || g.subject_code}</td>
                     <td className="py-2.5 px-4 text-center border-r border-slate-100">{g.tugas}</td>
                     <td className="py-2.5 px-4 text-center border-r border-slate-100">{g.uts}</td>
