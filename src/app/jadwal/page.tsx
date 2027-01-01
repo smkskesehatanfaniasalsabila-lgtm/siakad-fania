@@ -475,55 +475,55 @@ export default function JadwalPage() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm print:text-xs">
+            <table className="w-full border-collapse border border-slate-400 text-left text-sm print:text-xs">
               <thead className="bg-slate-50 text-xs font-semibold uppercase text-slate-500 border-b border-slate-100 print:bg-slate-100 print:text-black print:border-black">
                 <tr>
-                  <th className="px-4 py-3 print:border print:border-black print:py-2 w-12 text-center">No</th>
-                  <th className="px-4 py-3 print:border print:border-black print:py-2">Hari & Sesi</th>
-                  <th className="px-4 py-3 print:border print:border-black print:py-2">Kelas</th>
-                  <th className="px-4 py-3 print:border print:border-black print:py-2">Mata Pelajaran</th>
-                  <th className="px-4 py-3 print:border print:border-black print:py-2">Guru / Ruang</th>
-                  {isAdmin && <th className="print:hidden px-4 py-3 text-right">Aksi</th>}
+                  <th className="px-4 py-3 print:border print:border-black print:py-2 w-12 text-center border border-slate-400">No</th>
+                  <th className="px-4 py-3 print:border print:border-black print:py-2 border border-slate-400">Hari & Sesi</th>
+                  <th className="px-4 py-3 print:border print:border-black print:py-2 border border-slate-400">Kelas</th>
+                  <th className="px-4 py-3 print:border print:border-black print:py-2 border border-slate-400">Mata Pelajaran</th>
+                  <th className="px-4 py-3 print:border print:border-black print:py-2 border border-slate-400">Guru / Ruang</th>
+                  <th className="print:hidden px-4 py-3 text-center border border-slate-400">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 print:divide-black">
                 {loading ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-8 text-center text-slate-400">
+                    <td colSpan={6} className="px-4 py-8 text-center text-slate-400 border border-slate-300">
                       Memuat data dari Supabase...
                     </td>
                   </tr>
                 ) : filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-8 text-center text-slate-400">
+                    <td colSpan={6} className="px-4 py-8 text-center text-slate-400 border border-slate-300">
                       Belum ada jadwal blok. Klik tombol <b>Tambah Jadwal</b> untuk memulai.
                     </td>
                   </tr>
                 ) : (
                   filtered.map((item, idx) => (
                     <tr key={item.id} className="transition-colors hover:bg-teal-50/40">
-                      <td className="px-4 py-3 text-center text-slate-500 print:border print:border-black print:py-1.5 print:text-black">
+                      <td className="px-4 py-3 text-center text-slate-500 print:border print:border-black print:py-1.5 print:text-black border border-slate-300">
                         {idx + 1}
                       </td>
-                      <td className="px-4 py-3 print:border print:border-black print:py-1.5 print:text-black">
+                      <td className="px-4 py-3 print:border print:border-black print:py-1.5 print:text-black border border-slate-300">
                         <div className="font-medium text-slate-900">{item.day_name}</div>
                         <div className="text-xs text-slate-500 print:text-black">{item.block_session}</div>
                       </td>
-                      <td className="px-4 py-3 print:border print:border-black print:py-1.5 print:text-black">
+                      <td className="px-4 py-3 print:border print:border-black print:py-1.5 print:text-black border border-slate-300">
                         <span className="rounded-lg bg-teal-50 px-2 py-0.5 text-xs font-medium text-teal-700 print:bg-transparent print:p-0 print:text-black">
                           {item.rombel_name}
                         </span>
                       </td>
-                      <td className="px-4 py-3 font-medium text-slate-900 print:border print:border-black print:py-1.5 print:text-black">
+                      <td className="px-4 py-3 font-medium text-slate-900 print:border print:border-black print:py-1.5 print:text-black border border-slate-300">
                         {item.subject_name}
                       </td>
-                      <td className="px-4 py-3 print:border print:border-black print:py-1.5 print:text-black">
+                      <td className="px-4 py-3 print:border print:border-black print:py-1.5 print:text-black border border-slate-300">
                         <div className="text-slate-700 print:text-black">{item.teacher_name || "-"}</div>
                         {item.room_name && (
                           <div className="text-xs text-slate-500 print:text-black">Ruang: {item.room_name}</div>
                         )}
                       </td>
-                      <td className="print:hidden px-4 py-3 text-right">
+                      <td className="print:hidden px-4 py-3 text-right border border-slate-300">
                         <div className="inline-flex items-center gap-1">
                           {!isSiswa && (
                             <a
