@@ -3,12 +3,8 @@
 import { useRef, useState } from "react";
 import * as XLSX from "xlsx";
 import { Download, Upload, Loader2 } from "lucide-react";
-import { createClient } from "@supabase/supabase-js";
+import { supabase } from "@/lib/supabase";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
 
 type ImportSiswaExcelProps = {
   onSuccess?: () => void;
@@ -32,6 +28,7 @@ type StudentPayload = {
 export default function ImportSiswaExcel({ onSuccess }: ImportSiswaExcelProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
+  const [updateExisting, setUpdateExisting] = useState(true);
 
   const handleDownloadTemplate = () => {
     const templateData = [
@@ -133,7 +130,7 @@ export default function ImportSiswaExcel({ onSuccess }: ImportSiswaExcelProps) {
         return;
       }
 
-      // Ambil NISN yang sudah ada di DB agar tidak dimasukkan ulang
+      // Ambil NISN yang sudah ada di DB
       const existingNisn = new Set<string>();
       const nisnList = parsed.map((p) => p.nisn).filter((n): n is string => Boolean(n));
 
@@ -151,15 +148,22 @@ export default function ImportSiswaExcel({ onSuccess }: ImportSiswaExcelProps) {
       }
 
       let skippedExistingDb = 0;
-      const payload = parsed.filter((student) => {
-        if (student.nisn && existingNisn.has(student.nisn)) {
-          skippedExistingDb++;
-          return false;
-        }
-        return true;
-      });
+      const newStudents: StudentPayload[] = [];
+      const existingStudents: StudentPayload[] = [];
 
-      if (payload.length === 0) {
+      for (const student of parsed) {
+        if (student.nisn && existingNisn.has(student.nisn)) {
+          if (updateExisting) {
+            existingStudents.push(student);
+          } else {
+            skippedExistingDb++;
+          }
+        } else {
+          newStudents.push(student);
+        }
+      }
+
+      if (newStudents.length === 0 && existingStudents.length === 0) {
         alert(
           `Tidak ada siswa baru untuk diimpor.\nSudah ada di DB (NISN sama): ${skippedExistingDb}\nDuplikat di file: ${skippedFileDuplicate}`
         );
@@ -167,10 +171,11 @@ export default function ImportSiswaExcel({ onSuccess }: ImportSiswaExcelProps) {
       }
 
       let insertedCount = 0;
+      let updatedCount = 0;
       const failedRows: string[] = [];
 
-      for (let i = 0; i < payload.length; i += 50) {
-        const batch = payload.slice(i, i + 50);
+      for (let i = 0; i < newStudents.length; i += 50) {
+        const batch = newStudents.slice(i, i + 50);
         const { error } = await supabase.from("md_students").insert(batch);
 
         if (!error) {
@@ -188,16 +193,44 @@ export default function ImportSiswaExcel({ onSuccess }: ImportSiswaExcelProps) {
         }
       }
 
+      for (const student of existingStudents) {
+        if (!student.nisn) continue;
+        const patch: Partial<StudentPayload> = {
+          full_name: student.full_name,
+          gender: student.gender,
+          status: student.status,
+        };
+        if (student.rombel_name) patch.rombel_name = student.rombel_name;
+        if (student.major_name) patch.major_name = student.major_name;
+        if (student.nipd) patch.nipd = student.nipd;
+        if (student.birth_place) patch.birth_place = student.birth_place;
+        if (student.birth_date) patch.birth_date = student.birth_date;
+        if (student.religion) patch.religion = student.religion;
+        if (student.phone) patch.phone = student.phone;
+        if (student.email) patch.email = student.email;
+
+        const { error: updErr } = await supabase
+          .from("md_students")
+          .update(patch)
+          .eq("nisn", student.nisn);
+
+        if (updErr) {
+          failedRows.push(`Update ${student.full_name} (${student.nisn}): ${updErr.message}`);
+        } else {
+          updatedCount++;
+        }
+      }
+
       if (failedRows.length > 0) {
-        console.error("Baris gagal import:", failedRows);
+        console.error("Baris gagal import/update:", failedRows);
       }
 
       alert(
-        `Selesai import.\nBerhasil (NISN baru): ${insertedCount}\nDilewati (sudah ada di DB): ${skippedExistingDb}\nDuplikat di file: ${skippedFileDuplicate}\nGagal: ${failedRows.length}` +
+        `Selesai import.\nBerhasil (NISN baru): ${insertedCount}\nDiperbarui (NISN lama): ${updatedCount}\nDilewati (sudah ada di DB): ${skippedExistingDb}\nDuplikat di file: ${skippedFileDuplicate}\nGagal: ${failedRows.length}` +
           (failedRows.length ? `\nContoh error: ${failedRows[0]}` : "")
       );
 
-      if (insertedCount > 0) onSuccess?.();
+      if (insertedCount > 0 || updatedCount > 0) onSuccess?.();
     } catch (err: unknown) {
       console.error("Import Excel error:", err);
       const e = err as { message?: string; details?: string; code?: string };
@@ -231,6 +264,15 @@ export default function ImportSiswaExcel({ onSuccess }: ImportSiswaExcelProps) {
         onChange={handleFileChange}
         className="hidden"
       />
+      <label className="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+        <input
+          type="checkbox"
+          checked={updateExisting}
+          onChange={(e) => setUpdateExisting(e.target.checked)}
+          className="rounded border-slate-300"
+        />
+        Update data lama jika NISN sudah ada
+      </label>
 
       <button
         type="button"
