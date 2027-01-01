@@ -155,6 +155,22 @@ export default function PresensiPage() {
         const saved = localStorage.getItem(storageKey);
         if (saved) Object.assign(nextMap, JSON.parse(saved));
       } catch {}
+      try {
+        if (selectedRombel && monthValue) {
+          const { data: rowsDb } = await supabase
+            .from("student_attendances")
+            .select("student_id, day_num, status")
+            .eq("rombel_name", selectedRombel)
+            .eq("month_key", monthValue);
+          if (rowsDb && rowsDb.length > 0) {
+            for (const r of rowsDb) {
+              const sid = String(r.student_id);
+              if (!nextMap[sid]) nextMap[sid] = {};
+              nextMap[sid][Number(r.day_num)] = r.status;
+            }
+          }
+        }
+      } catch {}
 
       setAttMap(nextMap);
       setLoading(false);
@@ -198,7 +214,37 @@ export default function PresensiPage() {
     setSaving(true);
     try {
       localStorage.setItem(storageKey, JSON.stringify(attMap));
-      setSavedNotice("Data presensi berhasil disimpan!");
+
+      const upsertRows: {
+        student_id: string;
+        rombel_name: string;
+        month_key: string;
+        day_num: number;
+        status: string;
+      }[] = [];
+
+      for (const [sid, days] of Object.entries(attMap)) {
+        if (!days) continue;
+        for (const [dayStr, st] of Object.entries(days)) {
+          if (st) {
+            upsertRows.push({
+              student_id: String(sid),
+              rombel_name: String(selectedRombel || ""),
+              month_key: String(monthValue || ""),
+              day_num: Number(dayStr),
+              status: String(st),
+            });
+          }
+        }
+      }
+
+      if (upsertRows.length > 0) {
+        await supabase
+          .from("student_attendances")
+          .upsert(upsertRows, { onConflict: "student_id,month_key,day_num" });
+      }
+
+      setSavedNotice("Data presensi berhasil disimpan ke server!");
       setTimeout(() => setSavedNotice(null), 3000);
     } finally {
       setSaving(false);
