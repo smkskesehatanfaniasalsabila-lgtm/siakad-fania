@@ -176,6 +176,20 @@ export default function SiswaPage() {
     window.print();
   }
 
+  const getRombelName = (s: Student) => {
+    const rec = s as {
+      rombel?: string | null;
+      rombel_name?: string | null;
+      class_name?: string | null;
+    };
+    return String(
+      rec.rombel ??
+        rec.rombel_name ??
+        rec.class_name ??
+        studentRombelMap[s.id] ??
+        ""
+    ).trim();
+  };
   const filtered = students.filter((s) => {
     const q = search.trim().toLowerCase();
     const matchSearch =
@@ -192,12 +206,6 @@ export default function SiswaPage() {
     const studentRombel = String(rec.rombel_name ?? rec.rombel ?? rec.class_name ?? "")
       .trim()
       .toUpperCase();
-    const getRombelName = (s: Student) => {
-      const rec = s as {
-        rombel_name?: string | null;
-        rombel?: string | null;
-        class_name?: string | null;
-      };
       return String(
         studentRombelMap[s.id] ??
           rec.rombel_name ??
