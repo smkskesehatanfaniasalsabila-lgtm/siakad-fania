@@ -48,6 +48,10 @@ export default function PresensiPage() {
     );
   }
   const [items, setItems] = useState<Journal[]>([]);
+  const [attendanceRecap, setAttendanceRecap] = useState<
+    Array<{ student_id: string; rombel_name: string; status: string }>
+  >([]);
+  const [recapFilter, setRecapFilter] = useState<"ALL" | "A" | "I" | "S">("ALL");
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
@@ -189,6 +193,13 @@ export default function PresensiPage() {
       .select("id, journal_date, rombel_name, subject_name, teacher_name, topic, present_count, absent_count, notes")
       .order("journal_date", { ascending: false })
       .order("created_at", { ascending: false });
+      const { data: recData } = await supabase
+        .from("attendance_records")
+        .select("student_id, rombel_name, status")
+        .in("status", ["A", "I", "S"]);
+      if (Array.isArray(recData)) {
+        setAttendanceRecap(recData as Array<{ student_id: string; rombel_name: string; status: string }>);
+      }
 
     if (error) {
       setMessage({ type: "err", text: "Gagal memuat jurnal: " + error.message });
@@ -505,7 +516,148 @@ export default function PresensiPage() {
                 </div>
               </div>
               <div className="max-h-72 overflow-y-auto rounded-lg border border-[#cfe0da] bg-white">
-                <table className="w-full text-left text-xs">
+                {/* REKAP-SISWA-AIS */}
+          {(() => {
+            const q = String(search || "").trim().toLowerCase();
+            const studentLookup = new Map<string, { name: string; rombel: string }>();
+            for (const st of (roster || []) as Array<Record<string, unknown>>) {
+              const id = String(st.id || "");
+              if (!id) continue;
+              const name = String(st.full_name || st.name || st.nama_lengkap || "Siswa").trim();
+              const rombel = String(st.rombel_name || st.rombel || st.class_name || "-").trim();
+              studentLookup.set(id, { name, rombel });
+            }
+
+            const counts = { A: 0, I: 0, S: 0 };
+            const perStudent = new Map<
+              string,
+              { student_id: string; name: string; rombel: string; A: number; I: number; S: number }
+            >();
+
+            for (const r of attendanceRecap) {
+              const stCode = String(r.status || "").toUpperCase();
+              if (stCode !== "A" && stCode !== "I" && stCode !== "S") continue;
+              const info = studentLookup.get(String(r.student_id || ""));
+              const name = info?.name || String(r.student_id || "Siswa");
+              const rombel = String(r.rombel_name || info?.rombel || "-");
+              if (q && !`${name} ${rombel}`.toLowerCase().includes(q)) continue;
+
+              counts[stCode] += 1;
+              const key = `${r.student_id}|${rombel}`;
+              const cur = perStudent.get(key) || {
+                student_id: String(r.student_id || ""),
+                name,
+                rombel,
+                A: 0,
+                I: 0,
+                S: 0,
+              };
+              cur[stCode] += 1;
+              perStudent.set(key, cur);
+            }
+
+            const list = Array.from(perStudent.values())
+              .filter((row) => {
+                if (recapFilter === "ALL") return row.A + row.I + row.S > 0;
+                return row[recapFilter] > 0;
+              })
+              .sort((a, b) => b.A - a.A || b.S - a.S || b.I - a.I || a.name.localeCompare(b.name, "id"));
+
+            return (
+              <div className="mb-5 rounded-2xl border border-[#cfe0da] bg-[#f7fbf9] p-4">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-sm font-semibold text-slate-800">
+                      Rekap Kehadiran Siswa (Alpa, Izin, Sakit)
+                    </h2>
+                    <p className="text-[11px] text-slate-500">
+                      Klik kartu angka untuk menyaring daftar siswa yang perlu ditindaklanjuti.
+                    </p>
+                  </div>
+                  {recapFilter !== "ALL" && (
+                    <button
+                      type="button"
+                      onClick={() => setRecapFilter("ALL")}
+                      className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
+                    >
+                      Tampilkan Semua
+                    </button>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-3 gap-3 mb-3">
+                  <button
+                    type="button"
+                    onClick={() => setRecapFilter((prev) => (prev === "A" ? "ALL" : "A"))}
+                    className={`rounded-xl border p-3 text-left transition ${
+                      recapFilter === "A"
+                        ? "border-rose-400 bg-rose-100/80"
+                        : "border-rose-200 bg-white hover:bg-rose-50/50"
+                    }`}
+                  >
+                    <div className="text-[11px] font-medium text-rose-700">Total Alpa (A)</div>
+                    <div className="mt-0.5 text-xl font-bold text-rose-800">{counts.A}</div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRecapFilter((prev) => (prev === "I" ? "ALL" : "I"))}
+                    className={`rounded-xl border p-3 text-left transition ${
+                      recapFilter === "I"
+                        ? "border-sky-400 bg-sky-100/80"
+                        : "border-sky-200 bg-white hover:bg-sky-50/50"
+                    }`}
+                  >
+                    <div className="text-[11px] font-medium text-sky-700">Total Izin (I)</div>
+                    <div className="mt-0.5 text-xl font-bold text-sky-800">{counts.I}</div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRecapFilter((prev) => (prev === "S" ? "ALL" : "S"))}
+                    className={`rounded-xl border p-3 text-left transition ${
+                      recapFilter === "S"
+                        ? "border-amber-400 bg-amber-100/80"
+                        : "border-amber-200 bg-white hover:bg-amber-50/50"
+                    }`}
+                  >
+                    <div className="text-[11px] font-medium text-amber-700">Total Sakit (S)</div>
+                    <div className="mt-0.5 text-xl font-bold text-amber-800">{counts.S}</div>
+                  </button>
+                </div>
+
+                {list.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-slate-200 bg-white px-3 py-3 text-center text-xs text-slate-500">
+                    Belum ada catatan Alpa, Izin, atau Sakit pada filter saat ini.
+                  </div>
+                ) : (
+                  <div className="max-h-56 overflow-y-auto rounded-xl border border-slate-200 bg-white">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-slate-50 text-[11px] uppercase text-slate-500">
+                        <tr>
+                          <th className="py-2 px-3">Nama Siswa</th>
+                          <th className="py-2 px-3">Kelas</th>
+                          <th className="py-2 px-3 text-center">Alpa</th>
+                          <th className="py-2 px-3 text-center">Izin</th>
+                          <th className="py-2 px-3 text-center">Sakit</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {list.map((row) => (
+                          <tr key={`${row.student_id}-${row.rombel}`}>
+                            <td className="py-2 px-3 font-medium text-slate-800">{row.name}</td>
+                            <td className="py-2 px-3 text-slate-600">{row.rombel}</td>
+                            <td className="py-2 px-3 text-center font-semibold text-rose-700">{row.A}</td>
+                            <td className="py-2 px-3 text-center font-semibold text-sky-700">{row.I}</td>
+                            <td className="py-2 px-3 text-center font-semibold text-amber-700">{row.S}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+          <table  className="w-full text-left text-xs">
                   <thead className="bg-slate-50 border-b border-[#cfe0da] text-[11px] uppercase text-slate-600 sticky top-0">
                     <tr>
                       <th className="py-2 px-3 w-10">No</th>
