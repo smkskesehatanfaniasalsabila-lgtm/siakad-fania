@@ -136,7 +136,7 @@ export default function GuruPage() {
     (t) =>
       t.full_name.toLowerCase().includes(search.toLowerCase()) ||
       (t.nuptk && t.nuptk.includes(search)) ||
-      (t.specialty && t.specialty.toLowerCase().includes(search.toLowerCase()))
+      (t.specialty && t.specialty.toLowerCase().includes(search.toLowerCase())) || (t.phone && t.phone.toLowerCase().includes(search.toLowerCase()))
   );
 
   const [today, setToday] = useState("");
@@ -356,6 +356,7 @@ export default function GuruPage() {
                   <th className="px-4 py-3 print:border print:border-black print:py-2">
                     Jabatan / Mapel
                   </th>
+                  <th className="px-4 py-3 print:border print:border-black print:py-2">No. HP / WA</th>
                   <th className="px-4 py-3 print:border print:border-black print:py-2">
                     Status
                   </th>
@@ -389,6 +390,20 @@ export default function GuruPage() {
                       </td>
                       <td className="px-4 py-3 text-slate-600 print:border print:border-black print:py-1.5 print:text-black">
                         {t.specialty || "-"}
+                      </td>
+                      <td className="px-4 py-3 print:border print:border-black print:py-2 text-slate-700 whitespace-nowrap">
+                        {t.phone ? (
+                          <a
+                            href={`https://wa.me/${t.phone.replace(/[^0-9]/g, "").replace(/^0/, "62")}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-emerald-700 hover:underline font-medium"
+                          >
+                            {t.phone}
+                          </a>
+                        ) : (
+                          "-"
+                        )}
                       </td>
                       <td className="px-4 py-3 print:border print:border-black print:py-1.5 print:text-black">
                         <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 print:bg-transparent print:p-0 print:text-black">
