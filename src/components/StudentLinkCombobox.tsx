@@ -21,11 +21,13 @@ type Props = {
   onChange: (studentId: string) => void;
 };
 
-const getStudentName = (s: StudentOption) =>
-  String(s.name || getStudentName(s) || s.student_name || "").trim();
+function getStudentName(s: StudentOption): string {
+  return String(s.name || s.full_name || s.student_name || "").trim();
+}
 
-const getStudentRombel = (s: StudentOption) =>
-  String(s.rombel || getStudentRombel(s) || "").trim();
+function getStudentRombel(s: StudentOption): string {
+  return String(s.rombel || s.rombel_name || s.class_name || "").trim();
+}
 
 export default function StudentLinkCombobox({
   students,
@@ -56,21 +58,22 @@ export default function StudentLinkCombobox({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const base = students.map((s) => {
-      const rombel = getStudentRombel(s) || "";
-      const nisn = s.nisn || "";
-      const hay = `${getStudentName(s)} ${rombel} ${nisn}`.toLowerCase();
-      return { s, rombel, nisn, hay };
+      const name = getStudentName(s);
+      const rombel = getStudentRombel(s);
+      const nisn = String(s.nisn || "").trim();
+      const hay = `${name} ${rombel} ${nisn}`.toLowerCase();
+      return { s, name, rombel, nisn, hay };
     });
 
     if (!q) {
       const hint = accountNameHint.trim().toLowerCase();
       const sorted = [...base].sort((a, b) => {
         if (hint) {
-          const aHit = a.getStudentName(s).toLowerCase().includes(hint) ? 0 : 1;
-          const bHit = b.getStudentName(s).toLowerCase().includes(hint) ? 0 : 1;
+          const aHit = a.name.toLowerCase().includes(hint) ? 0 : 1;
+          const bHit = b.name.toLowerCase().includes(hint) ? 0 : 1;
           if (aHit !== bHit) return aHit - bHit;
         }
-        return a.getStudentName(s).localeCompare(b.getStudentName(s), "id");
+        return a.name.localeCompare(b.name, "id");
       });
       return sorted.slice(0, 30);
     }
@@ -84,7 +87,7 @@ export default function StudentLinkCombobox({
   const displayText = open
     ? query
     : selected
-      ? `${selected.full_name}${getStudentRombel(selected) ? ` (${getStudentRombel(selected)})` : ""}`
+      ? `${getStudentName(selected)}${getStudentRombel(selected) ? ` (${getStudentRombel(selected)})` : ""}`
       : "";
 
   return (
@@ -136,7 +139,7 @@ export default function StudentLinkCombobox({
               Tidak ada siswa yang cocok dengan &ldquo;{query}&rdquo;.
             </div>
           ) : (
-            filtered.map(({ s, rombel, nisn }) => {
+            filtered.map(({ s, name, rombel, nisn }) => {
               const isCurrent = String(s.id) === String(value);
               return (
                 <button
@@ -153,7 +156,7 @@ export default function StudentLinkCombobox({
                       : "text-slate-700 hover:bg-[#f3f8f6]"
                   }`}
                 >
-                  <span className="leading-snug">{getStudentName(s)}</span>
+                  <span className="leading-snug">{name}</span>
                   <span className="mt-0.5 text-[11px] text-slate-500">
                     {rombel || "Tanpa rombel"}
                     {nisn ? ` · NISN ${nisn}` : ""}
