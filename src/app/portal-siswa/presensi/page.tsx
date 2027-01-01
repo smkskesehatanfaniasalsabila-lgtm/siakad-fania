@@ -1,317 +1,383 @@
-"use client";
+﻿"use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { CalendarCheck, Printer } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import PrintHeaderF4 from "@/components/PrintHeaderF4";
-import PrintSignatureF4 from "@/components/PrintSignatureF4";
+import {
+  CalendarCheck,
+  CheckCircle2,
+  AlertTriangle,
+  Printer,
+  UserCheck,
+  Thermometer,
+  FileText,
+  XCircle,
+} from "lucide-react";
 
-type AttendanceRow = {
-  id?: string | number;
-  student_id?: string | null;
-  nisn?: string | null;
-  rombel_name?: string | null;
-  subject_code?: string | null;
-  academic_year?: string | null;
-  semester?: string | null;
-  attendance_date?: string | null;
-  status: "H" | "S" | "I" | "A" | string;
-  updated_at?: string | null;
-  student_email?: string | null;
-  student_name?: string | null;
-};
-
-function normalizeStatus(raw: unknown): "H" | "S" | "I" | "A" {
-  const s = String(raw ?? "").trim().toUpperCase();
-  if (s === "S" || s === "SAKIT") return "S";
-  if (s === "I" || s === "IZIN") return "I";
-  if (s === "A" || s === "ALPA" || s === "ALPHA") return "A";
-  return "H";
+interface MonthlySummary {
+  monthKey: string; // YYYY-MM
+  label: string;
+  hadir: number;
+  sakit: number;
+  izin: number;
+  alpa: number;
 }
 
-function statusBadge(status: "H" | "S" | "I" | "A") {
-  switch (status) {
-    case "H":
-      return { label: "✓ Hadir", cls: "bg-[#e0f2ee] text-[#0f766e] border-emerald-200" };
-    case "S":
-      return { label: "S Sakit", cls: "bg-amber-50 text-amber-800 border-amber-200" };
-    case "I":
-      return { label: "I Izin", cls: "bg-sky-50 text-sky-700 border-sky-200" };
-    case "A":
-      return { label: "A Alpa", cls: "bg-rose-50 text-rose-700 border-rose-200" };
+const MONTH_NAMES = [
+  "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+  "Juli", "Agustus", "September", "Oktober", "November", "Desember",
+];
+
+function getSemesterMonths(semester: "GANJIL" | "GENAP", baseYear: number) {
+  if (semester === "GANJIL") {
+    return [7, 8, 9, 10, 11, 12].map((m) => ({
+      key: `${baseYear}-${String(m).padStart(2, "0")}`,
+      label: `${MONTH_NAMES[m - 1]} ${baseYear}`,
+    }));
   }
+  return [1, 2, 3, 4, 5, 6].map((m) => ({
+    key: `${baseYear}-${String(m).padStart(2, "0")}`,
+    label: `${MONTH_NAMES[m - 1]} ${baseYear}`,
+  }));
 }
 
 export default function PortalSiswaPresensiPage() {
-  const [userName, setUserName] = useState("Peserta Didik");
-  const [nisn, setNisn] = useState("-");
-  const [rows, setRows] = useState<AttendanceRow[]>([]);
-  const [selectedPeriod, setSelectedPeriod] = useState("ALL");
+  const [studentName, setStudentName] = useState("-");
+  const [nis, setNis] = useState("-");
+  const [rombelName, setRombelName] = useState("");
+  const [studentId, setStudentId] = useState("");
+  const [semester, setSemester] = useState<"GANJIL" | "GENAP">("GANJIL");
+  const [yearNum] = useState(new Date().getFullYear());
+  const [rows, setRows] = useState<MonthlySummary[]>([]);
   const [loading, setLoading] = useState(true);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  // Ambil identitas siswa yang sedang login
   useEffect(() => {
-    const load = async () => {
+    const loadSessionAndProfile = async () => {
       setLoading(true);
-      setErrorMsg(null);
       try {
-        const { data: authData } = await supabase.auth.getUser();
-        const user = authData?.user;
-        if (!user) {
+        const raw =
+          localStorage.getItem("siakad_session") || localStorage.getItem("user");
+        if (!raw) {
           setLoading(false);
           return;
         }
-
-        const { data: profile } = await supabase
-          .from("user_profiles")
-          .select("full_name, email")
-          .eq("id", user.id)
-          .maybeSingle();
-
-        const email = String(
-          (profile as { email?: string | null } | null)?.email ?? user.email ?? ""
-        )
-          .trim()
-          .toLowerCase();
-        const fullName = String(
-          (profile as { full_name?: string | null } | null)?.full_name ?? ""
+        const parsed = JSON.parse(raw);
+        const sName = String(
+          parsed.full_name || parsed.name || parsed.username || ""
         ).trim();
-        if (fullName) setUserName(fullName);
+        const sNis = String(parsed.nis || parsed.nisn || parsed.nipd || "").trim();
+        const sRombel = String(
+          parsed.rombel_name || parsed.rombel || parsed.class_name || ""
+        ).trim();
+        const sId = String(parsed.student_id || parsed.id || "").trim();
 
-        const queries = [
-          supabase.from("attendance_records").select("*").eq("student_id", user.id),
-        ];
-        if (email) {
-          queries.push(
-            supabase.from("attendance_records").select("*").eq("student_email", email)
-          );
-        }
-        if (fullName) {
-          queries.push(
-            supabase.from("attendance_records").select("*").eq("student_name", fullName)
-          );
-        }
+        setStudentName(sName || "-");
+        setNis(sNis || "-");
+        setRombelName(sRombel);
+        setStudentId(sId);
 
-        const results = await Promise.all(queries);
-        let merged: AttendanceRow[] = [];
-        let firstErr: { message?: string } | null = null;
-        for (const res of results) {
-          if (!res.error && Array.isArray(res.data)) {
-            merged = merged.concat(res.data as AttendanceRow[]);
-          } else if (res.error && !firstErr) {
-            firstErr = res.error;
-          }
-        }
-
-        if (merged.length === 0 && firstErr) {
-          setErrorMsg("Gagal memuat attendance_records: " + (firstErr.message || "unknown error"));
-          setRows([]);
-        } else {
-          const dedup = new Map<string, AttendanceRow>();
-          for (const r of merged) {
-            const key = [
-              String(r.attendance_date ?? "").trim(),
-              String(r.subject_code ?? "").trim().toLowerCase(),
-              String(r.rombel_name ?? "").trim().toLowerCase(),
-              String(r.student_name ?? "").trim().toLowerCase(),
-            ].join("|||");
-            const prev = dedup.get(key);
-            const prevTs = Date.parse(String(prev?.updated_at ?? 0)) || 0;
-            const nextTs = Date.parse(String(r?.updated_at ?? 0)) || 0;
-            if (!prev || nextTs >= prevTs) {
-              dedup.set(key, { ...r, status: normalizeStatus(r.status) });
+        // Cocokkan dengan data master md_students jika id/rombel belum lengkap
+        if (sNis || sName) {
+          const { data: stList } = await supabase
+            .from("md_students")
+            .select("*")
+            .limit(1000);
+          if (stList && stList.length > 0) {
+            const match = stList.find((st: any) => {
+              const mNis = String(st.nis || st.nisn || st.nipd || "").trim();
+              const mName = String(st.full_name || st.name || "").trim().toLowerCase();
+              return (
+                (sNis && mNis === sNis) ||
+                (sName && mName === sName.toLowerCase())
+              );
+            });
+            if (match) {
+              setStudentId(String(match.id));
+              setStudentName(String(match.full_name || match.name || sName));
+              setNis(String(match.nis || match.nisn || match.nipd || sNis || "-"));
+              setRombelName(
+                String(
+                  match.rombel_name || match.rombel || match.class_name || sRombel
+                )
+              );
             }
           }
-          const sorted = Array.from(dedup.values()).sort((a, b) =>
-            String(b.attendance_date ?? "").localeCompare(String(a.attendance_date ?? ""))
-          );
-          setRows(sorted);
         }
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        setErrorMsg("Gagal memuat rekap presensi: " + msg);
-        setRows([]);
-      } finally {
-        setLoading(false);
-      }
+      } catch {}
+      setLoading(false);
     };
-    load();
+
+    loadSessionAndProfile();
   }, []);
 
-  const periodLabel = (r: AttendanceRow) => {
-    const ta = String(r.academic_year ?? "").trim();
-    const sem = String(r.semester ?? "").trim();
-    if (ta && sem) return `${ta} — ${sem}`;
-    return ta || sem || "Periode Umum";
-  };
+  // Hitung rekap bulanan per semester dari data absensi (read-only)
+  useEffect(() => {
+    const months = getSemesterMonths(semester, yearNum);
+    const result: MonthlySummary[] = months.map((m) => {
+      let hadir = 0;
+      let sakit = 0;
+      let izin = 0;
+      let alpa = 0;
 
-  const periodOptions = useMemo(() => {
-    const set = new Set<string>();
-    rows.forEach((r) => set.add(periodLabel(r)));
-    return Array.from(set).sort((a, b) => a.localeCompare(b, "id"));
+      try {
+        if (rombelName && studentId) {
+          const key = `absen_cepat_${rombelName}_${m.key}`;
+          const saved = localStorage.getItem(key);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            const studentDays = parsed[studentId] || {};
+            Object.values(studentDays).forEach((st) => {
+              if (st === "H") hadir++;
+              else if (st === "S") sakit++;
+              else if (st === "I") izin++;
+              else if (st === "A") alpa++;
+            });
+          }
+        }
+      } catch {}
+
+      return {
+        monthKey: m.key,
+        label: m.label,
+        hadir,
+        sakit,
+        izin,
+        alpa,
+      };
+    });
+
+    setRows(result);
+  }, [semester, yearNum, rombelName, studentId]);
+
+  const totals = useMemo(() => {
+    return rows.reduce(
+      (acc, r) => ({
+        hadir: acc.hadir + r.hadir,
+        sakit: acc.sakit + r.sakit,
+        izin: acc.izin + r.izin,
+        alpa: acc.alpa + r.alpa,
+      }),
+      { hadir: 0, sakit: 0, izin: 0, alpa: 0 }
+    );
   }, [rows]);
 
-  const inferSemesterFromDate = (row: AttendanceRow) => {
-    const sem = String(row.semester ?? "").trim().toLowerCase();
-    if (sem.includes("ganjil") || sem === "1") return "GANJIL";
-    if (sem.includes("genap") || sem === "2") return "GENAP";
-    const dt = new Date(String(row.attendance_date ?? row.updated_at ?? ""));
-    if (!Number.isNaN(dt.getTime())) {
-      return dt.getMonth() + 1 >= 7 ? "GANJIL" : "GENAP";
-    }
-    return "GANJIL";
-  };
-  const visibleRows = useMemo(() => {
-    if (selectedPeriod === "ALL") return rows;
-    return rows.filter((r) => periodLabel(r) === selectedPeriod);
-  }, [rows, selectedPeriod]);
-
-  const summary = useMemo(() => {
-    let hadir = 0;
-    let sakit = 0;
-    let izin = 0;
-    let alpa = 0;
-    for (const r of visibleRows) {
-      const st = normalizeStatus(r.status);
-      if (st === "H") hadir++;
-      else if (st === "S") sakit++;
-      else if (st === "I") izin++;
-      else alpa++;
-    }
-    const total = visibleRows.length;
-    const pct = total > 0 ? (((hadir + izin * 0.5) / total) * 100).toFixed(1) : "0.0";
-    return { total, hadir, sakit, izin, alpa, pct };
-  }, [visibleRows]);
+  const totalPertemuan = totals.hadir + totals.sakit + totals.izin + totals.alpa;
+  const persentase =
+    totalPertemuan > 0 ? Math.round((totals.hadir / totalPertemuan) * 100) : 100;
+  const statusAman = persentase >= 80;
 
   return (
-    <div className="p-6 max-w-6xl mx-auto space-y-5">
-      <PrintHeaderF4
-        title="REKAP KEHADIRAN PESERTA DIDIK"
-        subtitle={`Nama: ${userName} | NISN: ${nisn}`}
-      />
-
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 print:hidden">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-            <CalendarCheck className="h-6 w-6 text-teal-600" />
-            Rekap Presensi & Kehadiran
-          </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            Rekap kehadiran pribadi per akun (2020–2027) berdasarkan ceklis jurnal guru.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="inline-flex items-center gap-2 rounded-lg bg-teal-600 hover:bg-teal-700 px-3.5 py-2 text-xs font-semibold text-white"
-        >
-          <Printer className="h-3.5 w-3.5" />
-          Download PDF / Cetak F4
-        </button>
-      </div>
-
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 print:hidden">
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-[#0f766e]">Hadir (✓)</div>
-          <div className="mt-1 text-2xl font-bold text-emerald-900">{summary.hadir}</div>
-          <div className="text-[11px] text-emerald-700/80 mt-0.5">
-            {summary.total > 0 ? `${Math.round((summary.hadir / summary.total) * 100)}% dari sesi` : "0% dari sesi"}
+    <div className="space-y-4">
+      {/* Header & Identitas Akademik (Read-Only) */}
+      <div className="bg-white rounded-2xl border border-[#cfe0da] p-5 shadow-sm">
+        <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+          <div>
+            <h1 className="text-lg font-bold text-slate-800 flex items-center gap-2">
+              <CalendarCheck className="h-5 w-5 text-teal-700" />
+              Rekap Presensi &amp; Kehadiran Semester
+            </h1>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Ringkasan resmi kehadiran siswa (hanya lihat / tidak dapat diubah).
+            </p>
           </div>
-        </div>
-        <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4">
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-amber-800">Sakit (S)</div>
-          <div className="mt-1 text-2xl font-bold text-amber-950">{summary.sakit}</div>
-          <div className="text-[11px] text-amber-800/80 mt-0.5">Keterangan sakit</div>
-        </div>
-        <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-4">
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-sky-700">Izin (I)</div>
-          <div className="mt-1 text-2xl font-bold text-sky-900">{summary.izin}</div>
-          <div className="text-[11px] text-sky-700/80 mt-0.5">Izin resmi</div>
-        </div>
-        <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-4">
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-rose-700">Alpa (A)</div>
-          <div className="mt-1 text-2xl font-bold text-rose-900">{summary.alpa}</div>
-          <div className="text-[11px] text-rose-700/80 mt-0.5">
-            Tanpa keterangan · Efektif {summary.pct}%
-          </div>
-        </div>
-      </div>
-
-      <div className="bg-white rounded-xl border border-[#cfe0da] overflow-x-auto print:border-0">
-        <div className="p-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 print:hidden">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-slate-600">Periode:</span>
+          <div className="flex items-center gap-2 print:hidden">
             <select
-              value={selectedPeriod}
-              onChange={(e) => setSelectedPeriod(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700"
+              value={semester}
+              onChange={(e) => setSemester(e.target.value as "GANJIL" | "GENAP")}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-teal-500 focus:outline-none"
             >
-              <option value="ALL">Semua Periode (2020–2027)</option>
-              {periodOptions.map((p) => (
-                <option key={p} value={p}>
-                  {p}
-                </option>
-              ))}
+              <option value="GANJIL">Semester Ganjil ({yearNum})</option>
+              <option value="GENAP">Semester Genap ({yearNum})</option>
             </select>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0f766e] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#115e59]"
+            >
+              <Printer className="h-3.5 w-3.5" /> Cetak Rekap
+            </button>
           </div>
-          {errorMsg && <span className="text-xs text-amber-700">{errorMsg}</span>}
         </div>
 
-        <table className="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr className="bg-slate-50 border-b border-[#cfe0da] text-[11px] uppercase text-slate-600">
-              <th className="py-3 px-4 border-r border-slate-100">Tanggal</th>
-              <th className="py-3 px-4 border-r border-slate-100">Periode</th>
-              <th className="py-3 px-4 border-r border-slate-100">Rombel</th>
-              <th className="py-3 px-4 border-r border-slate-100">Mapel</th>
-              <th className="py-3 px-4 text-center">Status</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {loading ? (
-              <tr>
-                <td colSpan={5} className="py-10 text-center text-slate-400">
-                  Memuat rekap kehadiran...
-                </td>
-              </tr>
-            ) : visibleRows.length === 0 ? (
-              <tr>
-                <td colSpan={5} className="py-10 text-center text-slate-400">
-                  Belum ada catatan kehadiran untuk akun ini.
-                </td>
-              </tr>
-            ) : (
-              visibleRows.map((r, idx) => {
-                const st = normalizeStatus(r.status);
-                const badge = statusBadge(st);
-                return (
-                  <tr key={String(r.id ?? `${r.attendance_date}-${r.subject_code}-${idx}`)} className="hover:bg-slate-50/70">
-                    <td className="py-2.5 px-4 font-mono text-slate-700 border-r border-slate-100">
-                      {r.attendance_date || "-"}
-                    </td>
-                    <td className="py-2.5 px-4 text-slate-600 border-r border-slate-100">
-                      {periodLabel(r)}
-                    </td>
-                    <td className="py-2.5 px-4 text-slate-700 border-r border-slate-100">
-                      {r.rombel_name || "-"}
-                    </td>
-                    <td className="py-2.5 px-4 font-medium text-slate-900 border-r border-slate-100">
-                      {r.subject_code || "-"}
-                    </td>
-                    <td className="py-2.5 px-4 text-center">
-                      <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badge.cls}`}>
-                        {badge.label}
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
+        {/* Kartu Identitas Siswa */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-3 rounded-xl bg-slate-50 border border-slate-300 p-3 text-xs">
+          <div>
+            <div className="text-slate-500">Nama Lengkap</div>
+            <div className="font-bold text-slate-800">{studentName}</div>
+          </div>
+          <div>
+            <div className="text-slate-500">NIS / NIPD</div>
+            <div className="font-mono font-bold text-slate-800">{nis}</div>
+          </div>
+          <div>
+            <div className="text-slate-500">Kelas / Rombel</div>
+            <div className="font-bold text-slate-800">{rombelName || "-"}</div>
+          </div>
+          <div>
+            <div className="text-slate-500">Status Kehadiran</div>
+            <div
+              className={`inline-flex items-center gap-1 font-bold ${
+                statusAman ? "text-emerald-700" : "text-rose-600"
+              }`}
+            >
+              {statusAman ? (
+                <>
+                  <CheckCircle2 className="h-3.5 w-3.5" /> Memenuhi Syarat Ujian
+                </>
+              ) : (
+                <>
+                  <AlertTriangle className="h-3.5 w-3.5" /> Perhatian (&lt; 80%)
+                </>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
 
-      <PrintSignatureF4 />
+      {/* 4 Kartu KPI Total Semester */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="bg-white rounded-xl border border-emerald-300 p-4 shadow-sm flex items-center gap-3">
+          <div className="h-10 w-10 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <UserCheck className="h-5 w-5" />
+          </div>
+          <div>
+            <div className="text-xs text-slate-500">Total Hadir</div>
+            <div className="text-xl font-bold text-emerald-700">{totals.hadir}</div>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl border border-amber-300 p-4 shadow-sm flex items-center gap-3">
+          <div className="h-10 w-10 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
+            <Thermometer className="h-5 w-5" />
+          </div>
+          <div>
+            <div className="text-xs text-slate-500">Total Sakit</div>
+            <div className="text-xl font-bold text-amber-700">{totals.sakit}</div>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl border border-sky-300 p-4 shadow-sm flex items-center gap-3">
+          <div className="h-10 w-10 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center">
+            <FileText className="h-5 w-5" />
+          </div>
+          <div>
+            <div className="text-xs text-slate-500">Total Izin</div>
+            <div className="text-xl font-bold text-sky-700">{totals.izin}</div>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl border border-rose-300 p-4 shadow-sm flex items-center gap-3">
+          <div className="h-10 w-10 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center">
+            <XCircle className="h-5 w-5" />
+          </div>
+          <div>
+            <div className="text-xs text-slate-500">Total Alpa</div>
+            <div className="text-xl font-bold text-rose-700">{totals.alpa}</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Progress Bar Persentase Kehadiran */}
+      <div className="bg-white rounded-2xl border border-[#cfe0da] p-4 shadow-sm">
+        <div className="flex items-center justify-between text-xs mb-1.5">
+          <span className="font-semibold text-slate-700">
+            Persentase Kehadiran Semester {semester}
+          </span>
+          <span className={`font-bold ${statusAman ? "text-emerald-700" : "text-rose-600"}`}>
+            {persentase}% ({totals.hadir} dari {totalPertemuan} pertemuan tercatat)
+          </span>
+        </div>
+        <div className="w-full h-3 rounded-full bg-slate-200 overflow-hidden">
+          <div
+            className={`h-full transition-all ${
+              statusAman ? "bg-emerald-600" : "bg-rose-500"
+            }`}
+            style={{ width: `${persentase}%` }}
+          />
+        </div>
+      </div>
+
+      {/* Tabel Rekap Bulanan per Semester */}
+      <div className="bg-white rounded-2xl border border-[#cfe0da] p-4 shadow-sm">
+        <h2 className="text-sm font-bold text-slate-800 mb-3">
+          Rincian Rekap Bulanan — Semester {semester} ({yearNum})
+        </h2>
+        <div className="overflow-x-auto rounded-xl border border-slate-400">
+          <table className="w-full border-collapse text-xs">
+            <thead className="bg-slate-100 text-slate-800">
+              <tr>
+                <th className="px-3 py-2.5 text-center w-12">No.</th>
+                <th className="px-3 py-2.5 text-left">Bulan</th>
+                <th className="px-3 py-2.5 text-center w-20 text-emerald-800">Hadir</th>
+                <th className="px-3 py-2.5 text-center w-20 text-amber-800">Sakit</th>
+                <th className="px-3 py-2.5 text-center w-20 text-sky-800">Izin</th>
+                <th className="px-3 py-2.5 text-center w-20 text-rose-800">Alpa</th>
+                <th className="px-3 py-2.5 text-center w-28">Total Tercatat</th>
+                <th className="px-3 py-2.5 text-center w-28">% Kehadiran</th>
+                <th className="px-3 py-2.5 text-center w-36">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan={9} className="px-4 py-8 text-center text-slate-400">
+                    Memuat rekap presensi...
+                  </td>
+                </tr>
+              ) : (
+                rows.map((r, idx) => {
+                  const total = r.hadir + r.sakit + r.izin + r.alpa;
+                  const pct = total > 0 ? Math.round((r.hadir / total) * 100) : null;
+                  const ok = pct === null || pct >= 80;
+                  return (
+                    <tr key={r.monthKey}>
+                      <td className="px-3 py-2 text-center text-slate-600">{idx + 1}</td>
+                      <td className="px-3 py-2 font-semibold text-slate-800">{r.label}</td>
+                      <td className="px-3 py-2 text-center font-bold text-emerald-700">{r.hadir}</td>
+                      <td className="px-3 py-2 text-center font-bold text-amber-700">{r.sakit}</td>
+                      <td className="px-3 py-2 text-center font-bold text-sky-700">{r.izin}</td>
+                      <td className="px-3 py-2 text-center font-bold text-rose-700">{r.alpa}</td>
+                      <td className="px-3 py-2 text-center font-semibold text-slate-700">{total}</td>
+                      <td className="px-3 py-2 text-center font-bold">
+                        {pct === null ? "-" : `${pct}%`}
+                      </td>
+                      <td className="px-3 py-2 text-center">
+                        {pct === null ? (
+                          <span className="text-slate-400">Belum ada data</span>
+                        ) : ok ? (
+                          <span className="inline-block rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                            Memenuhi Syarat
+                          </span>
+                        ) : (
+                          <span className="inline-block rounded-full bg-rose-50 border border-rose-200 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700">
+                            Perhatian
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+            <tfoot>
+              <tr className="bg-slate-100 font-bold text-slate-800">
+                <td colSpan={2} className="px-3 py-2.5 text-right">
+                  TOTAL SEMESTER {semester}
+                </td>
+                <td className="px-3 py-2.5 text-center text-emerald-800">{totals.hadir}</td>
+                <td className="px-3 py-2.5 text-center text-amber-800">{totals.sakit}</td>
+                <td className="px-3 py-2.5 text-center text-sky-800">{totals.izin}</td>
+                <td className="px-3 py-2.5 text-center text-rose-800">{totals.alpa}</td>
+                <td className="px-3 py-2.5 text-center">{totalPertemuan}</td>
+                <td className="px-3 py-2.5 text-center">{persentase}%</td>
+                <td className="px-3 py-2.5 text-center">
+                  {statusAman ? "Aman / Memenuhi" : "Perhatian (<80%)"}
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
     </div>
   );
 }

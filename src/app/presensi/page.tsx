@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import {
   CheckSquare,
@@ -28,7 +29,21 @@ function daysInMonth(year: number, month1Based: number) {
 }
 
 export default function PresensiPage() {
+  const router = useRouter();
   const now = new Date();
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("siakad_session") || localStorage.getItem("user");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const role = String(parsed.role || parsed.user_role || "").toLowerCase();
+        if (role === "siswa" || role === "student") {
+          router.replace("/portal-siswa/presensi");
+        }
+      }
+    } catch {}
+  }, [router]);
   const defaultMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 
   const [rombelOptions, setRombelOptions] = useState<string[]>([]);
