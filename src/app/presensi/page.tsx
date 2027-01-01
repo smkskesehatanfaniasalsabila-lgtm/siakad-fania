@@ -3,6 +3,7 @@
 
 import PrintHeaderF4 from "@/components/PrintHeaderF4";
 import PrintSignatureF4 from "@/components/PrintSignatureF4";
+import BukuAgendaTable from "@/components/BukuAgendaTable";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { Plus, Search, Trash2, Pencil, Printer, ClipboardCheck } from "lucide-react";
@@ -1133,6 +1134,15 @@ export default function PresensiPage() {
               </div>
             );
           })()}
+          <BukuAgendaTable
+            journals={items.map((j) => ({ ...j, date: j.journal_date }))}
+            teacherName={teacherName}
+            onQuickAdd={(dateStr) => {
+              setJournalDate(dateStr);
+              setShowForm(true);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          />
           <table className="w-full text-left text-sm print:text-xs">
               <thead className="bg-slate-50 text-xs font-semibold uppercase text-slate-500 border-b border-slate-100 print:bg-slate-100 print:text-black print:border-black">
                 <tr>
