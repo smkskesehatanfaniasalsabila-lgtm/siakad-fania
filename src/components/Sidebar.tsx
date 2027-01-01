@@ -1,9 +1,10 @@
-﻿"use client";
+"use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard,
+import {
+  LayoutDashboard,
   Users,
   UserCheck,
   Building2,
@@ -20,57 +21,154 @@ import { LayoutDashboard,
   Award,
   Megaphone,
   Menu,
-  X,  CalendarCheck } from "lucide-react";
+  X,
+  CalendarCheck,
+  ChevronDown,
+  type LucideIcon,
+} from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
-const ADMIN_MENUS = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/pengumuman", label: "Pengumuman", icon: Megaphone },
-  { href: "/siswa", label: "Data Siswa", icon: Users },
-  { href: "/alumni", label: "Alumni & Kelulusan", icon: GraduationCap },
-  { href: "/guru", label: "Data Guru", icon: UserCheck },
-  { href: "/rombel", label: "Rombel & Wali Kelas", icon: Building2 },
-  { href: "/mapel", label: "Mata Pelajaran", icon: BookOpen },
-  { href: "/jadwal", label: "Jadwal Blok", icon: CalendarDays },
-  { href: "/presensi", label: "Presensi & Jurnal", icon: ClipboardCheck },
-  { href: "/nilai", label: "E-Rapor", icon: FileSpreadsheet },
-  { href: "/nilai/transkrip", label: "Transkrip & Ijazah", icon: GraduationCap },
-  { href: "/pkl", label: "PKL / DUDIKA", icon: Briefcase },
-  { href: "/keuangan", label: "Keuangan & Tunggakan", icon: Wallet },
-  { href: "/portal-siswa", label: "Portal Siswa", icon: UserCircle },
-  { href: "/pengguna", label: "Manajemen Akun", icon: Users },
-  { href: "/pengaturan", label: "Pengaturan", icon: Settings },
-  { href: "/profil", label: "Profil Saya", icon: UserCircle },
+type MenuItem = {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+};
+
+type MenuGroup = {
+  id: string;
+  label: string;
+  items: MenuItem[];
+};
+
+const ADMIN_GROUPS: MenuGroup[] = [
+  {
+    id: "utama",
+    label: "Utama",
+    items: [
+      { href: "/", label: "Dashboard", icon: LayoutDashboard },
+      { href: "/pengumuman", label: "Pengumuman", icon: Megaphone },
+    ],
+  },
+  {
+    id: "kesiswaan",
+    label: "Kesiswaan & Kepegawaian",
+    items: [
+      { href: "/siswa", label: "Data Siswa", icon: Users },
+      { href: "/alumni", label: "Alumni & Kelulusan", icon: GraduationCap },
+      { href: "/guru", label: "Data Guru", icon: UserCheck },
+      { href: "/rombel", label: "Rombel & Wali Kelas", icon: Building2 },
+    ],
+  },
+  {
+    id: "akademik",
+    label: "Akademik & Penilaian",
+    items: [
+      { href: "/mapel", label: "Mata Pelajaran", icon: BookOpen },
+      { href: "/jadwal", label: "Jadwal Blok", icon: CalendarDays },
+      { href: "/presensi", label: "Presensi & Jurnal", icon: ClipboardCheck },
+      { href: "/nilai", label: "E-Rapor", icon: FileSpreadsheet },
+      { href: "/nilai/transkrip", label: "Transkrip & Ijazah", icon: GraduationCap },
+      { href: "/pkl", label: "PKL / DUDIKA", icon: Briefcase },
+    ],
+  },
+  {
+    id: "layanan",
+    label: "Keuangan & Layanan",
+    items: [
+      { href: "/keuangan", label: "Keuangan & Tunggakan", icon: Wallet },
+      { href: "/portal-siswa", label: "Portal Siswa", icon: UserCircle },
+    ],
+  },
+  {
+    id: "sistem",
+    label: "Sistem & Akun",
+    items: [
+      { href: "/pengguna", label: "Manajemen Akun", icon: Users },
+      { href: "/pengaturan", label: "Pengaturan", icon: Settings },
+      { href: "/profil", label: "Profil Saya", icon: UserCircle },
+    ],
+  },
 ];
 
-const GURU_MENUS = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/pengumuman", label: "Pengumuman", icon: Megaphone },
-  { href: "/siswa", label: "Data Siswa", icon: Users },
-  { href: "/jadwal", label: "Jadwal Blok", icon: CalendarDays },
-  { href: "/presensi", label: "Presensi & Jurnal", icon: ClipboardCheck },
-  { href: "/nilai", label: "E-Rapor (Input Nilai)", icon: FileSpreadsheet },
-  { href: "/pkl", label: "PKL / DUDIKA", icon: Briefcase },
-  { href: "/profil", label: "Profil Saya", icon: UserCircle },
+const GURU_GROUPS: MenuGroup[] = [
+  {
+    id: "utama",
+    label: "Utama",
+    items: [
+      { href: "/", label: "Dashboard", icon: LayoutDashboard },
+      { href: "/pengumuman", label: "Pengumuman", icon: Megaphone },
+    ],
+  },
+  {
+    id: "akademik",
+    label: "Akademik & Kelas",
+    items: [
+      { href: "/siswa", label: "Data Siswa", icon: Users },
+      { href: "/jadwal", label: "Jadwal Blok", icon: CalendarDays },
+      { href: "/presensi", label: "Presensi & Jurnal", icon: ClipboardCheck },
+      { href: "/nilai", label: "E-Rapor (Input Nilai)", icon: FileSpreadsheet },
+      { href: "/pkl", label: "PKL / DUDIKA", icon: Briefcase },
+    ],
+  },
+  {
+    id: "akun",
+    label: "Akun",
+    items: [{ href: "/profil", label: "Profil Saya", icon: UserCircle }],
+  },
 ];
 
-const SISWA_MENUS = [
-  { href: "/portal-siswa", label: "Dashboard Siswa", icon: LayoutDashboard },
-  { href: "/pengumuman", label: "Pengumuman", icon: Megaphone },
-  { href: "/portal-siswa/nilai", label: "Nilai E-Rapor (KHS)", icon: Award },
-  { href: "/portal-siswa/keuangan", label: "Keuangan & Tunggakan", icon: CreditCard },
-  { href: "/portal-siswa/biodata", label: "Biodata & Profil", icon: UserCircle },
-  { href: "/portal-siswa/presensi", label: "Presensi & Kehadiran", icon: CalendarCheck },
-  { href: "/jadwal", label: "Jadwal Blok", icon: CalendarDays },
-  { href: "/presensi", label: "Presensi & Kehadiran", icon: ClipboardCheck },
-  { href: "/profil", label: "Ganti Password", icon: Settings },
+const SISWA_GROUPS: MenuGroup[] = [
+  {
+    id: "utama",
+    label: "Portal Siswa",
+    items: [
+      { href: "/portal-siswa", label: "Dashboard Siswa", icon: LayoutDashboard },
+      { href: "/pengumuman", label: "Pengumuman", icon: Megaphone },
+    ],
+  },
+  {
+    id: "akademik",
+    label: "Akademik",
+    items: [
+      { href: "/portal-siswa/nilai", label: "Nilai E-Rapor (KHS)", icon: Award },
+      { href: "/portal-siswa/presensi", label: "Presensi & Kehadiran", icon: CalendarCheck },
+      { href: "/jadwal", label: "Jadwal Blok", icon: CalendarDays },
+      { href: "/presensi", label: "Presensi & Jurnal", icon: ClipboardCheck },
+    ],
+  },
+  {
+    id: "administrasi",
+    label: "Administrasi & Akun",
+    items: [
+      { href: "/portal-siswa/keuangan", label: "Keuangan & Tunggakan", icon: CreditCard },
+      { href: "/portal-siswa/biodata", label: "Biodata & Profil", icon: UserCircle },
+      { href: "/profil", label: "Ganti Password", icon: Settings },
+    ],
+  },
 ];
+
+const STORAGE_KEY = "siakad_sidebar_groups";
+
+function isItemActive(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
+  if (href === "/nilai") return pathname === "/nilai";
+  return pathname === href || pathname.startsWith(href + "/");
+}
 
 export default function Sidebar() {
   const pathname = usePathname();
   const [role, setRole] = useState("ADMIN");
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
+    utama: true,
+    kesiswaan: true,
+    akademik: true,
+    layanan: false,
+    sistem: false,
+    administrasi: true,
+    akun: true,
+  });
 
   useEffect(() => {
     try {
@@ -78,6 +176,16 @@ export default function Sidebar() {
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed?.role) setRole(String(parsed.role).toUpperCase());
+      }
+    } catch {}
+
+    try {
+      const savedGroups = localStorage.getItem(STORAGE_KEY);
+      if (savedGroups) {
+        const parsedGroups = JSON.parse(savedGroups);
+        if (parsedGroups && typeof parsedGroups === "object") {
+          setOpenGroups((prev) => ({ ...prev, ...parsedGroups }));
+        }
       }
     } catch {}
 
@@ -100,14 +208,36 @@ export default function Sidebar() {
       });
   }, []);
 
+  const groups = useMemo(() => {
+    if (role === "SISWA") return SISWA_GROUPS;
+    if (role === "GURU") return GURU_GROUPS;
+    return ADMIN_GROUPS;
+  }, [role]);
+
+  useEffect(() => {
+    const activeGroup = groups.find((g) => g.items.some((item) => isItemActive(pathname, item.href)));
+    if (!activeGroup) return;
+    setOpenGroups((prev) => {
+      if (prev[activeGroup.id]) return prev;
+      const next = { ...prev, [activeGroup.id]: true };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  }, [pathname, groups]);
+
   if (pathname === "/login") return null;
 
-  const menus =
-    role === "SISWA"
-      ? SISWA_MENUS
-      : role === "GURU"
-      ? GURU_MENUS
-      : ADMIN_MENUS;
+  const toggleGroup = (id: string) => {
+    setOpenGroups((prev) => {
+      const next = { ...prev, [id]: !prev[id] };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
 
   const subtitle =
     role === "SISWA"
@@ -169,24 +299,51 @@ export default function Sidebar() {
           </button>
         </div>
 
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-          {menus.map((item) => {
-            const Icon = item.icon;
-            const active = pathname === item.href;
+        <nav className="flex-1 p-3 space-y-2 overflow-y-auto">
+          {groups.map((group) => {
+            const hasActive = group.items.some((item) => isItemActive(pathname, item.href));
+            const isOpen = openGroups[group.id] ?? true;
+
             return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
-                  active
-                    ? "bg-emerald-50 text-emerald-700 font-semibold"
-                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                }`}
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span>{item.label}</span>
-              </Link>
+              <div key={group.id} className="space-y-0.5">
+                <button
+                  type="button"
+                  onClick={() => toggleGroup(group.id)}
+                  aria-expanded={isOpen}
+                  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wider transition-colors ${
+                    hasActive ? "text-emerald-700 bg-emerald-50/50" : "text-slate-400 hover:text-slate-600 hover:bg-slate-50"
+                  }`}
+                >
+                  <span>{group.label}</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform duration-150 ${isOpen ? "rotate-0" : "-rotate-90"}`}
+                  />
+                </button>
+
+                {isOpen && (
+                  <div className="space-y-0.5 pt-0.5">
+                    {group.items.map((item) => {
+                      const Icon = item.icon;
+                      const active = isItemActive(pathname, item.href);
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={() => setMobileOpen(false)}
+                          className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+                            active
+                              ? "bg-emerald-50 text-emerald-700 font-semibold"
+                              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                          }`}
+                        >
+                          <Icon className="h-4 w-4 shrink-0" />
+                          <span>{item.label}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             );
           })}
         </nav>
