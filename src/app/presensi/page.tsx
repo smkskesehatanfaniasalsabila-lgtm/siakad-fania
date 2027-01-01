@@ -870,10 +870,14 @@ export default function PresensiPage() {
                         <tr>
                           <th className="py-2 px-3">Nama Siswa</th>
                           <th className="py-2 px-3">Kelas</th>
-                          <th className="py-2 px-3 text-center">Alpa</th>
-                          <th className="py-2 px-3 text-center">Izin</th>
-                          <th className="py-2 px-3 text-center">Sakit</th>
-                        <th className="px-3 py-2 text-right font-semibold text-slate-600">TOTAL</th>
+                          <th className="py-2 px-3 text-center" colSpan={3}>
+                            <div>TOTAL (A · S · I)</div>
+                            <div className="mt-1 grid grid-cols-3 gap-1 text-[10px] font-semibold">
+                              <span className="text-rose-700">A</span>
+                              <span className="text-amber-700">S</span>
+                              <span className="text-sky-700">I</span>
+                            </div>
+                          </th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
@@ -881,10 +885,9 @@ export default function PresensiPage() {
                           <tr key={`${row.student_id}-${row.rombel}`}>
                             <td className="py-2 px-3 font-medium text-slate-800">{row.name}</td>
                             <td className="py-2 px-3 text-slate-600">{row.rombel}</td>
-                            <td className="py-2 px-3 text-center font-semibold text-rose-700">{row.A}</td>
-                            <td className="py-2 px-3 text-center font-semibold text-sky-700">{row.I}</td>
-                            <td className="py-2 px-3 text-center font-semibold text-amber-700">{row.S}</td>
-                            <td className="py-2 px-3 text-right font-bold text-[#0f766e]">{row.A + row.I + row.S}</td>
+                            <td className="py-2 px-2 text-center font-semibold text-rose-700">{recapFilter === "ALL" || recapFilter === "A" ? row.A : 0}</td>
+                            <td className="py-2 px-2 text-center font-semibold text-amber-700">{recapFilter === "ALL" || recapFilter === "S" ? row.S : 0}</td>
+                            <td className="py-2 px-2 text-center font-semibold text-sky-700">{recapFilter === "ALL" || recapFilter === "I" ? row.I : 0}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -908,13 +911,13 @@ export default function PresensiPage() {
               <tbody className="divide-y divide-slate-100 print:divide-black">
                 {loading ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-8 text-center text-slate-400">
+                    <td colSpan={5} className="px-4 py-8 text-center text-slate-400">
                       Memuat data dari Supabase...
                     </td>
                   </tr>
                 ) : filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-8 text-center text-slate-400">
+                    <td colSpan={5} className="px-4 py-8 text-center text-slate-400">
                       Belum ada jurnal mengajar. Klik tombol <b>Tambah Jurnal</b> untuk memulai.
                     </td>
                   </tr>
