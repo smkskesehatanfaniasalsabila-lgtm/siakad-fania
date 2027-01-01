@@ -515,6 +515,19 @@ const syncFromERapor = async () => {
   };
 
 
+  // AUTO-SYNC-SEARCH-TO-SELECTED-STUDENT
+  useEffect(() => {
+    const q = (selectedStudent || "").trim().toLowerCase();
+    if (!q) return;
+    const pool = Array.isArray(studentList)
+      ? studentList
+      : Array.from(new Set((grades || []).map((g: any) => (g.student_name ?? "").trim()).filter(Boolean)));
+    const match = pool.find((name: string) => name.toLowerCase().includes(q));
+    if (match && match !== selectedStudent) {
+      setSelectedStudent(match);
+    }
+  }, [selectedStudent, selectedStudent, grades]);
+
   return (
     <main className="p-6 md:p-10 font-sans print:p-0">
       <style>{`@media print { @page { size: 215mm 330mm; margin: 10mm; } thead { display: table-header-group; } tr, .print-avoid-break { break-inside: avoid; page-break-inside: avoid; } }`}</style>
