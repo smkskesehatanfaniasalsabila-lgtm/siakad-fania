@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Award, Printer } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import PrintHeaderF4 from "@/components/PrintHeaderF4";
@@ -41,6 +41,7 @@ const dedupeGrades = <T extends Record<string, any>>(rows: T[]): T[] => {
 export default function NilaiSiswaPage() {
   const [userName, setUserName] = useState("Peserta Didik");
   const [grades, setGrades] = useState<GradeRow[]>([]);
+  const [selectedSemester, setSelectedSemester] = useState<string>("ALL");
   const [subjectNames, setSubjectNames] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
 
@@ -73,6 +74,43 @@ export default function NilaiSiswaPage() {
     load();
   }, []);
 
+  const normalizeSemesterLabel = (row: any) => {
+    const sem = String(row?.semester ?? row?.term ?? "").trim();
+    const ta = String(row?.tahun_ajaran ?? row?.academic_year ?? "").trim();
+    if (!sem && !ta) return "Tanpa Semester";
+    if (ta && sem) return `${ta} — ${sem}`;
+    return sem || ta;
+  };
+
+  const semesterOptions = useMemo(() => {
+    const set = new Set<string>();
+    (grades || []).forEach((g: any) => {
+      const label = normalizeSemesterLabel(g);
+      if (label) set.add(label);
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b, "id"));
+  }, [grades]);
+
+  const visibleGrades = useMemo(() => {
+    const rows = Array.isArray(grades) ? grades : [];
+    if (selectedSemester === "ALL") return rows;
+    return rows.filter((g: any) => normalizeSemesterLabel(g) === selectedSemester);
+  }, [grades, selectedSemester]);
+
+  const semesterSummary = useMemo(() => {
+    const scores = visibleGrades
+      .map((g: any) => Number(g?.final_score ?? g?.nilai_akhir ?? g?.score ?? NaN))
+      .filter((n) => Number.isFinite(n) && n > 0);
+    const avg = scores.length
+      ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(2)
+      : "0.00";
+    const missingCount = visibleGrades.filter((g: any) => {
+      const val = g?.final_score ?? g?.nilai_akhir ?? g?.score;
+      return val === null || val === undefined || val === "" || Number(val) === 0;
+    }).length;
+    return { totalMapel: visibleGrades.length, avg, missingCount };
+  }, [visibleGrades]);
+
   return (
     <div className="p-6 max-w-6xl mx-auto space-y-5">
       <PrintHeaderF4 title="KARTU HASIL STUDI (KHS) / E-RAPOR" subtitle={`Peserta Didik: ${userName}`} />
@@ -96,7 +134,59 @@ export default function NilaiSiswaPage() {
       </div>
 
       <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto print:border-0">
-        <table className="w-full text-left border-collapse text-xs">
+        {/* SEMESTER-AUDIT-BAR */}
+      <div className="mb-4 flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 md:flex-row md:items-center md:justify-between print:hidden">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            Periode / Semester:
+          </span>
+          <button
+            type="button"
+            onClick={() => setSelectedSemester("ALL")}
+            className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+              selectedSemester === "ALL"
+                ? "bg-teal-600 text-white"
+                : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
+            }`}
+          >
+            Semua Semester
+          </button>
+          {semesterOptions.map((sem) => (
+            <button
+              key={sem}
+              type="button"
+              onClick={() => setSelectedSemester(sem)}
+              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                selectedSemester === sem
+                  ? "bg-teal-600 text-white"
+                  : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
+              }`}
+            >
+              {sem}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-3 text-xs">
+          <span className="rounded-md bg-white px-2.5 py-1 font-medium text-slate-700 border border-slate-200">
+            Mapel: <strong>{semesterSummary.totalMapel}</strong>
+          </span>
+          <span className="rounded-md bg-white px-2.5 py-1 font-medium text-teal-700 border border-teal-200">
+            Rata-rata / IPS: <strong>{semesterSummary.avg}</strong>
+          </span>
+          <span
+            className={`rounded-md px-2.5 py-1 font-medium border ${
+              semesterSummary.missingCount > 0
+                ? "bg-amber-50 text-amber-800 border-amber-200"
+                : "bg-emerald-50 text-emerald-700 border-emerald-200"
+            }`}
+          >
+            {semesterSummary.missingCount > 0
+              ? `Nilai Kurang/Kosong: ${semesterSummary.missingCount} mapel`
+              : "Nilai Lengkap"}
+          </span>
+        </div>
+      </div>
+      <table className="w-full text-left border-collapse text-xs">
           <thead>
             <tr className="bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-600">
               <th className="py-3 px-4 border-r border-slate-100">Kode</th>
