@@ -57,6 +57,18 @@ export default function PenggunaPage() {
   }, []);
 
   const handleLinkStudent = async (userId: string, studentId: string) => {
+    // GUARD-DUPLICATE-STUDENT-LINK
+    if (studentId) {
+      const duplicateOwner = users.find(
+        (u) => u.id !== userId && String(u.student_id || "") === String(studentId)
+      );
+      if (duplicateOwner) {
+        const ok = window.confirm(
+          `Data siswa ini sudah tertaut ke akun "${duplicateOwner.full_name || duplicateOwner.email}". Tetap pindahkan/tautkan juga ke akun ini?`
+        );
+        if (!ok) return;
+      }
+    }
     const { error } = await supabase
       .from("user_profiles")
       .update({ student_id: studentId || null })
