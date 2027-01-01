@@ -126,22 +126,6 @@ export default function PortalSiswaPresensiPage() {
           );
           setRows(sorted);
         }
-        } else {
-          const map = new Map<string, AttendanceRow>();
-          for (const r of data || []) {
-            const key = [
-              String(r.attendance_date ?? "").trim(),
-              String(r.subject_code ?? "").trim().toLowerCase(),
-              String(r.rombel_name ?? "").trim().toLowerCase(),
-            ].join("|||");
-            const prev = map.get(key);
-            const prevTs = Date.parse(String(prev?.updated_at ?? 0)) || 0;
-            const nextTs = Date.parse(String(r?.updated_at ?? 0)) || 0;
-            if (!prev || nextTs >= prevTs) {
-              map.set(key, { ...r, status: normalizeStatus(r.status) });
-            }
-          }
-          setRows(Array.from(map.values()));
         }
       } finally {
         setLoading(false);
