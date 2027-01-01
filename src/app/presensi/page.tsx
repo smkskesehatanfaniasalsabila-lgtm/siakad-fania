@@ -49,10 +49,12 @@ export default function PresensiPage() {
   }
   const [items, setItems] = useState<Journal[]>([]);
   const [attendanceRecap, setAttendanceRecap] = useState<
-    Array<{ student_id: string; rombel_name: string; status: string }>
+    Array<{ student_id: string; rombel_name: string; status: string; academic_year?: string | null; semester?: string | null; subject_code?: string | null; attendance_date?: string | null }>
   >([]);
   const [recapFilter, setRecapFilter] = useState<"ALL" | "A" | "I" | "S">("ALL");
   const [recapClass, setRecapClass] = useState<string>("ALL");
+  const [recapSemester, setRecapSemester] = useState<string>("ACTIVE");
+  const [recapTeacher, setRecapTeacher] = useState<string>("ALL");
   const [studentNamesMap, setStudentNamesMap] = useState<Record<string, { name: string; rombel: string }>>({});
   const [profileNamesMap, setProfileNamesMap] = useState<Record<string, { name: string; rombel: string }>>({});
   const [loading, setLoading] = useState(true);
@@ -197,11 +199,10 @@ export default function PresensiPage() {
       .order("journal_date", { ascending: false })
       .order("created_at", { ascending: false });
       const { data: recData } = await supabase
-        .from("attendance_records")
-        .select("student_id, rombel_name, status")
+        .from("attendance_records").select("student_id, rombel_name, status, academic_year, semester, subject_code, attendance_date")
         .in("status", ["A", "I", "S"]);
       if (Array.isArray(recData)) {
-        setAttendanceRecap(recData as Array<{ student_id: string; rombel_name: string; status: string }>);
+        setAttendanceRecap(recData as Array<{ student_id: string; rombel_name: string; status: string; academic_year?: string | null; semester?: string | null; subject_code?: string | null; attendance_date?: string | null }>);
       }
       const ids = Array.from(
         new Set(
@@ -700,8 +701,38 @@ export default function PresensiPage() {
               ])
             ).sort((a, b) => a.localeCompare(b, "id"));
 
+            const journalTeacherMap = new Map<string, string>();
+            const teacherOptionsSet = new Set<string>();
+            for (const j of (items || []) as Array<Record<string, unknown>>) {
+              const tName = String(j.teacher_name || "").trim();
+              if (tName) teacherOptionsSet.add(tName);
+              const dKey = String(j.journal_date || "").slice(0, 10);
+              const rKey = String(j.rombel_name || "").trim().toLowerCase();
+              const sKey = String(j.subject_name || "").trim().toLowerCase();
+              if (tName && dKey && rKey) {
+                journalTeacherMap.set(`${dKey}|${rKey}|${sKey}`, tName);
+                journalTeacherMap.set(`${dKey}|${rKey}|`, tName);
+              }
+            }
+            const teacherOptions = Array.from(teacherOptionsSet).sort((a, b) => a.localeCompare(b, "id"));
+            const activeSemKey = `${String(academicYear || "").trim()}|${String(semesterLabel || "").trim()}`.toLowerCase();
+
             for (const r of attendanceRecap) {
               const rowClass = String(r.rombel_name || "-").trim();
+              if (recapClass !== "ALL" && rowClass !== recapClass) continue;
+
+              const rowSemKey = `${String(r.academic_year || academicYear || "").trim()}|${String(r.semester || semesterLabel || "").trim()}`.toLowerCase();
+              if (recapSemester === "ACTIVE" && activeSemKey !== "|" && rowSemKey !== activeSemKey) continue;
+
+              const dKey = String(r.attendance_date || "").slice(0, 10);
+              const rKey = rowClass.toLowerCase();
+              const sKey = String(r.subject_code || "").trim().toLowerCase();
+              const rowTeacher =
+                journalTeacherMap.get(`${dKey}|${rKey}|${sKey}`) ||
+                journalTeacherMap.get(`${dKey}|${rKey}|`) ||
+                String(teacherName || "").trim() ||
+                "-";
+              if (recapTeacher !== "ALL" && rowTeacher !== recapTeacher) continue;
               if (recapClass !== "ALL" && rowClass !== recapClass) continue;
               const stCode = String(r.status || "").toUpperCase();
               if (stCode !== "A" && stCode !== "I" && stCode !== "S") continue;
@@ -755,6 +786,26 @@ export default function PresensiPage() {
                       {classOptions.map((cls) => (
                         <option key={cls} value={cls}>
                           {cls}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      value={recapSemester}
+                      onChange={(e) => setRecapSemester(e.target.value)}
+                      className="rounded-lg border border-[#cfe0da] bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 focus:border-[#0f766e] focus:outline-none"
+                    >
+                      <option value="ACTIVE">Semester Aktif ({academicYear} · {semesterLabel})</option>
+                      <option value="ALL">Semua Semester</option>
+                    </select>
+                    <select
+                      value={recapTeacher}
+                      onChange={(e) => setRecapTeacher(e.target.value)}
+                      className="rounded-lg border border-[#cfe0da] bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 focus:border-[#0f766e] focus:outline-none"
+                    >
+                      <option value="ALL">Semua Guru</option>
+                      {teacherOptions.map((t) => (
+                        <option key={t} value={t}>
+                          {t}
                         </option>
                       ))}
                     </select>
