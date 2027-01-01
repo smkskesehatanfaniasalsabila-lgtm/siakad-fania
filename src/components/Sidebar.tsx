@@ -64,7 +64,8 @@ const ADMIN_GROUPS: MenuGroup[] = [
     label: "Akademik & Penilaian",
     items: [
       { href: "/mapel", label: "Mata Pelajaran", icon: BookOpen },
-      { href: "/jadwal", label: "Jadwal Blok", icon: CalendarDays },      { href: "/presensi", label: "Presensi & Jurnal", icon: ClipboardCheck },
+      { href: "/jadwal", label: "Jadwal Blok", icon: CalendarDays },      { href: "/presensi", label: "Presensi Siswa", icon: ClipboardCheck },
+      { href: "/jurnal", label: "Jurnal Mengajar", icon: BookOpen },
       { href: "/nilai", label: "E-Rapor", icon: FileSpreadsheet },
       { href: "/nilai/transkrip", label: "Transkrip & Ijazah", icon: GraduationCap },
       { href: "/pkl", label: "PKL / DUDIKA", icon: Briefcase },
@@ -104,7 +105,8 @@ const GURU_GROUPS: MenuGroup[] = [
     items: [
       { href: "/siswa", label: "Data Siswa", icon: Users },
       { href: "/jadwal", label: "Jadwal Blok", icon: CalendarDays },
-      { href: "/presensi", label: "Presensi & Jurnal", icon: ClipboardCheck },
+      { href: "/presensi", label: "Presensi Siswa", icon: ClipboardCheck },
+      { href: "/jurnal", label: "Jurnal Mengajar", icon: BookOpen },
       { href: "/nilai", label: "E-Rapor (Input Nilai)", icon: FileSpreadsheet },
       { href: "/pkl", label: "PKL / DUDIKA", icon: Briefcase },
     ],
@@ -133,7 +135,8 @@ const SISWA_GROUPS: MenuGroup[] = [
       { href: "/portal-siswa/presensi", label: "Presensi & Kehadiran", icon: CalendarCheck },
       { href: "/jadwal", label: "Jadwal Blok", icon: CalendarDays },
       { href: "/portal-siswa/guru", label: "Data Guru", icon: UserCheck },
-      { href: "/presensi", label: "Presensi & Jurnal", icon: ClipboardCheck },
+      { href: "/presensi", label: "Presensi Siswa", icon: ClipboardCheck },
+      { href: "/jurnal", label: "Jurnal Mengajar", icon: BookOpen },
     ],
   },
   {
