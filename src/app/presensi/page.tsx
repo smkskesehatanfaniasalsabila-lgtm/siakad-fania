@@ -52,6 +52,7 @@ export default function PresensiPage() {
     Array<{ student_id: string; rombel_name: string; status: string }>
   >([]);
   const [recapFilter, setRecapFilter] = useState<"ALL" | "A" | "I" | "S">("ALL");
+  const [studentNamesMap, setStudentNamesMap] = useState<Record<string, { name: string; rombel: string }>>({});
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
@@ -199,6 +200,34 @@ export default function PresensiPage() {
         .in("status", ["A", "I", "S"]);
       if (Array.isArray(recData)) {
         setAttendanceRecap(recData as Array<{ student_id: string; rombel_name: string; status: string }>);
+      }
+      const ids = Array.from(
+        new Set(
+          (recData as Array<{ student_id?: string }>)
+            .map((x) => String(x.student_id || "").trim())
+            .filter(Boolean)
+        )
+      );
+      if (ids.length > 0) {
+        const { data: stRows } = await supabase
+          .from("md_students")
+          .select("*")
+          .in("id", ids);
+        if (Array.isArray(stRows)) {
+          const mapObj: Record<string, { name: string; rombel: string }> = {};
+          for (const raw of stRows as Array<Record<string, unknown>>) {
+            const id = String(raw.id || "").trim();
+            if (!id) continue;
+            const name = String(
+              raw.full_name || raw.nama_lengkap || raw.name || raw.nama || ""
+            ).trim();
+            const rombel = String(
+              raw.rombel_name || raw.rombel || raw.class_name || raw.kelas || "-"
+            ).trim();
+            if (name) mapObj[id] = { name, rombel };
+          }
+          setStudentNamesMap(mapObj);
+        }
       }
 
     if (error) {
@@ -649,9 +678,11 @@ export default function PresensiPage() {
             for (const r of attendanceRecap) {
               const stCode = String(r.status || "").toUpperCase();
               if (stCode !== "A" && stCode !== "I" && stCode !== "S") continue;
-              const info = studentLookup.get(String(r.student_id || ""));
-              const name = info?.name || String(r.student_id || "Siswa");
-              const rombel = String(r.rombel_name || info?.rombel || "-");
+              const sid = String(r.student_id || "").trim();
+              const dbInfo = studentNamesMap[sid];
+              const info = studentLookup.get(sid);
+              const name = dbInfo?.name || info?.name || "Siswa (ID belum terpetakan)";
+              const rombel = String(r.rombel_name || dbInfo?.rombel || info?.rombel || "-");
               if (q && !`${name} ${rombel}`.toLowerCase().includes(q)) continue;
 
               counts[stCode] += 1;
