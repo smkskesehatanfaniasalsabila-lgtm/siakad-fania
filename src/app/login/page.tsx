@@ -158,15 +158,9 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex bg-slate-50">
+    <div className="relative min-h-screen flex overflow-hidden bg-slate-900">
       {/* Panel Kiri */}
-      <div className="relative hidden lg:flex lg:w-[44%] xl:w-[42%] bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-950 text-white p-8 xl:p-10 flex-col justify-between overflow-hidden">
-        <img
-          src="/gedung-smk.jpg"
-          alt="Gedung SMKS Kesehatan Fania Salsabila Jambi"
-          className="absolute inset-0 h-full w-full object-cover object-center opacity-70 pointer-events-none"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-emerald-950/80 via-emerald-900/35 to-emerald-950/45 pointer-events-none" />
+      <div className="relative z-10 hidden lg:flex lg:w-[54%] xl:w-[58%] text-white p-8 xl:p-12 flex-col justify-between">
         <div className="relative z-10 flex items-center gap-3">
           {logoUrl ? (
             <img src={logoUrl} alt="Logo Sekolah" className="h-10 w-10 rounded-xl object-cover bg-white p-0.5 shrink-0" />
@@ -216,8 +210,8 @@ export default function LoginPage() {
       </div>
 
       {/* Panel Kanan Form Login / Daftar */}
-      <div className="flex-1 flex items-center justify-center px-6 py-8 lg:px-10">
-        <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-sm p-8 space-y-5">
+      <div className="relative z-10 flex-1 flex items-center justify-center px-6 py-8 lg:px-10">
+        <div className="w-full max-w-md bg-white/92 backdrop-blur-md rounded-2xl border border-white/60 shadow-2xl p-8 space-y-5">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Portal Akademik</p>
             <h2 className="text-2xl font-bold text-slate-900 mt-1">
