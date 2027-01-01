@@ -177,6 +177,48 @@ export default function PresensiPage() {
     };
   }, [rombelName]);
 
+  const [editingRecapRow, setEditingRecapRow] = useState<{
+    id?: string;
+    student_id: string;
+    student_name: string;
+    rombel_name: string;
+    subject_code: string;
+    attendance_date: string;
+    academic_year: string;
+    semester: string;
+    status: "H" | "A" | "I" | "S";
+  } | null>(null);
+  const [savingRecapEdit, setSavingRecapEdit] = useState(false);
+
+  async function handleSaveRecapEdit() {
+    if (!editingRecapRow) return;
+    setSavingRecapEdit(true);
+    try {
+      const payload = {
+        student_id: editingRecapRow.student_id,
+        rombel_name: editingRecapRow.rombel_name,
+        subject_code: editingRecapRow.subject_code || "UMUM",
+        attendance_date: editingRecapRow.attendance_date,
+        academic_year: editingRecapRow.academic_year || academicYear,
+        semester: editingRecapRow.semester || semesterLabel,
+        status: editingRecapRow.status,
+        updated_at: new Date().toISOString(),
+      };
+      const { error } = await supabase
+        .from("attendance_records")
+        .upsert([payload], { onConflict: "student_id,rombel_name,subject_code,attendance_date" });
+      if (error) {
+        setMessage({ type: "err", text: "Gagal mengubah status absensi: " + error.message });
+        return;
+      }
+      setMessage({ type: "ok", text: "Status absensi " + editingRecapRow.student_name + " diperbarui menjadi " + editingRecapRow.status + "." });
+      setEditingRecapRow(null);
+      await fetchData();
+    } finally {
+      setSavingRecapEdit(false);
+    }
+  }
+
   function setStudentStatus(studentId: string, st: "H" | "S" | "I" | "A") {
     setAttendanceMap((prev) => {
       const next = { ...prev, [studentId]: st };
@@ -942,6 +984,32 @@ export default function PresensiPage() {
                             <td className="w-20 py-2 px-2 text-center font-bold text-rose-700">{recapFilter === "ALL" || recapFilter === "A" ? row.A : 0}</td>
                             <td className="w-20 py-2 px-2 text-center font-bold text-amber-700">{recapFilter === "ALL" || recapFilter === "S" ? row.S : 0}</td>
                             <td className="w-20 py-2 px-2 text-center font-bold text-sky-700">{recapFilter === "ALL" || recapFilter === "I" ? row.I : 0}</td>
+                              <td className="w-20 py-2 px-2 text-center">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const sample = attendanceRecap.find(
+                                      (rec) =>
+                                        String(rec.student_id || "").trim() === row.student_id &&
+                                        String(rec.rombel_name || "").trim().toLowerCase() === row.rombel.toLowerCase()
+                                    );
+                                    const fallbackDate = new Date().toISOString().slice(0, 10);
+                                    setEditingRecapRow({
+                                      student_id: row.student_id,
+                                      student_name: row.name,
+                                      rombel_name: row.rombel,
+                                      subject_code: String(sample?.subject_code || "UMUM"),
+                                      attendance_date: String(sample?.attendance_date || fallbackDate).slice(0, 10),
+                                      academic_year: String(sample?.academic_year || academicYear),
+                                      semester: String(sample?.semester || semesterLabel),
+                                      status: (String(sample?.status || "A").toUpperCase() as "H" | "A" | "I" | "S"),
+                                    });
+                                  }}
+                                  className="rounded-md border border-[#cfe0da] bg-white px-2 py-1 text-[11px] font-semibold text-[#0f766e] hover:bg-teal-50"
+                                >
+                                  Edit
+                                </button>
+                              </td>
                           </tr>
                         ))}
                       </tbody>
