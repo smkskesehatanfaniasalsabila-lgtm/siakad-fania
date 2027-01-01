@@ -247,7 +247,7 @@ export default function PenggunaPage() {
             ) : users.length === 0 ? (
               <tr><td colSpan={6} className="py-10 text-center text-slate-400">Belum ada akun terdaftar.</td></tr>
             ) : (
-              users.map((u) => (
+              filteredUsers.map((u) => (
                 <tr key={u.id} className="hover:bg-slate-50/70">
                   <td className="py-2.5 px-4 font-semibold text-slate-900 border-r border-slate-100">
                     {u.full_name || "-"}
@@ -335,7 +335,26 @@ export default function PenggunaPage() {
                 </tr>
               ))
             )}
-          </tbody>
+          {/* EMPTY-FILTERED-USERS */}
+              {filteredUsers.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="px-4 py-8 text-center text-xs text-slate-500">
+                    Tidak ada akun yang cocok dengan filter saat ini.{" "}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery("");
+                        setRoleFilter("all");
+                        setOnlyDuplicates(false);
+                      }}
+                      className="ml-1 font-semibold text-[#0f766e] underline hover:text-[#0d5f58]"
+                    >
+                      Reset filter
+                    </button>
+                  </td>
+                </tr>
+              )}
+            </tbody>
         </table>
       </div>
     </div>
