@@ -83,7 +83,15 @@ export default function SiswaPage() {
           const names = Array.from(
             new Set(data.map((r: { name?: string | null }) => (r.name || "").trim()).filter(Boolean))
           );
-          setRombelOptions(names);
+          setRombelOptions(
+        Array.from(
+          new Set(
+            ((sData || []) as unknown as Student[])
+              .map((r) => String((r as { rombel_name?: string | null }).rombel_name ?? "").trim())
+              .filter(Boolean)
+          )
+        ).sort((a, b) => a.localeCompare(b, "id"))
+      );
         }
       })
     setMajors(mData || []);
@@ -178,13 +186,13 @@ export default function SiswaPage() {
 
   const getRombelName = (s: Student) => {
     const rec = s as {
-      rombel?: string | null;
       rombel_name?: string | null;
+      rombel?: string | null;
       class_name?: string | null;
     };
     return String(
-      rec.rombel ??
-        rec.rombel_name ??
+      rec.rombel_name ??
+        rec.rombel ??
         rec.class_name ??
         studentRombelMap[s.id] ??
         ""
