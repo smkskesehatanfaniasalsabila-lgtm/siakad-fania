@@ -331,8 +331,12 @@ export default function TranskripPage() {
         .upsert(payload, { onConflict: "student_id,subject_code,academic_year,semester" });
       if (upErr) throw upErr;
       alert(`Sinkronisasi selesai: ${payload.length} baris nilai masuk ke transkrip.`);
-      if (typeof loadGrades === "function") await loadGrades();
-      else if (typeof fetchGrades === "function") await fetchGrades();
+      const { data: refreshedGrades, error: refErr } = await supabase
+        .from("md_grades")
+        .select("*");
+      if (!refErr && Array.isArray(refreshedGrades)) {
+        setGrades(refreshedGrades as Grade[]);
+      }
     } catch (e: any) {
       alert("Gagal sinkron E-Rapor: " + (e?.message || e));
     }
