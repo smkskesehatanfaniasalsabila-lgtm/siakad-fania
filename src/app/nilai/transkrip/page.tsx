@@ -438,6 +438,7 @@ const syncFromERapor = async () => {
 
         const finalScore = extractGradeScore(r);
 
+        if (!studentName || studentName === "Tanpa Nama" || studentName.startsWith("Siswa ")) continue;
         const key = [
           (nisn ?? studentName).toLowerCase(),
           rombelName.toLowerCase(),
