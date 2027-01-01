@@ -330,7 +330,7 @@ export default function NilaiHarianPage() {
             <select
               value={selectedRombel}
               onChange={(e) => setSelectedRombel(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-teal-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:border-teal-500 focus:outline-none"
             >
               {rombelOptions.length === 0 ? (
                 <option value="">Memuat kelas...</option>
@@ -351,7 +351,7 @@ export default function NilaiHarianPage() {
             <select
               value={selectedSubject}
               onChange={(e) => setSelectedSubject(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-teal-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:border-teal-500 focus:outline-none"
             >
               {subjectOptions.length === 0 ? (
                 <option value="">Memuat mapel...</option>
@@ -375,7 +375,7 @@ export default function NilaiHarianPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Ketik nama atau NIS siswa..."
-                className="w-full rounded-lg border border-slate-200 pl-8 pr-3 py-2 text-xs text-slate-800 focus:border-teal-500 focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 pl-8 pr-3 py-2 text-xs text-slate-800 focus:border-teal-500 focus:outline-none"
               />
             </div>
           </div>
@@ -389,7 +389,7 @@ export default function NilaiHarianPage() {
               onChange={(e) =>
                 setSemester(e.target.value as "GANJIL" | "GENAP")
               }
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-teal-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:border-teal-500 focus:outline-none"
             >
               <option value="GANJIL">GANJIL</option>
               <option value="GENAP">GENAP</option>
@@ -398,43 +398,43 @@ export default function NilaiHarianPage() {
         </div>
 
         {/* Tabel Nilai Sumatif Harian (1 - 15) + RNS + ASTS + SAS */}
-        <div className="overflow-x-auto rounded-xl border border-slate-200">
+        <div className="overflow-x-auto rounded-xl border border-slate-400">
           <table className="w-full border-collapse text-xs">
-            <thead className="bg-slate-50 text-slate-700">
+            <thead className="bg-slate-100 text-slate-800">
               <tr>
                 <th
                   rowSpan={2}
-                  className="border-b border-r border-slate-200 px-2 py-2.5 w-10 text-center"
+                  className="border-b border-r border-slate-300 px-2 py-2.5 w-10 text-center"
                 >
                   No.
                 </th>
                 <th
                   rowSpan={2}
-                  className="border-b border-r border-slate-200 px-3 py-2.5 min-w-[200px] text-left sticky left-0 bg-slate-50 z-10"
+                  className="border-b border-r border-slate-300 px-3 py-2.5 min-w-[200px] text-left sticky left-0 bg-slate-50 z-10"
                 >
                   NAMA
                 </th>
                 <th
                   colSpan={15}
-                  className="border-b border-r border-slate-200 px-2 py-1.5 text-center font-bold"
+                  className="border-b border-r border-slate-300 px-2 py-1.5 text-center font-bold"
                 >
                   NILAI SUMATIF HARIAN (1 - 15)
                 </th>
                 <th
                   rowSpan={2}
-                  className="border-b border-r border-slate-200 px-2 py-2.5 w-14 text-center font-bold bg-teal-50/60 text-teal-800"
+                  className="border-b border-r border-slate-300 px-2 py-2.5 w-14 text-center font-bold bg-teal-50/60 text-teal-800"
                 >
                   RNS
                 </th>
                 <th
                   rowSpan={2}
-                  className="border-b border-r border-slate-200 px-2 py-2.5 w-14 text-center font-bold"
+                  className="border-b border-r border-slate-300 px-2 py-2.5 w-14 text-center font-bold"
                 >
                   ASTS
                 </th>
                 <th
                   rowSpan={2}
-                  className="border-b border-slate-200 px-2 py-2.5 w-14 text-center font-bold"
+                  className="border-b border-slate-300 px-2 py-2.5 w-14 text-center font-bold"
                 >
                   SAS
                 </th>
@@ -443,14 +443,14 @@ export default function NilaiHarianPage() {
                 {SLOTS.map((n) => (
                   <th
                     key={n}
-                    className="border-b border-r border-slate-200 px-1 py-1.5 w-10 text-center font-semibold text-[11px]"
+                    className="border-b border-r border-slate-300 px-1 py-1.5 w-10 text-center font-semibold text-[11px]"
                   >
                     {n}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-300">
               {loading ? (
                 <tr>
                   <td
@@ -479,16 +479,16 @@ export default function NilaiHarianPage() {
                   const rns = calcRNS(row.scores);
                   return (
                     <tr key={s.id} className="hover:bg-teal-50/20">
-                      <td className="border-r border-slate-100 px-2 py-1.5 text-center text-slate-500">
+                      <td className="border-r border-slate-300 px-2 py-1.5 text-center text-slate-500">
                         {idx + 1}
                       </td>
-                      <td className="border-r border-slate-100 px-3 py-1.5 font-semibold text-slate-800 sticky left-0 bg-white z-10">
+                      <td className="border-r border-slate-300 px-3 py-1.5 font-semibold text-slate-800 sticky left-0 bg-white z-10">
                         {s.full_name}
                       </td>
                       {SLOTS.map((n) => (
                         <td
                           key={n}
-                          className="border-r border-slate-100 p-0 text-center"
+                          className="border-r border-slate-300 p-0 text-center"
                         >
                           <input
                             type="text"
@@ -501,10 +501,10 @@ export default function NilaiHarianPage() {
                           />
                         </td>
                       ))}
-                      <td className="border-r border-slate-100 px-1 py-1.5 text-center font-bold text-teal-800 bg-teal-50/40">
+                      <td className="border-r border-slate-300 px-1 py-1.5 text-center font-bold text-teal-800 bg-teal-50/40">
                         {rns}
                       </td>
-                      <td className="border-r border-slate-100 p-0 text-center">
+                      <td className="border-r border-slate-300 p-0 text-center">
                         <input
                           type="text"
                           inputMode="numeric"
@@ -537,3 +537,4 @@ export default function NilaiHarianPage() {
     </div>
   );
 }
+
