@@ -308,6 +308,36 @@ export default function TranskripPage() {
       setMessage({ type: "err", text: "Gagal menghapus: " + error.message });
     }
   }
+  const syncFromERapor = async () => {
+    try {
+      const { data: trRows, error: trErr } = await supabase
+        .from("tr_grades")
+        .select("student_id, subject_code, subject_name, academic_year, semester, final_score");
+      if (trErr) throw trErr;
+      if (!trRows || trRows.length === 0) {
+        alert("Tidak ada data di tr_grades untuk disinkronkan.");
+        return;
+      }
+      const payload = trRows.map((r: any) => ({
+        student_id: r.student_id,
+        subject_code: r.subject_code,
+        subject_name: r.subject_name,
+        academic_year: r.academic_year,
+        semester: r.semester,
+        final_score: Number(r.final_score) || 0,
+      }));
+      const { error: upErr } = await supabase
+        .from("md_grades")
+        .upsert(payload, { onConflict: "student_id,subject_code,academic_year,semester" });
+      if (upErr) throw upErr;
+      alert(`Sinkronisasi selesai: ${payload.length} baris nilai masuk ke transkrip.`);
+      if (typeof loadGrades === "function") await loadGrades();
+      else if (typeof fetchGrades === "function") await fetchGrades();
+    } catch (e: any) {
+      alert("Gagal sinkron E-Rapor: " + (e?.message || e));
+    }
+  };
+
 
   return (
     <main className="p-6 md:p-10 font-sans print:p-0">
@@ -349,6 +379,13 @@ export default function TranskripPage() {
               <Printer className="h-4 w-4 text-teal-600" />
               Download PDF / Cetak F4
             </button>
+          <button
+            type="button"
+            onClick={syncFromERapor}
+            className="rounded-lg border border-teal-600 bg-white px-3.5 py-2 text-sm font-medium text-teal-700 hover:bg-teal-50"
+          >
+            Sinkron E-Rapor
+          </button>
             <button
               onClick={() => {
                 setEditingId(null);
@@ -622,7 +659,7 @@ export default function TranskripPage() {
                               const val = r.scoresByTerm[s.key];
                               return (
                                 <td key={s.key} className="border border-slate-200 print:border-black px-2 py-1.5 text-center">
-                                  {typeof val === "number" ? val.toFixed(1) : "-"}
+                                  {typeof val === "number" ? val.toFixed(2) : "-"}
                                 </td>
                               );
                             })}
