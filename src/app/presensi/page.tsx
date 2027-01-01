@@ -313,6 +313,33 @@ export default function PresensiPage() {
           }
           setStudentNamesMap(mapObj);
         }
+      
+      // Sinkronkan nama guru kanonis dari md_teachers berdasarkan user_profiles.teacher_id
+      try {
+        const { data: authData } = await supabase.auth.getUser();
+        const uid = authData?.user?.id;
+        if (uid && Array.isArray(tRows)) {
+          const { data: myProf } = await supabase
+            .from("user_profiles")
+            .select("role, teacher_id, full_name")
+            .eq("id", uid)
+            .maybeSingle();
+          const roleUpper = String(myProf?.role || "").toUpperCase();
+          if (roleUpper === "GURU" && myProf?.teacher_id) {
+            const matched = (tRows as Array<{ id?: string | number; full_name?: string | null }>).find(
+              (t) => String(t.id) === String(myProf.teacher_id)
+            );
+            const canonicalName = String(matched?.full_name || "").trim();
+            if (canonicalName) {
+              setLockedTeacherName(canonicalName);
+              setTeacherName(canonicalName);
+            }
+          }
+        }
+      } catch (e) {
+        console.warn("[presensi] sync teacher_id err:", e);
+      }
+
       const { data: profRows, error: profErr } = await supabase.from("user_profiles").select("*").limit(2000);
       if (profErr) console.warn("[rekap] user_profiles err:", profErr.message);
       const pMap: Record<string, { name: string; rombel: string }> = {};
