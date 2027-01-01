@@ -32,6 +32,12 @@ export default function PresensiPage() {
       const raw = localStorage.getItem("siakad_user") || localStorage.getItem("siakad_session");
       const parsed = raw ? JSON.parse(raw) : null;
       const r = String(parsed?.role || "").toUpperCase();
+      setSessionRole(r || "ADMIN");
+      const sessName = String(parsed?.full_name || parsed?.name || parsed?.user_metadata?.full_name || "").trim();
+      if (sessName && r === "GURU") {
+        setLockedTeacherName(sessName);
+        setTeacherName(sessName);
+      }
       if (r === "SISWA") {
         setIsStudentBlocked(true);
         window.location.replace("/portal-siswa/presensi");
@@ -56,6 +62,9 @@ export default function PresensiPage() {
   const [recapSemester, setRecapSemester] = useState<string>("ACTIVE");
   const [recapTeacher, setRecapTeacher] = useState<string>("ALL");
   const [masterTeachers, setMasterTeachers] = useState<string[]>([]);
+  const [sessionRole, setSessionRole] = useState<string>("ADMIN");
+  const [lockedTeacherName, setLockedTeacherName] = useState<string>("");
+  const [allowedSubjects, setAllowedSubjects] = useState<string[]>([]);
   const [studentNamesMap, setStudentNamesMap] = useState<Record<string, { name: string; rombel: string }>>({});
   const [profileNamesMap, setProfileNamesMap] = useState<Record<string, { name: string; rombel: string }>>({});
   const [loading, setLoading] = useState(true);
@@ -494,20 +503,28 @@ export default function PresensiPage() {
                   required
                   value={subjectName}
                   onChange={(e) => setSubjectName(e.target.value)}
+                  list={sessionRole === "GURU" && allowedSubjects.length > 0 ? "guru-allowed-subjects" : undefined}
                   placeholder="Contoh: Koding dan KA"
                   className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
+                {sessionRole === "GURU" && allowedSubjects.length > 0 && (
+                  <datalist id="guru-allowed-subjects">
+                    {allowedSubjects.map((sub) => (<option key={sub} value={sub} />))}
+                  </datalist>
+                )}
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-600 mb-1">
                   Guru Pengampu
                 </label>
                 <input
-                  value={teacherName}
-                  onChange={(e) => setTeacherName(e.target.value)}
+                  value={sessionRole === "GURU" ? (lockedTeacherName || teacherName) : teacherName}
+                  readOnly={sessionRole === "GURU"}
+                  disabled={sessionRole === "GURU"}
+                  onChange={(e) => { if (sessionRole !== "GURU") setTeacherName(e.target.value); }}
                   list="md-teachers-list"
                   placeholder="Contoh: A. Rahman, S.Kom."
-                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none disabled:bg-slate-100 disabled:text-slate-600"
                 />
               </div>
               <div>
