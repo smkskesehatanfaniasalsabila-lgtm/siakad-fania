@@ -62,7 +62,7 @@ export default function PortalSiswaPresensiPage() {
 
         const { data: profile } = await supabase
           .from("user_profiles")
-          .select("full_name, student_id, nisn")
+          .select("full_name, email")
           .eq("id", user.id)
           .maybeSingle();
 
@@ -73,23 +73,59 @@ export default function PortalSiswaPresensiPage() {
           new Set([profile?.student_id, user.id].filter((v): v is string => Boolean(v && String(v).trim())))
         );
 
-        let query = supabase
-          .from("attendance_records")
-          .select("*")
-          .order("attendance_date", { ascending: false });
+        const email = String((profile as { email?: string | null } | null)?.email ?? user.email ?? "")
+          .trim()
+          .toLowerCase();
+        const fullName = String((profile as { full_name?: string | null } | null)?.full_name ?? "").trim();
+        if (fullName) setUserName(fullName);
 
-        if (ids.length === 1) {
-          query = query.eq("student_id", ids[0]);
-        } else if (ids.length > 1) {
-          query = query.in("student_id", ids);
+        const queries = [
+          supabase.from("attendance_records").select("*").eq("student_id", user.id),
+        ];
+        if (email) {
+          queries.push(
+            supabase.from("attendance_records").select("*").eq("student_email", email)
+          );
+        }
+        if (fullName) {
+          queries.push(
+            supabase.from("attendance_records").select("*").eq("student_name", fullName)
+          );
         }
 
-        const { data, error } = await query;
-        if (error) {
-          setErrorMsg(
-            "Tabel rekap presensi (attendance_records) belum siap atau belum ada data untuk akun ini."
-          );
+        const results = await Promise.all(queries);
+        let merged = [];
+        let firstErr = null;
+        for (const res of results) {
+          if (!res.error && Array.isArray(res.data)) {
+            merged = merged.concat(res.data);
+          } else if (res.error && !firstErr) {
+            firstErr = res.error;
+          }
+        }
+
+        if (merged.length === 0 && firstErr) {
+          setErrorMsg("Gagal memuat attendance_records: " + firstErr.message);
           setRows([]);
+        } else {
+          const dedup = new Map();
+          for (const r of merged) {
+            const key = [
+              String(r.attendance_date ?? "").trim(),
+              String(r.subject_code ?? "").trim().toLowerCase(),
+              String(r.rombel_name ?? "").trim().toLowerCase(),
+              String(r.student_name ?? "").trim().toLowerCase(),
+            ].join("|||");
+            const prev = dedup.get(key);
+            const prevTs = Date.parse(String(prev?.updated_at ?? 0)) || 0;
+            const nextTs = Date.parse(String(r?.updated_at ?? 0)) || 0;
+            if (!prev || nextTs >= prevTs) dedup.set(key, r);
+          }
+          const sorted = Array.from(dedup.values()).sort((a, b) =>
+            String(b.attendance_date ?? "").localeCompare(String(a.attendance_date ?? ""))
+          );
+          setRows(sorted);
+        }
         } else {
           const map = new Map<string, AttendanceRow>();
           for (const r of data || []) {
