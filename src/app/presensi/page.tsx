@@ -698,7 +698,6 @@ export default function PresensiPage() {
               const rombel = String(r.rombel_name || dbInfo?.rombel || info?.rombel || "-").trim();
               const shortId = sid ? `ID #${sid.slice(0, 8)}` : "Siswa";
               const name = dbInfo?.name || info?.name || `Siswa (${shortId})`;
-              const rombel = String(r.rombel_name || dbInfo?.rombel || info?.rombel || "-");
               if (q && !`${name} ${rombel}`.toLowerCase().includes(q)) continue;
 
               counts[stCode] += 1;
