@@ -29,7 +29,7 @@ export default function PresensiPage() {
   const [isStudentBlocked, setIsStudentBlocked] = useState(false);
   useEffect(() => {
     try {
-      const raw = localStorage.getItem("siakad_session");
+      const raw = localStorage.getItem("siakad_user") || localStorage.getItem("siakad_session");
       const parsed = raw ? JSON.parse(raw) : null;
       const r = String(parsed?.role || "").toUpperCase();
       if (r === "SISWA") {
@@ -84,15 +84,19 @@ export default function PresensiPage() {
     );
     setJournalDate(now.toISOString().split("T")[0]);
     fetchData();
-    supabase
-      .from("md_config")
-      .select("tahun_ajaran, semester")
-      .limit(1)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (data?.tahun_ajaran) setAcademicYear(data.tahun_ajaran);
-        if (data?.semester) setSemesterLabel(data.semester);
-      });
+    if (!isStudentBlocked) {
+      supabase
+        .from("app_settings")
+        .select("tahun_ajaran, semester")
+        .limit(1)
+        .maybeSingle()
+        .then(({ data, error }) => {
+          if (error || !data) return;
+          if (data.tahun_ajaran) setAcademicYear(String(data.tahun_ajaran));
+          if (data.semester) setSemester(String(data.semester));
+        })
+        .catch(() => {});
+    }
   }, []);
 
   useEffect(() => {
