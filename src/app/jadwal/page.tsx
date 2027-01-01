@@ -27,9 +27,15 @@ const ROMBELS = [
 
 export default function JadwalPage() {
   const [isSiswa, setIsSiswa] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   useEffect(() => {
     try {
       const raw = localStorage.getItem("siakad_user");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const roleUpper = String(parsed?.role || "").toUpperCase();
+        setIsAdmin(roleUpper === "ADMIN");
+      }
       if (raw && String(JSON.parse(raw)?.role).toUpperCase() === "SISWA") {
         setIsSiswa(true);
       }
@@ -192,7 +198,7 @@ export default function JadwalPage() {
               Jadwal Blok
             </h1>
             <p className="text-sm text-slate-500">
-              Kelola jadwal pelajaran sistem blok lengkap dengan Edit, Delete, dan Download PDF F4.
+              Daftar jadwal pembelajaran sistem blok TA 2026/2027 Semester Ganjil.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -203,6 +209,7 @@ export default function JadwalPage() {
               <Printer className="h-4 w-4 text-teal-600" />
               Download PDF / Cetak F4
             </button>
+            {isAdmin && (
             <button
               onClick={() => {
                 if (showForm && !editingId) {
@@ -217,6 +224,7 @@ export default function JadwalPage() {
               <Plus className="h-4 w-4" />
               Tambah Jadwal
             </button>
+            )}
           </div>
         </header>
 
@@ -368,7 +376,7 @@ export default function JadwalPage() {
                   <th className="px-4 py-3 print:border print:border-black print:py-2">Kelas</th>
                   <th className="px-4 py-3 print:border print:border-black print:py-2">Mata Pelajaran</th>
                   <th className="px-4 py-3 print:border print:border-black print:py-2">Guru / Ruang</th>
-                  {!isSiswa && <th className="print:hidden px-4 py-3 text-right">Aksi</th>}
+                  {isAdmin && <th className="print:hidden px-4 py-3 text-right">Aksi</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 print:divide-black">
