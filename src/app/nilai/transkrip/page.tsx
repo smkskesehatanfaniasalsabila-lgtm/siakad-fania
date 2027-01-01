@@ -319,6 +319,17 @@ export default function TranskripPage() {
         return;
       }
 
+      const { data: subjRows } = await supabase
+        .from("md_subjects")
+        .select("*");
+      const subjById = new Map<string, string>();
+      const subjByCode = new Map<string, string>();
+      for (const s of (subjRows || []) as any[]) {
+        const label = (s.name ?? s.subject_name ?? s.code ?? "").toString().trim();
+        if (s.id && label) subjById.set(String(s.id), label);
+        if (s.code && label) subjByCode.set(String(s.code).toUpperCase(), label);
+      }
+
       const { data: existingRows, error: exErr } = await supabase
         .from("md_grades")
         .select("*");
@@ -362,7 +373,16 @@ export default function TranskripPage() {
           "Tanpa Rombel";
         const academicYear = (r.academic_year ?? r.tahun_ajaran ?? "2026/2027").toString().trim();
         const semester = (r.semester ?? "Ganjil").toString().trim();
-        const subjectName = (r.subject_name ?? r.nama_mapel ?? r.mapel ?? "").toString().trim() || null;
+
+        const rawCode = (r.subject_code ?? r.kode_mapel ?? r.code ?? "").toString().trim();
+        const rawId = (r.subject_id ?? r.mapel_id ?? "").toString().trim();
+        const subjectName =
+          (r.subject_name ?? r.nama_mapel ?? r.mapel ?? r.subject ?? "").toString().trim() ||
+          (rawId && subjById.get(rawId)) ||
+          (rawCode && subjByCode.get(rawCode.toUpperCase())) ||
+          rawCode ||
+          "Mapel";
+
         const rawScore =
           r.final_score ?? r.nilai_akhir ?? r.score ?? r.grade ?? r.value ?? 0;
         const finalScore = Number(rawScore) || 0;
@@ -372,7 +392,7 @@ export default function TranskripPage() {
           continue;
         }
 
-        const dedupKey = [nisn ?? studentName, rombelName, academicYear, semester, subjectName ?? ""].join("|||");
+        const dedupKey = [nisn ?? studentName, rombelName, academicYear, semester, subjectName].join("|||");
         if (existingKeys.has(dedupKey)) continue;
         existingKeys.add(dedupKey);
 
@@ -383,7 +403,7 @@ export default function TranskripPage() {
           row.rombel_name = rombelName;
           row.academic_year = academicYear;
           row.semester = semester;
-          if (subjectName) row.subject_name = subjectName;
+          row.subject_name = subjectName;
           row.final_score = finalScore;
         } else {
           if (kStudent) row[kStudent] = studentName;
@@ -391,7 +411,7 @@ export default function TranskripPage() {
           if (kRombel) row[kRombel] = rombelName;
           if (kYear) row[kYear] = academicYear;
           if (kSem) row[kSem] = semester;
-          if (kSubject && subjectName) row[kSubject] = subjectName;
+          if (kSubject) row[kSubject] = subjectName;
           if (kScore) row[kScore] = finalScore;
         }
         toInsert.push(row);
