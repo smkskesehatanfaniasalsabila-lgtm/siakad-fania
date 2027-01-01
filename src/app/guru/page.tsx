@@ -13,6 +13,7 @@ type Teacher = {
   nuptk: string | null;
   full_name: string;
   specialty: string | null;
+  phone?: string | null;
   status: string;
 };
 
@@ -28,6 +29,7 @@ export default function GuruPage() {
   const [nip, setNip] = useState("");
   const [nuptk, setNuptk] = useState("");
   const [specialty, setSpecialty] = useState("");
+  const [phone, setPhone] = useState("");
   const [status, setStatus] = useState("AKTIF");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "ok" | "err"; text: string } | null>(null);
@@ -36,7 +38,7 @@ export default function GuruPage() {
     setLoading(true);
     const { data, error } = await supabase
       .from("md_teachers")
-      .select("id, nip, nuptk, full_name, specialty, status")
+      .select("id, nip, nuptk, full_name, specialty, phone, status")
       .order("full_name", { ascending: true });
 
     if (error) {
@@ -57,6 +59,7 @@ export default function GuruPage() {
     setNip("");
     setNuptk("");
     setSpecialty("");
+    setPhone("");
     setStatus("AKTIF");
     setShowForm(false);
   }
@@ -67,6 +70,7 @@ export default function GuruPage() {
     setNip(t.nip || "");
     setNuptk(t.nuptk || "");
     setSpecialty(t.specialty || "");
+    setPhone(t.phone || "");
     setStatus(t.status || "AKTIF");
     setShowForm(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -82,6 +86,7 @@ export default function GuruPage() {
       nip: nip.trim() || null,
       nuptk: nuptk.trim() || null,
       specialty: specialty.trim() || null,
+      phone: phone.trim() || null,
       status,
     };
 
@@ -264,6 +269,18 @@ export default function GuruPage() {
                   value={specialty}
                   onChange={(e) => setSpecialty(e.target.value)}
                   placeholder="Contoh: Guru Keperawatan / Matematika"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  No. HP / WhatsApp
+                </label>
+                <input
+                  type="text"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="Contoh: 081234567890"
                   className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
