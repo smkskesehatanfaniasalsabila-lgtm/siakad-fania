@@ -26,6 +26,10 @@ export default function PenggunaPage() {
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [students, setStudents] = useState<StudentOption[]>([]);
   const [loading, setLoading] = useState(true);
+  // SEARCH-FILTER-STATE
+  const [searchQuery, setSearchQuery] = useState("");
+  const [roleFilter, setRoleFilter] = useState<"all" | "admin" | "guru" | "siswa">("all");
+  const [onlyDuplicates, setOnlyDuplicates] = useState(false);
   const [msg, setMsg] = useState("");
 
   const fetchAll = async () => {
@@ -70,6 +74,29 @@ export default function PenggunaPage() {
     }
     return dupes;
   })();
+
+  // FILTERED-USERS-COMPUTE
+  const studentMap = new Map(students.map((st) => [String(st.id), st]));
+  const filteredUsers = users.filter((row) => {
+    if (roleFilter !== "all" && row.role !== roleFilter) return false;
+    if (onlyDuplicates) {
+      const sid = String(row.student_id || "").trim();
+      if (!sid || !duplicateStudentIds.has(sid)) return false;
+    }
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return true;
+    const linked = row.student_id ? studentMap.get(String(row.student_id)) : null;
+    const hay = [
+      row.full_name || "",
+      row.email || "",
+      row.role || "",
+      linked?.name || "",
+      linked?.rombel || "",
+    ]
+      .join(" ")
+      .toLowerCase();
+    return q.split(/\s+/).filter(Boolean).every((t) => hay.includes(t));
+  });
 
   const handleLinkStudent = async (userId: string, studentId: string) => {
     // GUARD-DUPLICATE-STUDENT-LINK
@@ -152,7 +179,58 @@ export default function PenggunaPage() {
       )}
 
       <div className="bg-white rounded-xl border border-[#cfe0da] overflow-x-auto">
-        <table className="w-full text-left border-collapse text-xs">
+        {/* SEARCH-FILTER-TOOLBAR */}
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[#cfe0da] bg-[#f6fbf9] p-3">
+            <div className="flex flex-1 flex-wrap items-center gap-2 min-w-[260px]">
+              <div className="relative flex-1 min-w-[220px]">
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Cari nama akun, email, atau siswa tertaut..."
+                  className="w-full rounded-lg border border-[#cfe0da] bg-white px-3 py-1.5 pr-7 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#0f766e] focus:outline-none focus:ring-2 focus:ring-[#0f766e]/15"
+                />
+                {searchQuery ? (
+                  <button
+                    type="button"
+                    title="Bersihkan pencarian"
+                    onClick={() => setSearchQuery("")}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded px-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  >
+                    ×
+                  </button>
+                ) : null}
+              </div>
+              <select
+                value={roleFilter}
+                onChange={(e) =>
+                  setRoleFilter(e.target.value as "all" | "admin" | "guru" | "siswa")
+                }
+                className="rounded-lg border border-[#cfe0da] bg-white px-2.5 py-1.5 text-xs text-slate-700 focus:border-[#0f766e] focus:outline-none"
+              >
+                <option value="all">Semua Role</option>
+                <option value="siswa">SISWA</option>
+                <option value="guru">GURU</option>
+                <option value="admin">ADMIN</option>
+              </select>
+              <button
+                type="button"
+                onClick={() => setOnlyDuplicates((prev) => !prev)}
+                className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+                  onlyDuplicates
+                    ? "border-amber-400 bg-amber-100 text-amber-900"
+                    : "border-[#cfe0da] bg-white text-slate-700 hover:bg-[#eaf2ef]"
+                }`}
+              >
+                Duplikat ({duplicateStudentIds.size})
+              </button>
+            </div>
+            <div className="text-[11px] text-slate-500">
+              Menampilkan <span className="font-semibold text-slate-800">{filteredUsers.length}</span> dari{" "}
+              <span className="font-semibold text-slate-800">{users.length}</span> akun
+            </div>
+          </div>
+          <table  className="w-full text-left border-collapse text-xs">
           <thead>
             <tr className="bg-slate-50 border-b border-[#cfe0da] text-[11px] font-semibold uppercase tracking-wider text-slate-600">
               <th className="py-3 px-4 border-r border-slate-100">Nama Akun</th>
