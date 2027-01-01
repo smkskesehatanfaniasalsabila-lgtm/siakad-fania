@@ -160,13 +160,13 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex bg-slate-50">
       {/* Panel Kiri */}
-      <div className="relative hidden lg:flex lg:w-1/2 bg-gradient-to-br from-emerald-700 via-emerald-800 to-teal-900 text-white p-12 flex-col justify-between overflow-hidden">
+      <div className="relative hidden lg:flex lg:w-[44%] xl:w-[42%] bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-950 text-white p-8 xl:p-10 flex-col justify-between overflow-hidden">
         <img
           src="/gedung-smk.jpg"
           alt="Gedung SMKS Kesehatan Fania Salsabila Jambi"
-          className="absolute inset-0 h-full w-full object-cover opacity-30 pointer-events-none"
+          className="absolute inset-0 h-full w-full object-cover object-center opacity-70 pointer-events-none"
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-900/75 via-emerald-800/65 to-teal-950/80 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-emerald-950/80 via-emerald-900/35 to-emerald-950/45 pointer-events-none" />
         <div className="relative z-10 flex items-center gap-3">
           {logoUrl ? (
             <img src={logoUrl} alt="Logo Sekolah" className="h-10 w-10 rounded-xl object-cover bg-white p-0.5 shrink-0" />
@@ -185,7 +185,7 @@ export default function LoginPage() {
           <span className="inline-block px-3 py-1 rounded-full bg-white/10 text-[11px] font-medium text-emerald-100">
             Portal Resmi &bull; NPSN: 10506165
           </span>
-          <h1 className="text-4xl font-bold leading-tight">
+          <h1 className="text-3xl xl:text-4xl font-bold leading-tight drop-shadow-sm">
             SMKS Kesehatan
             <br />
             Fania Salsabila Jambi
@@ -195,15 +195,15 @@ export default function LoginPage() {
             Transkrip &amp; Ijazah, Keuangan, serta PKL / DUDIKA.
           </p>
           <div className="grid grid-cols-3 gap-3 max-w-md pt-2">
-            <div className="rounded-xl bg-white/10 p-3.5">
+            <div className="rounded-xl bg-slate-950/35 backdrop-blur-sm border border-white/15 p-3">
               <div className="text-2xl font-bold">520</div>
               <div className="text-[11px] text-emerald-100">Peserta Didik</div>
             </div>
-            <div className="rounded-xl bg-white/10 p-3.5">
+            <div className="rounded-xl bg-slate-950/35 backdrop-blur-sm border border-white/15 p-3">
               <div className="text-2xl font-bold">35</div>
               <div className="text-[11px] text-emerald-100">Guru &amp; Tendik</div>
             </div>
-            <div className="rounded-xl bg-white/10 p-3.5">
+            <div className="rounded-xl bg-slate-950/35 backdrop-blur-sm border border-white/15 p-3">
               <div className="text-2xl font-bold">27</div>
               <div className="text-[11px] text-emerald-100">Mitra DUDIKA</div>
             </div>
@@ -216,7 +216,7 @@ export default function LoginPage() {
       </div>
 
       {/* Panel Kanan Form Login / Daftar */}
-      <div className="flex-1 flex items-center justify-center p-6">
+      <div className="flex-1 flex items-center justify-center px-6 py-8 lg:px-10">
         <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-sm p-8 space-y-5">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Portal Akademik</p>
