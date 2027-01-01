@@ -65,6 +65,7 @@ const ADMIN_GROUPS: MenuGroup[] = [
     items: [
       { href: "/mapel", label: "Mata Pelajaran", icon: BookOpen },
       { href: "/jadwal", label: "Jadwal Blok", icon: CalendarDays },
+      { href: "/portal-siswa/guru", label: "Data Guru", icon: UserCheck },
       { href: "/presensi", label: "Presensi & Jurnal", icon: ClipboardCheck },
       { href: "/nilai", label: "E-Rapor", icon: FileSpreadsheet },
       { href: "/nilai/transkrip", label: "Transkrip & Ijazah", icon: GraduationCap },
