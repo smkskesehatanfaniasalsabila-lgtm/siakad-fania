@@ -442,8 +442,7 @@ export default function PresensiPage() {
           const stSummary = rows.reduce<Record<string, number>>((acc, r) => { const k = String(r.status || "H"); acc[k] = (acc[k] || 0) + 1; return acc; }, {});
           console.info("[rekap-audit] upsert rows:", rows.length, stSummary);
           const { error: upsertRecError } = await supabase
-            .from("attendance_records")
-            .upsert(rows, { onConflict: "student_id,rombel_name,subject_code,attendance_date" });
+            .from("attendance_records").insert(rows);
           if (upsertRecError) console.error("[rekap-audit] upsert attendance_records err:", upsertRecError.message);
         }
         await fetchData();
