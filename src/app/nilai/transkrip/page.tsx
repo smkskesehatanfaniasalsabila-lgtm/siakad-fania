@@ -348,7 +348,7 @@ const syncFromERapor = async () => {
 
       const studentById = new Map<string, { name: string; nisn: string | null; rombel: string | null }>();
       const studentByNisn = new Map<string, { name: string; rombel: string | null }>();
-      for (const tbl of ["md_students", "students", "profiles"]) {
+      for (const tbl of ["md_students"]) {
         const { data: stRows, error: stErr } = await supabase.from(tbl).select("*");
         if (!stErr && Array.isArray(stRows) && stRows.length > 0) {
           for (const s of stRows as any[]) {
@@ -618,7 +618,10 @@ const syncFromERapor = async () => {
             </div>
             <select
               value={selectedStudent}
-              onChange={(e) => setSelectedStudent(e.target.value)}
+              onChange={(e) => {
+    const val = e.target.value;
+    setSelectedStudent(val);
+  }}
               className="rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-teal-500 focus:outline-none min-w-[200px]"
             >
               {filteredStudentList.length === 0 ? (
