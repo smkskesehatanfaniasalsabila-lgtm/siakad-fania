@@ -143,7 +143,7 @@ export default function TranskripPage() {
   }, [studentGrades]);
   const matrixData = useMemo(() => {
     const termOrder = (sem: string) => {
-      const s = sem.toLowerCase();
+      const s = (sem || "").toLowerCase();
       if (s.includes("1") || s.includes("ganjil")) return 1;
       if (s.includes("2") || s.includes("genap")) return 2;
       const n = Number(sem);
@@ -151,7 +151,7 @@ export default function TranskripPage() {
     };
 
     const termKeys = Array.from(
-      new Set(studentGrades.map((g) => `${g.academic_year}|||${g.semester}`))
+      new Set(studentGrades.map((g) => `${g.academic_year || "-"}|||${g.semester || "-"}`))
     ).sort((a, b) => {
       const [ya, sa] = a.split("|||");
       const [yb, sb] = b.split("|||");
@@ -159,15 +159,33 @@ export default function TranskripPage() {
       return termOrder(sa) - termOrder(sb);
     });
 
-    const slots = termKeys.slice(0, 6).map((key, i) => {
+    const slots = Array.from({ length: 6 }, (_, i) => {
+      const key = termKeys[i];
+      if (!key) {
+        return {
+          key: `empty-s${i + 1}`,
+          slot: `S${i + 1}`,
+          academic_year: "",
+          semester: "",
+          isEmpty: true,
+        };
+      }
       const [academic_year, semester] = key.split("|||");
-      return { key, slot: `S${i + 1}`, academic_year, semester };
+      return {
+        key,
+        slot: `S${i + 1}`,
+        academic_year,
+        semester,
+        isEmpty: false,
+      };
     });
 
+    const activeKeys = new Set(slots.filter((s) => !s.isEmpty).map((s) => s.key));
     const subjectsMap = new Map<string, Record<string, number>>();
+
     for (const g of studentGrades) {
-      const key = `${g.academic_year}|||${g.semester}`;
-      if (!slots.some((s) => s.key === key)) continue;
+      const key = `${g.academic_year || "-"}|||${g.semester || "-"}`;
+      if (!activeKeys.has(key)) continue;
       if (!subjectsMap.has(g.subject_name)) subjectsMap.set(g.subject_name, {});
       subjectsMap.get(g.subject_name)![key] = Number(g.final_score || 0);
     }
@@ -176,6 +194,7 @@ export default function TranskripPage() {
       .sort((a, b) => a[0].localeCompare(b[0]))
       .map(([subject_name, scoresByTerm]) => {
         const vals = slots
+          .filter((s) => !s.isEmpty)
           .map((s) => scoresByTerm[s.key])
           .filter((v): v is number => typeof v === "number" && !Number.isNaN(v));
         const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
@@ -183,6 +202,7 @@ export default function TranskripPage() {
       });
 
     const slotAverages = slots.map((s) => {
+      if (s.isEmpty) return "-";
       const vals = rows
         .map((r) => r.scoresByTerm[s.key])
         .filter((v): v is number => typeof v === "number" && !Number.isNaN(v));
@@ -191,7 +211,6 @@ export default function TranskripPage() {
 
     return { slots, rows, slotAverages };
   }, [studentGrades]);
-
 
   // Rata-rata keseluruhan
   const overallAverage = useMemo(() => {
@@ -555,7 +574,7 @@ export default function TranskripPage() {
                   </div>
                   <div>
                     <span className="text-xs text-slate-500 print:text-black block">Rata-rata Keseluruhan</span>
-                    <span className="font-bold text-teal-700 print:text-black">{overallAverage}</span>
+                    <span className="font-bold text-teal-700 print:text-black">{Number(overallAverage || 0).toFixed(2)}</span>
                   </div>
                 </div>
 
@@ -587,7 +606,7 @@ export default function TranskripPage() {
                           <th className="border border-slate-200 print:border-black px-2 py-2 w-10 text-center">No</th>
                           <th className="border border-slate-200 print:border-black px-3 py-2">Mata Pelajaran</th>
                           {matrixData.slots.map((s) => (
-                            <th key={s.key} className="border border-slate-200 print:border-black px-2 py-2 text-center w-16" title={`${s.academic_year} - ${s.semester}`}>
+                            <th key={s.key} className="border border-slate-200 print:border-black px-2 py-2 text-center w-16" title={s.isEmpty ? `Belum ada nilai ${s.slot}` : `${s.academic_year} - ${s.semester}`}>
                               {s.slot}
                             </th>
                           ))}
@@ -622,7 +641,7 @@ export default function TranskripPage() {
                             </td>
                           ))}
                           <td className="border border-slate-200 print:border-black px-2 py-1.5 text-center">
-                            {overallAverage}
+                            {Number(overallAverage || 0).toFixed(2)}
                           </td>
                         </tr>
                       </tbody>
@@ -712,7 +731,7 @@ export default function TranskripPage() {
                   </tr>
                   <tr>
                     <td className="py-1">Rata-rata Nilai Transkrip</td>
-                    <td className="py-1 font-bold">: {overallAverage}</td>
+                    <td className="py-1 font-bold">: {Number(overallAverage || 0).toFixed(2)}</td>
                   </tr>
                   <tr>
                     <td className="py-1">Dinyatakan</td>
