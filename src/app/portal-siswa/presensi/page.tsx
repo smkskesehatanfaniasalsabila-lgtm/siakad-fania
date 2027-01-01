@@ -40,13 +40,44 @@ function getSemesterMonths(semester: "GANJIL" | "GENAP", baseYear: number) {
   }));
 }
 
+
+interface SemesterOption {
+  value: string; // e.g. "2026-GANJIL"
+  semester: "GANJIL" | "GENAP";
+  year: number;
+  label: string;
+}
+
+function buildSemesterOptions(startYear = 2020): SemesterOption[] {
+  const currentYear = new Date().getFullYear();
+  const options: SemesterOption[] = [];
+  for (let y = currentYear; y >= startYear; y--) {
+    options.push({
+      value: `${y}-GANJIL`,
+      semester: "GANJIL",
+      year: y,
+      label: `Semester Ganjil ${y}`,
+    });
+    options.push({
+      value: `${y}-GENAP`,
+      semester: "GENAP",
+      year: y,
+      label: `Semester Genap ${y}`,
+    });
+  }
+  return options;
+}
+
 export default function PortalSiswaPresensiPage() {
   const [studentName, setStudentName] = useState("-");
   const [nis, setNis] = useState("-");
   const [rombelName, setRombelName] = useState("");
   const [studentId, setStudentId] = useState("");
-  const [semester, setSemester] = useState<"GANJIL" | "GENAP">("GANJIL");
-  const [yearNum] = useState(new Date().getFullYear());
+  const semesterOptions = useMemo(() => buildSemesterOptions(2020), []);
+  const [selectedSemVal, setSelectedSemVal] = useState<string>(() => semesterOptions[0]?.value || '2027-GENAP');
+  const activeOpt = semesterOptions.find((o) => o.value === selectedSemVal) || semesterOptions[0];
+  const semester = activeOpt.semester;
+  const yearNum = activeOpt.year;
   const [rows, setRows] = useState<MonthlySummary[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -182,12 +213,15 @@ export default function PortalSiswaPresensiPage() {
           </div>
           <div className="flex items-center gap-2 print:hidden">
             <select
-              value={semester}
-              onChange={(e) => setSemester(e.target.value as "GANJIL" | "GENAP")}
+              value={selectedSemVal}
+              onChange={(e) => setSelectedSemVal(e.target.value)}
               className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-teal-500 focus:outline-none"
             >
-              <option value="GANJIL">Semester Ganjil ({yearNum})</option>
-              <option value="GENAP">Semester Genap ({yearNum})</option>
+              {semesterOptions.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
             </select>
             <button
               type="button"
