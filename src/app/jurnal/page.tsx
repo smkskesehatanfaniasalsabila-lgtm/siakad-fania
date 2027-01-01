@@ -95,7 +95,7 @@ export default function JurnalPage() {
   const fetchData = async () => {
     setLoading(true);
     const { data } = await supabase
-      .from("journals")
+      .from("md_journals")
       .select("id, journal_date, rombel_name, subject_name, teacher_name, topic, notes")
       .order("journal_date", { ascending: true })
       .order("created_at", { ascending: true });
@@ -141,12 +141,12 @@ export default function JurnalPage() {
       prev.map((it) => (it.id === row.id ? { ...it, notes: newNotes } : it))
     );
 
-    await supabase.from("journals").update({ notes: newNotes }).eq("id", row.id);
+    await supabase.from("md_journals").update({ notes: newNotes }).eq("id", row.id);
   };
 
   const handleDelete = async (id: string) => {
     if (!confirm("Hapus catatan jurnal ini?")) return;
-    const { error } = await supabase.from("journals").delete().eq("id", id);
+    const { error } = await supabase.from("md_journals").delete().eq("id", id);
     if (!error) setItems((prev) => prev.filter((it) => it.id !== id));
   };
 
@@ -155,7 +155,7 @@ export default function JurnalPage() {
     if (!quickDate || !qMateri.trim()) return;
     setSaving(true);
     const composedNotes = buildNotes(qJam, qPr, qKet) || null;
-    const { error } = await supabase.from("journals").insert([
+    const { error } = await supabase.from("md_journals").insert([
       {
         journal_date: quickDate,
         rombel_name: qRombel,
@@ -585,3 +585,4 @@ export default function JurnalPage() {
     </div>
   );
 }
+
