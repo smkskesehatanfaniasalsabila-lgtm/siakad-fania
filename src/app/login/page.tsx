@@ -160,8 +160,14 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex bg-slate-50">
       {/* Panel Kiri */}
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-emerald-700 via-emerald-800 to-teal-900 text-white p-12 flex-col justify-between">
-        <div className="flex items-center gap-3">
+      <div className="relative hidden lg:flex lg:w-1/2 bg-gradient-to-br from-emerald-700 via-emerald-800 to-teal-900 text-white p-12 flex-col justify-between overflow-hidden">
+        <img
+          src="/images/gedung-smk.jpg"
+          alt="Gedung SMKS Kesehatan Fania Salsabila Jambi"
+          className="absolute inset-0 h-full w-full object-cover opacity-30 pointer-events-none"
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-emerald-900/75 via-emerald-800/65 to-teal-950/80 pointer-events-none" />
+        <div className="relative z-10 flex items-center gap-3">
           {logoUrl ? (
             <img src={logoUrl} alt="Logo Sekolah" className="h-10 w-10 rounded-xl object-cover bg-white p-0.5 shrink-0" />
           ) : (
@@ -175,7 +181,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <div className="space-y-6">
+        <div className="relative z-10 space-y-6">
           <span className="inline-block px-3 py-1 rounded-full bg-white/10 text-[11px] font-medium text-emerald-100">
             Portal Resmi &bull; NPSN: 10506165
           </span>
@@ -204,7 +210,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <div className="text-[11px] text-emerald-200/80">
+        <div className="relative z-10 text-[11px] text-emerald-200/80">
           &copy; 2026 SMKS Kesehatan Fania Salsabila &bull; Tahun Ajaran 2026/2027
         </div>
       </div>
