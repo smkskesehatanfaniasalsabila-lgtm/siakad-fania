@@ -849,7 +849,9 @@ export default function PresensiPage() {
                 journalTeacherMap.get(`${dKey}|${rKey}|${sCodeRec}`) ||
                 journalTeacherMap.get(`${dKey}|${rKey}|`) ||
                 "-";
-              if (recapTeacher !== "ALL" && canonTeacherKey(rowTeacher) !== canonTeacherKey(recapTeacher)) continue;
+              const fallbackTeacherKey = recapTeacher !== "ALL" ? canonTeacherKey(recapTeacher) : "";
+              const effectiveTeacherKey = canonTeacherKey(rowTeacher) || (rowTeacher === "-" && sessionRole === "GURU" ? canonTeacherKey(lockedTeacherName) : "");
+              if (recapTeacher !== "ALL" && effectiveTeacherKey !== fallbackTeacherKey) continue;
               if (recapClass !== "ALL" && canonClassKey(rowClass) !== canonClassKey(recapClass)) continue;
               const stCode = String(r.status || "").toUpperCase();
               if (stCode !== "A" && stCode !== "I" && stCode !== "S") continue;
@@ -863,8 +865,8 @@ export default function PresensiPage() {
               if (q && !`${name} ${rombel}`.toLowerCase().includes(q)) continue;
 
               counts[stCode] += 1;
-              const key = `${r.student_id}|${rombel}`;
-              const cur = perStudent.get(key) || {
+              const mapKey = `${sid}|${canonClassKey(rowClass)}|${recapTeacher === "ALL" ? "ALL" : canonTeacherKey(recapTeacher)}`;
+              const cur = perStudent.get(mapKey) || {
                 student_id: String(r.student_id || ""),
                 name,
                 rombel,
@@ -873,7 +875,7 @@ export default function PresensiPage() {
                 S: 0,
               };
               cur[stCode] += 1;
-              perStudent.set(key, cur);
+              perStudent.set(mapKey, cur);
             }
 
             const list = Array.from(perStudent.values())
@@ -1010,7 +1012,7 @@ export default function PresensiPage() {
                                     const sample = attendanceRecap.find(
                                       (rec) =>
                                         String(rec.student_id || "").trim() === row.student_id &&
-                                        String(rec.rombel_name || "").trim().toLowerCase() === row.rombel.toLowerCase()
+                                        canonClassKey(String(rec.rombel_name || "")) === canonClassKey(row.rombel)
                                     );
                                     const fallbackDate = new Date().toISOString().slice(0, 10);
                                     setEditingRecapRow({
