@@ -44,6 +44,8 @@ export default function JadwalPage() {
   const [items, setItems] = useState<Schedule[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [filterDay, setFilterDay] = useState("ALL");
+  const [filterRombel, setFilterRombel] = useState("ALL");
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [today, setToday] = useState("");
@@ -164,13 +166,20 @@ export default function JadwalPage() {
     }
   }
 
-  const filtered = items.filter(
-    (i) =>
-      i.subject_name.toLowerCase().includes(search.toLowerCase()) ||
-      i.rombel_name.toLowerCase().includes(search.toLowerCase()) ||
-      i.day_name.toLowerCase().includes(search.toLowerCase()) ||
-      (i.teacher_name && i.teacher_name.toLowerCase().includes(search.toLowerCase()))
-  );
+  const uniqueRombels = Array.from(new Set(items.map((i) => i.rombel_name).filter(Boolean))).sort();
+  const filtered = items.filter((i) => {
+    const matchDay = filterDay === "ALL" || i.day_name === filterDay;
+    const matchRombel = filterRombel === "ALL" || i.rombel_name === filterRombel;
+    if (!matchDay || !matchRombel) return false;
+    if (!search.trim()) return true;
+    const q = search.toLowerCase();
+    return (
+      i.subject_name.toLowerCase().includes(q) ||
+      i.rombel_name.toLowerCase().includes(q) ||
+      i.day_name.toLowerCase().includes(q) ||
+      (i.teacher_name && i.teacher_name.toLowerCase().includes(q))
+    );
+  });
 
   return (
     <main className="p-6 md:p-10 font-sans print:p-0">
@@ -361,6 +370,31 @@ export default function JadwalPage() {
                 className="w-full rounded-xl border border-[#cfe0da] pl-9 pr-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
               />
             </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={filterDay}
+                onChange={(e) => setFilterDay(e.target.value)}
+                className="rounded-xl border border-[#cfe0da] bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-teal-500 focus:outline-none"
+              >
+                <option value="ALL">Semua Hari</option>
+                <option value="Senin">Senin</option>
+                <option value="Selasa">Selasa</option>
+                <option value="Rabu">Rabu</option>
+                <option value="Kamis">Kamis</option>
+                <option value="Jumat">Jumat</option>
+                <option value="Sabtu">Sabtu</option>
+              </select>
+              <select
+                value={filterRombel}
+                onChange={(e) => setFilterRombel(e.target.value)}
+                className="rounded-xl border border-[#cfe0da] bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-teal-500 focus:outline-none"
+              >
+                <option value="ALL">Semua Kelas</option>
+                {uniqueRombels.map((r) => (
+                  <option key={r} value={r}>{r}</option>
+                ))}
+              </select>
+            </div>
             <span className="text-xs font-medium text-slate-500 inline-flex items-center gap-1.5">
               <CalendarClock className="h-4 w-4 text-teal-600" />
               {filtered.length} Jadwal
@@ -394,7 +428,7 @@ export default function JadwalPage() {
                   </tr>
                 ) : (
                   filtered.map((item, idx) => (
-                    <tr key={item.id} className="hover:bg-slate-50/70">
+                    <tr key={item.id} className="transition-colors hover:bg-teal-50/40">
                       <td className="px-4 py-3 text-center text-slate-500 print:border print:border-black print:py-1.5 print:text-black">
                         {idx + 1}
                       </td>
@@ -413,11 +447,20 @@ export default function JadwalPage() {
                       <td className="px-4 py-3 print:border print:border-black print:py-1.5 print:text-black">
                         <div className="text-slate-700 print:text-black">{item.teacher_name || "-"}</div>
                         {item.room_name && (
-                          <div className="text-xs text-slate-500 print:text-black">{item.room_name}</div>
+                          <div className="text-xs text-slate-500 print:text-black">Ruang: {item.room_name}</div>
                         )}
                       </td>
                       <td className="print:hidden px-4 py-3 text-right">
                         <div className="inline-flex items-center gap-1">
+                          {!isSiswa && (
+                            <a
+                              href={`/presensi?rombel=${encodeURIComponent(item.rombel_name)}&subject=${encodeURIComponent(item.subject_name)}&openForm=1`}
+                              className="inline-flex items-center gap-1 rounded-lg border border-teal-200 bg-teal-50 px-2 py-1 text-[11px] font-semibold text-teal-700 hover:bg-teal-100 transition-colors"
+                              title="Buka Form Presensi & Jurnal untuk jadwal ini"
+                            >
+                              Isi Jurnal
+                            </a>
+                          )}
                           <button
                             onClick={() => handleEdit(item)}
                             className="rounded-lg p-1.5 text-slate-400 hover:bg-amber-50 hover:text-amber-600 transition-colors"
