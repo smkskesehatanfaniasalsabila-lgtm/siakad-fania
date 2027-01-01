@@ -51,21 +51,33 @@ export default function SiswaPage() {
     setLoading(true);
     const baseSelect =
       "id, nisn, nis, full_name, gender, status, major_id, md_majors(code, name)";
-    const rombelSelect =
+    const rombelNameSelect =
+      "id, nisn, nis, full_name, rombel_name, gender, status, major_id, md_majors(code, name)";
+    const legacyRombelSelect =
       "id, nisn, nis, full_name, rombel, gender, status, major_id, md_majors(code, name)";
 
-    const rombelRes = await supabase
+    let sData: unknown[] | null = null;
+    const rombelNameRes = await supabase
       .from("md_students")
-      .select(rombelSelect)
+      .select(rombelNameSelect)
       .order("full_name", { ascending: true });
 
-    let sData: unknown[] | null = rombelRes.data as unknown[] | null;
-    if (rombelRes.error) {
-      const baseRes = await supabase
+    if (!rombelNameRes.error) {
+      sData = rombelNameRes.data as unknown[] | null;
+    } else {
+      const legacyRes = await supabase
         .from("md_students")
-        .select(baseSelect)
+        .select(legacyRombelSelect)
         .order("full_name", { ascending: true });
-      sData = baseRes.data as unknown[] | null;
+      if (!legacyRes.error) {
+        sData = legacyRes.data as unknown[] | null;
+      } else {
+        const baseRes = await supabase
+          .from("md_students")
+          .select(baseSelect)
+          .order("full_name", { ascending: true });
+        sData = baseRes.data as unknown[] | null;
+      }
     }
 
     const { data: mData } = await supabase
