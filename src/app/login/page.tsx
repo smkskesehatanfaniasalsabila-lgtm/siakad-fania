@@ -158,7 +158,13 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative min-h-screen flex overflow-hidden bg-slate-900">
+    <div className="relative min-h-screen flex overflow-hidden bg-emerald-950">
+      <img
+        src="/gedung-smk.jpg"
+        alt="Gedung SMKS Kesehatan Fania Salsabila Jambi"
+        className="absolute inset-0 z-0 h-full w-full object-cover object-center opacity-85 pointer-events-none"
+      />
+      <div className="absolute inset-0 z-[1] bg-gradient-to-r from-emerald-950/85 via-emerald-900/45 to-slate-950/25 pointer-events-none" />
       {/* Panel Kiri */}
       <div className="relative z-10 hidden lg:flex lg:w-[54%] xl:w-[58%] text-white p-8 xl:p-12 flex-col justify-between">
         <div className="relative z-10 flex items-center gap-3">
