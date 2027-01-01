@@ -875,9 +875,10 @@ export default function PresensiPage() {
                 journalTeacherMap.get(`${dKey}|${rKey}|${sCodeRec}`) ||
                 journalTeacherMap.get(`${dKey}|${rKey}|`) ||
                 "-";
-              const fallbackTeacherKey = recapTeacher !== "ALL" ? canonTeacherKey(recapTeacher) : "";
+              const effectiveSelectedTeacher = sessionRole === "GURU" && lockedTeacherName ? lockedTeacherName : recapTeacher;
+              const fallbackTeacherKey = effectiveSelectedTeacher !== "ALL" ? canonTeacherKey(effectiveSelectedTeacher) : "";
               const effectiveTeacherKey = canonTeacherKey(rowTeacher) || (rowTeacher === "-" && sessionRole === "GURU" ? canonTeacherKey(lockedTeacherName) : "");
-              if (recapTeacher !== "ALL" && effectiveTeacherKey !== fallbackTeacherKey) continue;
+              if (effectiveSelectedTeacher !== "ALL" && effectiveTeacherKey !== fallbackTeacherKey) continue;
               if (recapClass !== "ALL" && canonClassKey(rowClass) !== canonClassKey(recapClass)) continue;
               const stCode = String(r.status || "").toUpperCase();
               if (stCode !== "A" && stCode !== "I" && stCode !== "S") continue;
@@ -891,7 +892,7 @@ export default function PresensiPage() {
               if (q && !`${name} ${rombel}`.toLowerCase().includes(q)) continue;
 
               counts[stCode] += 1;
-              const mapKey = `${sid}|${canonClassKey(rowClass)}|${recapTeacher === "ALL" ? "ALL" : canonTeacherKey(recapTeacher)}`;
+              const mapKey = `${sid}|${canonClassKey(rowClass)}|${effectiveSelectedTeacher === "ALL" ? "ALL" : canonTeacherKey(effectiveSelectedTeacher)}`;
               const cur = perStudent.get(mapKey) || {
                 student_id: String(r.student_id || ""),
                 name,
@@ -942,7 +943,8 @@ export default function PresensiPage() {
                       <option value="ACTIVE">Semester Aktif ({academicYear} · {semesterLabel})</option>
                       <option value="ALL">Semua Semester</option>
                     </select>
-                    <select
+                    {sessionRole !== "GURU" && (
+                      <select
                       value={recapTeacher}
                       onChange={(e) => setRecapTeacher(e.target.value)}
                       className="rounded-lg border border-[#cfe0da] bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 focus:border-[#0f766e] focus:outline-none"
@@ -954,6 +956,7 @@ export default function PresensiPage() {
                         </option>
                       ))}
                     </select>
+                    )}
                     {recapFilter !== "ALL" && (
                     <button
                       type="button"
