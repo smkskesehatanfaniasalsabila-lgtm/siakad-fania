@@ -59,7 +59,68 @@ export default function JadwalPage() {
   const [roomName, setRoomName] = useState("");
   const [status, setStatus] = useState("AKTIF");
   const [saving, setSaving] = useState(false);
+  const [subjectOptions, setSubjectOptions] = useState<string[]>([]);
+  const [teacherOptions, setTeacherOptions] = useState<string[]>([]);
+  const [rombelOptions, setRombelOptions] = useState<string[]>([]);
+  const [roomOptions, setRoomOptions] = useState<string[]>([
+    "Ruang Kelas",
+    "Lab Komputer",
+    "Lab Farmasi / Apotik Simulasi",
+    "Lab Keperawatan",
+    "Lab Analis / TLM",
+    "Lab IPA",
+    "Aula Sekolah",
+    "Perpustakaan",
+  ]);
   const [message, setMessage] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+
+  useEffect(() => {
+    const loadMasters = async () => {
+      const [subRes, tchRes, romRes] = await Promise.all([
+        supabase.from("md_subjects").select("*").limit(500),
+        supabase.from("md_teachers").select("*").order("full_name", { ascending: true }).limit(500),
+        supabase.from("md_rombels").select("name").order("name", { ascending: true }),
+      ]);
+
+      if (subRes.data && subRes.data.length > 0) {
+        const sNames = Array.from(
+          new Set(
+            subRes.data
+              .map((s: any) => String(s.name || s.subject_name || s.nama_mapel || "").trim())
+              .filter(Boolean)
+          )
+        ).sort((a, b) => a.localeCompare(b, "id"));
+        setSubjectOptions(sNames);
+      }
+
+      if (tchRes.data && tchRes.data.length > 0) {
+        const tNames = Array.from(
+          new Set(
+            tchRes.data
+              .map((t: any) => String(t.full_name || t.name || "").trim())
+              .filter(Boolean)
+          )
+        ).sort((a, b) => a.localeCompare(b, "id"));
+        setTeacherOptions(tNames);
+      }
+
+      if (romRes.data && romRes.data.length > 0) {
+        const rNames = Array.from(
+          new Set(
+            romRes.data
+              .map((r: any) => String(r.name || r.rombel_name || "").trim())
+              .filter(Boolean)
+          )
+        ).sort((a, b) => a.localeCompare(b, "id"));
+        setRombelOptions(rNames);
+        setRoomOptions((prev) =>
+          Array.from(new Set([...rNames, ...prev]))
+        );
+      }
+    };
+    loadMasters();
+  }, []);
+
 
   useEffect(() => {
     setToday(
@@ -304,35 +365,47 @@ export default function JadwalPage() {
                 <label className="block text-xs font-medium text-slate-600 mb-1">
                   Mata Pelajaran *
                 </label>
-                <input
-                  required
+                <select
                   value={subjectName}
                   onChange={(e) => setSubjectName(e.target.value)}
-                  placeholder="Contoh: Pelayanan Kefarmasian"
-                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
-                />
+                  required
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-teal-500 focus:outline-none"
+                >
+                  <option value="">-- Pilih Mata Pelajaran --</option>
+                  {subjectOptions.map((s) => (
+                    <option key={s} value={s}>{s}</option>
+                  ))}
+                </select>
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-600 mb-1">
                   Guru Pengampu
                 </label>
-                <input
+                <select
                   value={teacherName}
                   onChange={(e) => setTeacherName(e.target.value)}
-                  placeholder="Contoh: Harris Pramuja, S.Farm."
-                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
-                />
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-teal-500 focus:outline-none"
+                >
+                  <option value="">-- Pilih Guru Pengampu --</option>
+                  {teacherOptions.map((t) => (
+                    <option key={t} value={t}>{t}</option>
+                  ))}
+                </select>
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-600 mb-1">
                   Ruangan / Lab
                 </label>
-                <input
+                <select
                   value={roomName}
                   onChange={(e) => setRoomName(e.target.value)}
-                  placeholder="Contoh: Apotik Simulasi"
-                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
-                />
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-teal-500 focus:outline-none"
+                >
+                  <option value="">-- Pilih Ruangan / Lab --</option>
+                  {roomOptions.map((r) => (
+                    <option key={r} value={r}>{r}</option>
+                  ))}
+                </select>
               </div>
             </div>
             <div className="flex justify-end gap-2 pt-2">
