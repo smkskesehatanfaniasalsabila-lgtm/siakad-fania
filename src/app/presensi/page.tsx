@@ -98,6 +98,8 @@ export default function PresensiPage() {
   const [presentCount, setPresentCount] = useState(0);
   const [absentCount, setAbsentCount] = useState(0);
   const [notes, setNotes] = useState("");
+  const [jamKe, setJamKe] = useState("");
+  const [prStatus, setPrStatus] = useState<"Tidak" | "Ada">("Tidak");
   type RosterStudent = { id: string; name: string; nisn?: string | null };
   const [roster, setRoster] = useState<RosterStudent[]>([]);
   const [rosterSearch, setRosterSearch] = useState("");
@@ -389,6 +391,8 @@ export default function PresensiPage() {
     setPresentCount(0);
     setAbsentCount(0);
     setNotes("");
+    setJamKe("");
+    setPrStatus("Tidak");
     setShowForm(false);
   }
 
@@ -419,7 +423,7 @@ export default function PresensiPage() {
       topic: topic.trim(),
       present_count: Number(presentCount) || 0,
       absent_count: Number(absentCount) || 0,
-      notes: notes.trim() || null,
+      notes: [jamKe.trim() ? `Jam Ke: ${jamKe.trim()}` : "", `PR/Tugas: ${prStatus}`, notes.trim()].filter(Boolean).join(" | ") || null,
     };
 
     if (editingId) {
@@ -1136,6 +1140,7 @@ export default function PresensiPage() {
                   <th className="px-4 py-3 print:border print:border-black print:py-2">Tanggal & Kelas</th>
                   <th className="px-4 py-3 print:border print:border-black print:py-2">Mapel & Guru</th>
                   <th className="px-4 py-3 print:border print:border-black print:py-2">Materi / Pokok Bahasan</th>
+                  <th className="px-4 py-3 print:border print:border-black print:py-2 text-center">PR / Tugas</th>
                   <th className="px-4 py-3 print:border print:border-black print:py-2 text-center">Hadir / Absen</th>
                   <th className="print:hidden px-4 py-3 text-right">Aksi</th>
                 </tr>
