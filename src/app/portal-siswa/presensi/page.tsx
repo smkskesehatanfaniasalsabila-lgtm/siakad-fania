@@ -17,6 +17,8 @@ type AttendanceRow = {
   attendance_date?: string | null;
   status: "H" | "S" | "I" | "A" | string;
   updated_at?: string | null;
+  student_email?: string | null;
+  student_name?: string | null;
 };
 
 function normalizeStatus(raw: unknown): "H" | "S" | "I" | "A" {
@@ -66,17 +68,14 @@ export default function PortalSiswaPresensiPage() {
           .eq("id", user.id)
           .maybeSingle();
 
-        if (profile?.full_name) setUserName(profile.full_name);
-        if (profile?.nisn) setNisn(profile.nisn);
-
-        const ids = Array.from(
-          new Set([profile?.student_id, user.id].filter((v): v is string => Boolean(v && String(v).trim())))
-        );
-
-        const email = String((profile as { email?: string | null } | null)?.email ?? user.email ?? "")
+        const email = String(
+          (profile as { email?: string | null } | null)?.email ?? user.email ?? ""
+        )
           .trim()
           .toLowerCase();
-        const fullName = String((profile as { full_name?: string | null } | null)?.full_name ?? "").trim();
+        const fullName = String(
+          (profile as { full_name?: string | null } | null)?.full_name ?? ""
+        ).trim();
         if (fullName) setUserName(fullName);
 
         const queries = [
@@ -94,21 +93,21 @@ export default function PortalSiswaPresensiPage() {
         }
 
         const results = await Promise.all(queries);
-        let merged = [];
-        let firstErr = null;
+        let merged: AttendanceRow[] = [];
+        let firstErr: { message?: string } | null = null;
         for (const res of results) {
           if (!res.error && Array.isArray(res.data)) {
-            merged = merged.concat(res.data);
+            merged = merged.concat(res.data as AttendanceRow[]);
           } else if (res.error && !firstErr) {
             firstErr = res.error;
           }
         }
 
         if (merged.length === 0 && firstErr) {
-          setErrorMsg("Gagal memuat attendance_records: " + firstErr.message);
+          setErrorMsg("Gagal memuat attendance_records: " + (firstErr.message || "unknown error"));
           setRows([]);
         } else {
-          const dedup = new Map();
+          const dedup = new Map<string, AttendanceRow>();
           for (const r of merged) {
             const key = [
               String(r.attendance_date ?? "").trim(),
@@ -119,14 +118,19 @@ export default function PortalSiswaPresensiPage() {
             const prev = dedup.get(key);
             const prevTs = Date.parse(String(prev?.updated_at ?? 0)) || 0;
             const nextTs = Date.parse(String(r?.updated_at ?? 0)) || 0;
-            if (!prev || nextTs >= prevTs) dedup.set(key, r);
+            if (!prev || nextTs >= prevTs) {
+              dedup.set(key, { ...r, status: normalizeStatus(r.status) });
+            }
           }
           const sorted = Array.from(dedup.values()).sort((a, b) =>
             String(b.attendance_date ?? "").localeCompare(String(a.attendance_date ?? ""))
           );
           setRows(sorted);
         }
-        }
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        setErrorMsg("Gagal memuat rekap presensi: " + msg);
+        setRows([]);
       } finally {
         setLoading(false);
       }
