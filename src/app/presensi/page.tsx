@@ -55,6 +55,7 @@ export default function PresensiPage() {
   const [recapClass, setRecapClass] = useState<string>("ALL");
   const [recapSemester, setRecapSemester] = useState<string>("ACTIVE");
   const [recapTeacher, setRecapTeacher] = useState<string>("ALL");
+  const [masterTeachers, setMasterTeachers] = useState<string[]>([]);
   const [studentNamesMap, setStudentNamesMap] = useState<Record<string, { name: string; rombel: string }>>({});
   const [profileNamesMap, setProfileNamesMap] = useState<Record<string, { name: string; rombel: string }>>({});
   const [loading, setLoading] = useState(true);
@@ -198,6 +199,17 @@ export default function PresensiPage() {
       .select("id, journal_date, rombel_name, subject_name, teacher_name, topic, present_count, absent_count, notes")
       .order("journal_date", { ascending: false })
       .order("created_at", { ascending: false });
+      const { data: tRows } = await supabase.from("md_teachers").select("id, full_name, status").order("full_name", { ascending: true }).limit(1000);
+      if (Array.isArray(tRows)) {
+        const tSet = new Set<string>();
+        for (const raw of tRows as Array<{ full_name?: string | null; status?: string | null }>) {
+          const st = String(raw.status || "Aktif").trim().toLowerCase();
+          if (st === "nonaktif" || st === "inactive") continue;
+          const nm = String(raw.full_name || "").trim();
+          if (nm) tSet.add(nm);
+        }
+        setMasterTeachers(Array.from(tSet).sort((a, b) => a.localeCompare(b, "id")));
+      }
       const { data: recData, error: recError } = await supabase
         .from("attendance_records").select("student_id, rombel_name, status, academic_year, semester, subject_code, attendance_date")
         .in("status", ["A", "I", "S"])
@@ -456,6 +468,9 @@ export default function PresensiPage() {
                   onChange={(e) => setJournalDate(e.target.value)}
                   className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
+                <datalist id="md-teachers-list">
+                  {masterTeachers.map((t) => (<option key={t} value={t} />))}
+                </datalist>
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-600 mb-1">
@@ -490,6 +505,7 @@ export default function PresensiPage() {
                 <input
                   value={teacherName}
                   onChange={(e) => setTeacherName(e.target.value)}
+                  list="md-teachers-list"
                   placeholder="Contoh: A. Rahman, S.Kom."
                   className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
@@ -714,9 +730,22 @@ export default function PresensiPage() {
 
             const journalTeacherMap = new Map<string, string>();
             const teacherOptionsSet = new Set<string>();
+            const teacherCanonicalMap = new Map<string, string>();
+            for (const mt of masterTeachers) {
+              const clean = String(mt || "").trim();
+              if (!clean) continue;
+              const k = clean.toLowerCase();
+              if (!teacherCanonicalMap.has(k)) teacherCanonicalMap.set(k, clean);
+              teacherOptionsSet.add(teacherCanonicalMap.get(k)!);
+            }
             for (const j of (items || []) as Array<Record<string, unknown>>) {
               const tName = String(j.teacher_name || "").trim();
-              if (tName) teacherOptionsSet.add(tName);
+              if (tName) {
+                const k = tName.toLowerCase();
+                const canon = teacherCanonicalMap.get(k) || tName;
+                teacherCanonicalMap.set(k, canon);
+                teacherOptionsSet.add(canon);
+              }
               const dKey = String(j.journal_date || "").slice(0, 10);
               const rKey = String(j.rombel_name || "").trim().toLowerCase();
               const sKey = String(j.subject_name || "").trim().toLowerCase();
@@ -741,9 +770,8 @@ export default function PresensiPage() {
               const rowTeacher =
                 journalTeacherMap.get(`${dKey}|${rKey}|${sKey}`) ||
                 journalTeacherMap.get(`${dKey}|${rKey}|`) ||
-                String(teacherName || "").trim() ||
                 "-";
-              if (recapTeacher !== "ALL" && rowTeacher !== recapTeacher) continue;
+              if (recapTeacher !== "ALL" && rowTeacher.toLowerCase() !== recapTeacher.toLowerCase()) continue;
               if (recapClass !== "ALL" && rowClass !== recapClass) continue;
               const stCode = String(r.status || "").toUpperCase();
               if (stCode !== "A" && stCode !== "I" && stCode !== "S") continue;
