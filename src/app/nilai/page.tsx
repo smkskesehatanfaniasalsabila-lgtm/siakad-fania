@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { CheckCircle2, FileSpreadsheet, Printer, RotateCcw, Save, Sparkles, Users } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import PrintHeaderF4 from "@/components/PrintHeaderF4";
@@ -67,6 +67,7 @@ export default function NilaiPage() {
   ]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [selectedMapel, setSelectedMapel] = useState("");
+  const [showAllSubjects, setShowAllSubjects] = useState<boolean>(false);
   const [allStudents, setAllStudents] = useState<Student[]>([]);
   const [scores, setScores] = useState<Record<string, ScoreEntry>>({});
   const [tahunAjaran, setTahunAjaran] = useState("2026/2027");
@@ -142,7 +143,7 @@ export default function NilaiPage() {
   
   const activeGradeLevel = useMemo(() => {
     if (!rombel || rombel === "SEMUA") return "";
-    const token = rombel.trim().split(/[s-_]+/)[0]?.toUpperCase() || "";
+    const token = rombel.trim().split(/[\s_-]+/)[0]?.toUpperCase() || "";
     if (token === "X" || token === "XI" || token === "XII") return token;
     return "";
   }, [rombel]);
@@ -150,17 +151,17 @@ export default function NilaiPage() {
   const filteredSubjects = useMemo(() => {
     if (showAllSubjects || !activeGradeLevel) return subjects;
     const matched = subjects.filter((m) => {
-      const gl = (m.grade_level || "Semua Kelas").trim();
+      const gl = ((m as Subject & { grade_level?: string }).grade_level || "Semua Kelas").trim();
       return gl === "Semua Kelas" || gl === activeGradeLevel;
     });
     return matched.length > 0 ? matched : subjects;
   }, [subjects, activeGradeLevel, showAllSubjects]);
 
-  const activeSubject = filteredSubjects.find((m) => m.code === selectedMapel) || subjects.find((m) => m.code === selectedMapel) || { code: "-", name: "-", kktp: 75 };
+  const activeSubject = filteredSubjects.find((m: any) => m.code === selectedMapel) || subjects.find((m) => m.code === selectedMapel) || { code: "-", name: "-", kktp: 75 };
   const kktp = activeSubject.kktp;
   useEffect(() => {
     if (filteredSubjects.length === 0) return;
-    if (!filteredSubjects.some((m) => m.code === selectedMapel)) {
+    if (!filteredSubjects.some((m: any) => m.code === selectedMapel)) {
       setSelectedMapel(filteredSubjects[0].code);
     }
   }, [filteredSubjects, selectedMapel]);
@@ -400,7 +401,7 @@ export default function NilaiPage() {
               onChange={(e) => setSelectedMapel(e.target.value)}
               className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs bg-white"
             >
-              {filteredSubjects.map((m) => (
+              {filteredSubjects.map((m: any) => (
                 <option key={m.code} value={m.code}>
                   {m.code} — {m.name} (KKTP: {m.kktp})
                 </option>
@@ -408,7 +409,7 @@ export default function NilaiPage() {
             </select>
   <button
     type="button"
-    onClick={() => setShowAllSubjects((v) => !v)}
+    onClick={() => setShowAllSubjects((v: boolean) => !v)}
     className="mt-1 text-[11px] text-teal-700 hover:underline"
   >
     {showAllSubjects ? "Kunci ke kelas rombel" : "Semua Mapel (Override)"}
