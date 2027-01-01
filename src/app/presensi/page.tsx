@@ -866,15 +866,18 @@ export default function PresensiPage() {
                 ) : (
                   <div className="max-h-56 overflow-y-auto rounded-xl border border-slate-200 bg-white">
                     <table className="w-full text-left text-xs table-fixed">
-                      <thead className="bg-slate-50 text-[11px] uppercase text-slate-500">
-                        <tr>
-                          <th className="py-2 px-3">Nama Siswa</th>
-                          <th className="py-2 px-3">Kelas</th>
-                          <th className="w-20 py-2 px-2 text-center font-bold text-rose-700">A</th>
-                          <th className="w-20 py-2 px-2 text-center font-bold text-amber-700">S</th>
-                          <th className="w-20 py-2 px-2 text-center font-bold text-sky-700">I</th>
-                        </tr>
-                      </thead>
+                      <thead className="border-b border-[#cfe0da] bg-[#f4faf8] text-[11px] uppercase tracking-wider text-slate-600">
+                          <tr>
+                            <th rowSpan={2} className="py-2 px-3 text-left align-middle font-semibold">Nama Siswa</th>
+                            <th rowSpan={2} className="w-28 py-2 px-3 text-left align-middle font-semibold">Kelas</th>
+                            <th colSpan={3} className="border-b border-[#cfe0da] py-1.5 px-2 text-center font-bold text-[#0f766e]">TOTAL</th>
+                          </tr>
+                          <tr>
+                            <th className="w-20 py-1.5 px-2 text-center font-bold text-rose-700">A</th>
+                            <th className="w-20 py-1.5 px-2 text-center font-bold text-amber-700">S</th>
+                            <th className="w-20 py-1.5 px-2 text-center font-bold text-sky-700">I</th>
+                          </tr>
+                        </thead>
                       <tbody className="divide-y divide-slate-100">
                         {list.map((row) => (
                           <tr key={`${row.student_id}-${row.rombel}`}>
