@@ -1020,35 +1020,70 @@ export default function PresensiPage() {
                     Belum ada catatan Alpa, Izin, atau Sakit pada filter saat ini.
                   </div>
                 ) : (
-                  <div className="max-h-56 overflow-y-auto rounded-xl border border-slate-200 bg-white">
-                    <table className="w-full text-left text-xs table-fixed">
-                      <thead className="border-b border-[#cfe0da] bg-[#f4faf8] text-[11px] uppercase tracking-wider text-slate-600">
-                          <tr>
-                            <th rowSpan={2} className="py-2 px-3 text-left align-middle font-semibold">Nama Siswa</th>
-                            <th rowSpan={2} className="w-28 py-2 px-3 text-left align-middle font-semibold">Kelas</th>
-                            <th colSpan={3} className="border-b border-[#cfe0da] py-1.5 px-2 text-center font-bold text-[#0f766e]">TOTAL</th>
-                          </tr>
-                          <tr>
-                            <th className="w-20 py-1.5 px-2 text-center font-bold text-rose-700">A</th>
-                            <th className="w-20 py-1.5 px-2 text-center font-bold text-amber-700">S</th>
-                            <th className="w-20 py-1.5 px-2 text-center font-bold text-sky-700">I</th>
-                          </tr>
-                        </thead>
+                  <div className="max-h-80 overflow-y-auto rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+                    <table className="w-full border-collapse text-left text-xs">
+                      <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50/95 backdrop-blur-sm">
+                        <tr className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                          <th className="py-3 pl-4 pr-3">Nama Siswa</th>
+                          <th className="w-32 py-3 px-3">Kelas</th>
+                          <th className="w-20 py-3 px-2 text-center text-rose-700">Alpa</th>
+                          <th className="w-20 py-3 px-2 text-center text-amber-700">Sakit</th>
+                          <th className="w-20 py-3 px-2 text-center text-sky-700">Izin</th>
+                          <th className="w-24 py-3 pl-2 pr-4 text-right">Aksi</th>
+                        </tr>
+                      </thead>
                       <tbody className="divide-y divide-slate-100">
-                        {list.map((row) => (
-                          <tr key={`${row.student_id}-${row.rombel}`}>
-                            <td className="py-2 px-3 font-medium text-slate-800">{row.name}</td>
-                            <td className="py-2 px-3 text-slate-600">{row.rombel}</td>
-                            <td className="w-20 py-2 px-2 text-center font-bold text-rose-700">{recapFilter === "ALL" || recapFilter === "A" ? row.A : 0}</td>
-                            <td className="w-20 py-2 px-2 text-center font-bold text-amber-700">{recapFilter === "ALL" || recapFilter === "S" ? row.S : 0}</td>
-                            <td className="w-20 py-2 px-2 text-center font-bold text-sky-700">{recapFilter === "ALL" || recapFilter === "I" ? row.I : 0}</td>
-                              <td className="w-20 py-2 px-2 text-center">
+                        {list.map((row) => {
+                          const aVal = recapFilter === "ALL" || recapFilter === "A" ? row.A : 0;
+                          const sVal = recapFilter === "ALL" || recapFilter === "S" ? row.S : 0;
+                          const iVal = recapFilter === "ALL" || recapFilter === "I" ? row.I : 0;
+                          return (
+                            <tr
+                              key={`${row.student_id}-${row.rombel}`}
+                              className="group transition-colors hover:bg-teal-50/40"
+                            >
+                              <td className="py-3 pl-4 pr-3 font-semibold text-slate-800 group-hover:text-teal-900">
+                                {row.name}
+                              </td>
+                              <td className="py-3 px-3">
+                                <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 ring-1 ring-inset ring-slate-200/80">
+                                  {row.rombel}
+                                </span>
+                              </td>
+                              <td className="py-3 px-2 text-center">
+                                {aVal > 0 ? (
+                                  <span className="inline-flex h-6 min-w-[24px] items-center justify-center rounded-full bg-rose-50 px-2 text-[11px] font-bold text-rose-700 ring-1 ring-inset ring-rose-200">
+                                    {aVal}
+                                  </span>
+                                ) : (
+                                  <span className="text-slate-300 font-medium">0</span>
+                                )}
+                              </td>
+                              <td className="py-3 px-2 text-center">
+                                {sVal > 0 ? (
+                                  <span className="inline-flex h-6 min-w-[24px] items-center justify-center rounded-full bg-amber-50 px-2 text-[11px] font-bold text-amber-700 ring-1 ring-inset ring-amber-200">
+                                    {sVal}
+                                  </span>
+                                ) : (
+                                  <span className="text-slate-300 font-medium">0</span>
+                                )}
+                              </td>
+                              <td className="py-3 px-2 text-center">
+                                {iVal > 0 ? (
+                                  <span className="inline-flex h-6 min-w-[24px] items-center justify-center rounded-full bg-sky-50 px-2 text-[11px] font-bold text-sky-700 ring-1 ring-inset ring-sky-200">
+                                    {iVal}
+                                  </span>
+                                ) : (
+                                  <span className="text-slate-300 font-medium">0</span>
+                                )}
+                              </td>
+                              <td className="py-3 pl-2 pr-4 text-right">
                                 <button
                                   type="button"
                                   onClick={() => {
                                     const sample = attendanceRecap.find(
                                       (rec) =>
-                                        String(rec.student_id || "").trim() === row.student_id &&
+                                        String(rec.student_id || "").trim() === String(row.student_id || "").trim() &&
                                         canonClassKey(String(rec.rombel_name || "")) === canonClassKey(row.rombel)
                                     );
                                     const fallbackDate = new Date().toISOString().slice(0, 10);
@@ -1063,13 +1098,14 @@ export default function PresensiPage() {
                                       status: (String(sample?.status || "A").toUpperCase() as "H" | "A" | "I" | "S"),
                                     });
                                   }}
-                                  className="rounded-md border border-[#cfe0da] bg-white px-2 py-1 text-[11px] font-semibold text-[#0f766e] hover:bg-teal-50"
+                                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 shadow-2xs transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700"
                                 >
                                   Edit
                                 </button>
                               </td>
-                          </tr>
-                        ))}
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>
