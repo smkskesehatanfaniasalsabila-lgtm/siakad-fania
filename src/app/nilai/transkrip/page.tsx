@@ -50,6 +50,7 @@ export default function TranskripPage() {
   const [selectedStudent, setSelectedStudent] = useState("");
   const [search, setSearch] = useState("");
   const [activeTab, setActiveTab] = useState<"transkrip" | "ijazah">("transkrip");
+  const [viewMode, setViewMode] = useState<"matrix" | "grouped">("matrix");
   const [today, setToday] = useState("");
 
   // State form Ijazah / SKL
@@ -140,6 +141,57 @@ export default function TranskripPage() {
     });
     return map;
   }, [studentGrades]);
+  const matrixData = useMemo(() => {
+    const termOrder = (sem: string) => {
+      const s = sem.toLowerCase();
+      if (s.includes("1") || s.includes("ganjil")) return 1;
+      if (s.includes("2") || s.includes("genap")) return 2;
+      const n = Number(sem);
+      return Number.isFinite(n) ? n : 99;
+    };
+
+    const termKeys = Array.from(
+      new Set(studentGrades.map((g) => `${g.academic_year}|||${g.semester}`))
+    ).sort((a, b) => {
+      const [ya, sa] = a.split("|||");
+      const [yb, sb] = b.split("|||");
+      if (ya !== yb) return ya.localeCompare(yb);
+      return termOrder(sa) - termOrder(sb);
+    });
+
+    const slots = termKeys.slice(0, 6).map((key, i) => {
+      const [academic_year, semester] = key.split("|||");
+      return { key, slot: `S${i + 1}`, academic_year, semester };
+    });
+
+    const subjectsMap = new Map<string, Record<string, number>>();
+    for (const g of studentGrades) {
+      const key = `${g.academic_year}|||${g.semester}`;
+      if (!slots.some((s) => s.key === key)) continue;
+      if (!subjectsMap.has(g.subject_name)) subjectsMap.set(g.subject_name, {});
+      subjectsMap.get(g.subject_name)![key] = Number(g.final_score || 0);
+    }
+
+    const rows = Array.from(subjectsMap.entries())
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([subject_name, scoresByTerm]) => {
+        const vals = slots
+          .map((s) => scoresByTerm[s.key])
+          .filter((v): v is number => typeof v === "number" && !Number.isNaN(v));
+        const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+        return { subject_name, scoresByTerm, avg };
+      });
+
+    const slotAverages = slots.map((s) => {
+      const vals = rows
+        .map((r) => r.scoresByTerm[s.key])
+        .filter((v): v is number => typeof v === "number" && !Number.isNaN(v));
+      return vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2) : "-";
+    });
+
+    return { slots, rows, slotAverages };
+  }, [studentGrades]);
+
 
   // Rata-rata keseluruhan
   const overallAverage = useMemo(() => {
@@ -240,6 +292,7 @@ export default function TranskripPage() {
 
   return (
     <main className="p-6 md:p-10 font-sans print:p-0">
+      <style>{`@media print { @page { size: 215mm 330mm; margin: 10mm; } thead { display: table-header-group; } tr, .print-avoid-break { break-inside: avoid; page-break-inside: avoid; } }`}</style>
       <div className="mx-auto max-w-6xl space-y-6 print:max-w-none print:space-y-4">
         {/* Kop Surat Resmi F4 */}
         <div className="hidden print:block text-center border-b-2 border-black pb-3 mb-4">
@@ -506,43 +559,116 @@ export default function TranskripPage() {
                   </div>
                 </div>
 
-                {Object.entries(groupedByTerm).map(([term, rows]) => {
-                  const avg = (
-                    rows.reduce((acc, r) => acc + Number(r.final_score || 0), 0) / rows.length
-                  ).toFixed(2);
-                  return (
-                    <div key={term} className="space-y-2">
-                      <div className="flex items-center justify-between text-xs font-semibold text-slate-700 print:text-black">
-                        <span>{term}</span>
-                        <span>Rata-rata Semester: {avg}</span>
-                      </div>
-                      <table className="w-full text-left text-xs border border-slate-200 print:border-black">
-                        <thead className="bg-slate-50 text-slate-600 print:bg-slate-100 print:text-black">
-                          <tr>
-                            <th className="border border-slate-200 print:border-black px-3 py-2 w-10 text-center">No</th>
-                            <th className="border border-slate-200 print:border-black px-3 py-2">Mata Pelajaran</th>
-                            <th className="border border-slate-200 print:border-black px-3 py-2 text-center w-20">Pengetahuan</th>
-                            <th className="border border-slate-200 print:border-black px-3 py-2 text-center w-20">Keterampilan</th>
-                            <th className="border border-slate-200 print:border-black px-3 py-2 text-center w-24">Nilai Akhir</th>
-                            <th className="border border-slate-200 print:border-black px-3 py-2 text-center w-16">Predikat</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {rows.map((r, idx) => (
-                            <tr key={r.id}>
-                              <td className="border border-slate-200 print:border-black px-3 py-1.5 text-center">{idx + 1}</td>
-                              <td className="border border-slate-200 print:border-black px-3 py-1.5 font-medium">{r.subject_name}</td>
-                              <td className="border border-slate-200 print:border-black px-3 py-1.5 text-center">{r.knowledge_score}</td>
-                              <td className="border border-slate-200 print:border-black px-3 py-1.5 text-center">{r.skill_score}</td>
-                              <td className="border border-slate-200 print:border-black px-3 py-1.5 text-center font-semibold">{r.final_score}</td>
-                              <td className="border border-slate-200 print:border-black px-3 py-1.5 text-center font-semibold">{r.predicate || "-"}</td>
-                            </tr>
+                <div className="print:hidden flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                  <span className="text-xs font-medium text-slate-500">Mode Tampilan Rekap</span>
+                  <div className="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => setViewMode("matrix")}
+                      className={`rounded-md px-2.5 py-1 font-medium ${viewMode === "matrix" ? "bg-white text-teal-700 shadow-sm" : "text-slate-600"}`}
+                    >
+                      Matriks S1–S6
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode("grouped")}
+                      className={`rounded-md px-2.5 py-1 font-medium ${viewMode === "grouped" ? "bg-white text-teal-700 shadow-sm" : "text-slate-600"}`}
+                    >
+                      Per Semester
+                    </button>
+                  </div>
+                </div>
+
+                {viewMode === "matrix" ? (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs border border-slate-200 print:border-black">
+                      <thead className="bg-slate-50 text-slate-700 print:bg-slate-100 print:text-black">
+                        <tr>
+                          <th className="border border-slate-200 print:border-black px-2 py-2 w-10 text-center">No</th>
+                          <th className="border border-slate-200 print:border-black px-3 py-2">Mata Pelajaran</th>
+                          {matrixData.slots.map((s) => (
+                            <th key={s.key} className="border border-slate-200 print:border-black px-2 py-2 text-center w-16" title={`${s.academic_year} - ${s.semester}`}>
+                              {s.slot}
+                            </th>
                           ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  );
-                })}
+                          <th className="border border-slate-200 print:border-black px-2 py-2 text-center w-16">Rata-rata</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {matrixData.rows.map((r, idx) => (
+                          <tr key={r.subject_name} className="print-avoid-break">
+                            <td className="border border-slate-200 print:border-black px-2 py-1.5 text-center">{idx + 1}</td>
+                            <td className="border border-slate-200 print:border-black px-3 py-1.5 font-medium">{r.subject_name}</td>
+                            {matrixData.slots.map((s) => {
+                              const val = r.scoresByTerm[s.key];
+                              return (
+                                <td key={s.key} className="border border-slate-200 print:border-black px-2 py-1.5 text-center">
+                                  {typeof val === "number" ? val.toFixed(1) : "-"}
+                                </td>
+                              );
+                            })}
+                            <td className="border border-slate-200 print:border-black px-2 py-1.5 text-center font-semibold">
+                              {r.avg !== null ? r.avg.toFixed(2) : "-"}
+                            </td>
+                          </tr>
+                        ))}
+                        <tr className="bg-slate-50 font-semibold print:bg-slate-100 print-avoid-break">
+                          <td colSpan={2} className="border border-slate-200 print:border-black px-3 py-1.5 text-right">
+                            Rata-rata Semester
+                          </td>
+                          {matrixData.slotAverages.map((avg, i) => (
+                            <td key={i} className="border border-slate-200 print:border-black px-2 py-1.5 text-center">
+                              {avg}
+                            </td>
+                          ))}
+                          <td className="border border-slate-200 print:border-black px-2 py-1.5 text-center">
+                            {overallAverage}
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {Object.entries(groupedByTerm).map(([term, rows]) => {
+                      const avg = (
+                        rows.reduce((acc, r) => acc + Number(r.final_score || 0), 0) / rows.length
+                      ).toFixed(2);
+                      return (
+                        <div key={term} className="space-y-2">
+                          <div className="flex items-center justify-between text-xs font-semibold text-slate-700 print:text-black">
+                            <span>{term}</span>
+                            <span>Rata-rata Semester: {avg}</span>
+                          </div>
+                          <table className="w-full text-left text-xs border border-slate-200 print:border-black">
+                            <thead className="bg-slate-50 text-slate-600 print:bg-slate-100 print:text-black">
+                              <tr>
+                                <th className="border border-slate-200 print:border-black px-3 py-2 w-10 text-center">No</th>
+                                <th className="border border-slate-200 print:border-black px-3 py-2">Mata Pelajaran</th>
+                                <th className="border border-slate-200 print:border-black px-3 py-2 text-center w-20">Pengetahuan</th>
+                                <th className="border border-slate-200 print:border-black px-3 py-2 text-center w-20">Keterampilan</th>
+                                <th className="border border-slate-200 print:border-black px-3 py-2 text-center w-24">Nilai Akhir</th>
+                                <th className="border border-slate-200 print:border-black px-3 py-2 text-center w-16">Predikat</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {rows.map((r, idx) => (
+                                <tr key={r.id}>
+                                  <td className="border border-slate-200 print:border-black px-3 py-1.5 text-center">{idx + 1}</td>
+                                  <td className="border border-slate-200 print:border-black px-3 py-1.5 font-medium">{r.subject_name}</td>
+                                  <td className="border border-slate-200 print:border-black px-3 py-1.5 text-center">{r.knowledge_score}</td>
+                                  <td className="border border-slate-200 print:border-black px-3 py-1.5 text-center">{r.skill_score}</td>
+                                  <td className="border border-slate-200 print:border-black px-3 py-1.5 text-center font-semibold">{r.final_score}</td>
+                                  <td className="border border-slate-200 print:border-black px-3 py-1.5 text-center font-semibold">{r.predicate || "-"}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </>
             )}
           </div>
