@@ -13,6 +13,7 @@ type UserProfile = {
   role: "admin" | "guru" | "siswa";
   is_approved: boolean;
   student_id: string | null;
+  teacher_id: string | null;
 };
 
 type StudentOption = {
@@ -25,6 +26,7 @@ const PROTECTED_ADMIN_EMAIL = "smkskesehatanfaniasalsabila@gmail.com";
 export default function PenggunaPage() {
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [students, setStudents] = useState<StudentOption[]>([]);
+  const [teachers, setTeachers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   // SEARCH-FILTER-STATE
   const [searchQuery, setSearchQuery] = useState("");
@@ -34,13 +36,14 @@ export default function PenggunaPage() {
 
   const fetchAll = async () => {
     setLoading(true);
-    const [uRes, sRes] = await Promise.all([
+    const [uRes, sRes, tRes] = await Promise.all([
       supabase
         .from("user_profiles")
-        .select("id, email, full_name, role, is_approved, student_id")
+        .select("id, email, full_name, role, is_approved, student_id, teacher_id")
         .order("is_approved", { ascending: true })
         .order("email", { ascending: true }),
       supabase.from("md_students").select("*"),
+      supabase.from("md_teachers").select("id, full_name, specialty").order("full_name", { ascending: true }),
     ]);
 
     setUsers((uRes.data || []) as UserProfile[]);
@@ -53,6 +56,7 @@ export default function PenggunaPage() {
       }))
       .sort((a, b) => a.name.localeCompare(b.name));
     setStudents(sList);
+    setTeachers(tRes.data || []);
     setLoading(false);
   };
 
@@ -123,6 +127,31 @@ export default function PenggunaPage() {
       setTimeout(() => setMsg(""), 2500);
     }
   };
+
+  const handleLinkTeacher = async (userId: string, teacherId: string) => {
+    if (teacherId) {
+      const duplicateOwner = users.find(
+        (u) => u.id !== userId && String(u.teacher_id || "") === String(teacherId)
+      );
+      if (duplicateOwner) {
+        const ok = window.confirm(
+          `Data guru ini sudah tertaut ke akun "${duplicateOwner.full_name || duplicateOwner.email}". Tetap pindahkan/tautkan juga ke akun ini?`
+        );
+        if (!ok) return;
+      }
+    }
+    const { error } = await supabase
+      .from("user_profiles")
+      .update({ teacher_id: teacherId || null })
+      .eq("id", userId);
+    if (!error) {
+      setUsers((prev) =>
+        prev.map((u) => (u.id === userId ? { ...u, teacher_id: teacherId || null } : u))
+      );
+      setMsg("Tautan data guru berhasil diperbarui.");
+    }
+  };
+
 
   const handleApprove = async (u: UserProfile) => {
     const { error } = await supabase
@@ -236,7 +265,7 @@ export default function PenggunaPage() {
               <th className="py-3 px-4 border-r border-slate-100">Nama Akun</th>
               <th className="py-3 px-4 border-r border-slate-100">Email Login</th>
               <th className="py-3 px-4 border-r border-slate-100">Role</th>
-              <th className="py-3 px-4 border-r border-slate-100">Tautkan Data Siswa (ID Unik)</th>
+              <th className="py-3 px-4 border-r border-slate-100">Tautkan Data Siswa / Guru (ID Unik)</th>
               <th className="py-3 px-4 text-center border-r border-slate-100">Status</th>
               <th className="py-3 px-4 text-center">Aksi</th>
             </tr>
@@ -288,6 +317,22 @@ export default function PenggunaPage() {
                             </span>
                           )}
                         </div>
+                      </div>
+                    ) : u.role === "guru" ? (
+                      <div className="inline-flex items-center gap-1.5 w-full">
+                        <Link2 className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                        <select
+                          value={u.teacher_id || ""}
+                          onChange={(e) => handleLinkTeacher(u.id, e.target.value)}
+                          className="w-full max-w-[260px] rounded-md border border-[#cfe0da] bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-emerald-500 focus:outline-none"
+                        >
+                          <option value="">-- Pilih Guru (ID Unik) --</option>
+                          {teachers.map((t: any) => (
+                            <option key={t.id} value={t.id}>
+                              {t.full_name} {t.specialty ? `(${t.specialty})` : ""}
+                            </option>
+                          ))}
+                        </select>
                       </div>
                     ) : (
                       <span className="text-slate-400">-</span>
