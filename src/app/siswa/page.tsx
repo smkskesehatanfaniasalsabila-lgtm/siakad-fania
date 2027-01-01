@@ -49,19 +49,29 @@ export default function SiswaPage() {
 
   async function fetchData() {
     setLoading(true);
-    let sRes = await supabase
+    const baseSelect =
+      "id, nisn, nis, full_name, gender, status, major_id, md_majors(code, name)";
+    const rombelSelect =
+      "id, nisn, nis, full_name, rombel, gender, status, major_id, md_majors(code, name)";
+
+    const rombelRes = await supabase
       .from("md_students")
-      .select("id, nisn, nis, full_name, rombel, gender, status, major_id, md_majors(code, name)")
+      .select(rombelSelect)
       .order("full_name", { ascending: true });
-    if (sRes.error) {
-      // rombelFallback: jika kolom rombel belum ada di skema DB, pakai query dasar
-      sRes = await supabase
+
+    let sData: unknown[] | null = rombelRes.data as unknown[] | null;
+    if (rombelRes.error) {
+      const baseRes = await supabase
         .from("md_students")
-        .select("id, nisn, nis, full_name, gender, status, major_id, md_majors(code, name)")
+        .select(baseSelect)
         .order("full_name", { ascending: true });
+      sData = baseRes.data as unknown[] | null;
     }
-    const { data: mData } = await supabase.from("md_majors").select("id, code, name").order("code");
-    const sData = sRes.data;
+
+    const { data: mData } = await supabase
+      .from("md_majors")
+      .select("id, code, name")
+      .order("code");
 
     setStudents((sData as unknown as Student[]) || []);
     supabase
