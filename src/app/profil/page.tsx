@@ -177,10 +177,20 @@ export default function ProfilPage() {
           <div>
             <label className="block font-semibold text-slate-600 mb-1">Nama Lengkap</label>
             <input
+              disabled={role !== "ADMIN"}
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="w-full rounded-lg border border-[#cfe0da] px-3 py-2"
+              className={
+                role !== "ADMIN"
+                  ? "w-full rounded-lg border border-[#cfe0da] bg-slate-50 px-3 py-2 text-slate-500 cursor-not-allowed"
+                  : "w-full rounded-lg border border-[#cfe0da] px-3 py-2"
+              }
             />
+            {role !== "ADMIN" && (
+              <p className="mt-1 text-[11px] text-slate-400">
+                Nama tersinkronisasi otomatis. Hubungi Admin jika terdapat perubahan.
+              </p>
+            )}
           </div>
           <div>
             <label className="block font-semibold text-slate-600 mb-1">Email Akun</label>
@@ -200,6 +210,7 @@ export default function ProfilPage() {
           </div>
         </div>
 
+        {role === "ADMIN" && (
         <button
           type="submit"
           disabled={savingProfile}
@@ -208,6 +219,7 @@ export default function ProfilPage() {
           <Save className="h-3.5 w-3.5" />
           {savingProfile ? "Menyimpan..." : "Simpan Profil"}
         </button>
+        )}
       </form>
 
       <form onSubmit={handleChangePassword} className="bg-white rounded-xl border border-[#cfe0da] p-6 space-y-4">
