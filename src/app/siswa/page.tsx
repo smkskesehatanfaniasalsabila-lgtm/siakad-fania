@@ -34,6 +34,7 @@ export default function SiswaPage() {
   const [majorFilter, setMajorFilter] = useState("ALL");
   const [classFilter, setClassFilter] = useState("ALL");
   const [rombelOptions, setRombelOptions] = useState<string[]>([]);
+  const [studentRombelMap, setStudentRombelMap] = useState<Record<string, string>>({});
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -175,8 +176,23 @@ export default function SiswaPage() {
     const studentRombel = String(rec.rombel_name ?? rec.rombel ?? rec.class_name ?? "")
       .trim()
       .toUpperCase();
+    const getRombelName = (s: Student) => {
+      const rec = s as {
+        rombel_name?: string | null;
+        rombel?: string | null;
+        class_name?: string | null;
+      };
+      return String(
+        studentRombelMap[s.id] ??
+          rec.rombel_name ??
+          rec.rombel ??
+          rec.class_name ??
+          ""
+      ).trim();
+    };
     const matchClass =
-      classFilter === "ALL" || studentRombel === classFilter.toUpperCase();
+      classFilter === "ALL" ||
+      getRombelName(s).toUpperCase() === classFilter.toUpperCase();
     return matchSearch && matchMajor && matchClass;
   });
 
@@ -434,6 +450,9 @@ export default function SiswaPage() {
                   <th className="px-4 py-3 print:border print:border-black print:py-2">
                     Nama Lengkap
                   </th>
+                  <th className="px-4 py-3 print:border print:border-black print:py-2">
+                    Kelas
+                  </th>
                   <th className="px-4 py-3 print:border print:border-black print:py-2 text-center">
                     L/P
                   </th>
@@ -449,13 +468,13 @@ export default function SiswaPage() {
               <tbody className="divide-y divide-slate-100 print:divide-black">
                 {loading ? (
                   <tr>
-                    <td colSpan={7} className="px-4 py-8 text-center text-slate-400">
+                    <td colSpan={8} className="px-4 py-8 text-center text-slate-400">
                       Memuat data dari Supabase...
                     </td>
                   </tr>
                 ) : filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-4 py-8 text-center text-slate-400">
+                    <td colSpan={8} className="px-4 py-8 text-center text-slate-400">
                       Belum ada data siswa. Klik tombol <b>Tambah Siswa</b> untuk memulai.
                     </td>
                   </tr>
