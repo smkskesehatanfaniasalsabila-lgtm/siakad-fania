@@ -45,7 +45,7 @@ export default function TopAcademicBar() {
 
     const { data: profile } = await supabase
       .from("user_profiles")
-      .select("full_name, role, avatar_url")
+      .select("full_name, role, avatar_url, teacher_id")
       .eq("id", authUser.id)
       .single();
 
@@ -57,6 +57,14 @@ export default function TopAcademicBar() {
       };
       setUser(nextUser);
       try {
+        if (typeof profile !== "undefined" && profile?.teacher_id) {
+          const { data: tRow } = await supabase
+            .from("md_teachers")
+            .select("full_name")
+            .eq("id", profile.teacher_id)
+            .single();
+          if (tRow?.full_name) nextUser.name = tRow.full_name;
+        }
         localStorage.setItem(
           "siakad_user",
           JSON.stringify({
