@@ -29,12 +29,24 @@ export default function ProfilPage() {
 
       const { data: profile } = await supabase
         .from("user_profiles")
-        .select("full_name, role, avatar_url")
+        .select("full_name, role, avatar_url, teacher_id")
         .eq("id", user.id)
         .single();
 
       if (profile) {
-        setFullName(profile.full_name || user.user_metadata?.full_name || "");
+        let displayName = profile.full_name || user.user_metadata?.full_name || "";
+        if (profile.teacher_id) {
+          const { data: teacher } = await supabase
+            .from("md_teachers")
+            .select("full_name")
+            .eq("id", profile.teacher_id)
+            .single();
+          if (teacher?.full_name) {
+            displayName = teacher.full_name;
+          }
+        }
+        setFullName(displayName);
+        syncLocalUser(displayName, profile.avatar_url || null);
         setRole(String(profile.role || "admin").toUpperCase());
         setAvatarUrl(profile.avatar_url || null);
       }
