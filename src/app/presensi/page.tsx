@@ -432,6 +432,7 @@ export default function PresensiPage() {
   );
 
   return (
+    <>
     <main className="p-6 md:p-10 font-sans print:p-0">
       <div className="mx-auto max-w-6xl space-y-6 print:max-w-none print:space-y-4">
         {/* Kop Surat Resmi (Hanya muncul saat Download/Cetak F4) */}
@@ -1107,6 +1108,69 @@ export default function PresensiPage() {
         </div>
       </div>
     </main>
+      {editingRecapRow && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
+          <div className="w-full max-w-md rounded-2xl border border-[#cfe0da] bg-white p-5 shadow-xl space-y-4">
+            <div>
+              <h3 className="text-base font-bold text-slate-900">Koreksi Status Absensi</h3>
+              <p className="text-xs text-slate-500">
+                {editingRecapRow.student_name} · {editingRecapRow.rombel_name}
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <label className="block font-medium text-slate-600 mb-1">Tanggal</label>
+                <input
+                  type="date"
+                  value={editingRecapRow.attendance_date}
+                  onChange={(e) => setEditingRecapRow((prev) => prev ? { ...prev, attendance_date: e.target.value } : null)}
+                  className="w-full rounded-lg border border-[#cfe0da] px-2.5 py-1.5"
+                />
+              </div>
+              <div>
+                <label className="block font-medium text-slate-600 mb-1">Kode Mapel</label>
+                <input
+                  type="text"
+                  value={editingRecapRow.subject_code}
+                  onChange={(e) => setEditingRecapRow((prev) => prev ? { ...prev, subject_code: e.target.value } : null)}
+                  className="w-full rounded-lg border border-[#cfe0da] px-2.5 py-1.5"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-600 mb-1">Status Baru</label>
+              <select
+                value={editingRecapRow.status}
+                onChange={(e) => setEditingRecapRow((prev) => prev ? { ...prev, status: e.target.value as "H" | "A" | "I" | "S" } : null)}
+                className="w-full rounded-lg border border-[#cfe0da] px-3 py-2 text-sm"
+              >
+                <option value="H">H — Hadir (menghapus dari rekap A/I/S)</option>
+                <option value="A">A — Alpa</option>
+                <option value="I">I — Izin</option>
+                <option value="S">S — Sakit</option>
+              </select>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setEditingRecapRow(null)}
+                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={savingRecapEdit}
+                onClick={handleSaveRecapEdit}
+                className="rounded-lg bg-[#0f766e] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-60"
+              >
+                {savingRecapEdit ? "Menyimpan..." : "Simpan Status"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
