@@ -4,7 +4,10 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 
 export type StudentOption = {
   id: string;
-  full_name: string;
+  name?: string | null;
+  rombel?: string | null;
+  full_name?: string | null;
+  student_name?: string | null;
   nisn?: string | null;
   rombel_name?: string | null;
   class_name?: string | null;
@@ -17,6 +20,12 @@ type Props = {
   accountNameHint?: string;
   onChange: (studentId: string) => void;
 };
+
+const getStudentName = (s: StudentOption) =>
+  String(s.name || getStudentName(s) || s.student_name || "").trim();
+
+const getStudentRombel = (s: StudentOption) =>
+  String(s.rombel || getStudentRombel(s) || "").trim();
 
 export default function StudentLinkCombobox({
   students,
@@ -47,9 +56,9 @@ export default function StudentLinkCombobox({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const base = students.map((s) => {
-      const rombel = s.rombel_name || s.class_name || "";
+      const rombel = getStudentRombel(s) || "";
       const nisn = s.nisn || "";
-      const hay = `${s.full_name} ${rombel} ${nisn}`.toLowerCase();
+      const hay = `${getStudentName(s)} ${rombel} ${nisn}`.toLowerCase();
       return { s, rombel, nisn, hay };
     });
 
@@ -57,11 +66,11 @@ export default function StudentLinkCombobox({
       const hint = accountNameHint.trim().toLowerCase();
       const sorted = [...base].sort((a, b) => {
         if (hint) {
-          const aHit = a.s.full_name.toLowerCase().includes(hint) ? 0 : 1;
-          const bHit = b.s.full_name.toLowerCase().includes(hint) ? 0 : 1;
+          const aHit = a.getStudentName(s).toLowerCase().includes(hint) ? 0 : 1;
+          const bHit = b.getStudentName(s).toLowerCase().includes(hint) ? 0 : 1;
           if (aHit !== bHit) return aHit - bHit;
         }
-        return a.s.full_name.localeCompare(b.s.full_name, "id");
+        return a.getStudentName(s).localeCompare(b.getStudentName(s), "id");
       });
       return sorted.slice(0, 30);
     }
@@ -75,7 +84,7 @@ export default function StudentLinkCombobox({
   const displayText = open
     ? query
     : selected
-      ? `${selected.full_name}${selected.rombel_name || selected.class_name ? ` (${selected.rombel_name || selected.class_name})` : ""}`
+      ? `${selected.full_name}${getStudentRombel(selected) ? ` (${getStudentRombel(selected)})` : ""}`
       : "";
 
   return (
@@ -144,7 +153,7 @@ export default function StudentLinkCombobox({
                       : "text-slate-700 hover:bg-[#f3f8f6]"
                   }`}
                 >
-                  <span className="leading-snug">{s.full_name}</span>
+                  <span className="leading-snug">{getStudentName(s)}</span>
                   <span className="mt-0.5 text-[11px] text-slate-500">
                     {rombel || "Tanpa rombel"}
                     {nisn ? ` · NISN ${nisn}` : ""}
