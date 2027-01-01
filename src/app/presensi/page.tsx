@@ -70,6 +70,22 @@ export default function PresensiPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
+
+  // Auto-isi form dari tombol "Isi Jurnal" di halaman /jadwal
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const qRombel = params.get("rombel");
+      const qSubject = params.get("subject");
+      const qOpen = params.get("openForm");
+      if (qRombel) setRombelName(qRombel);
+      if (qSubject) setSubjectName(qSubject);
+      if (qOpen === "1" || qRombel || qSubject) {
+        setShowForm(true);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    } catch {}
+  }, []);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [today, setToday] = useState("");
 
