@@ -189,7 +189,7 @@ export default function NilaiSiswaPage() {
               onChange={(e) => setSelectedSemester(e.target.value)}
               className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-teal-600 focus:outline-none"
             >
-              <option value="ALL">Semua Semester (2024–2027)</option>
+              <option value="ALL">Semua Semester (2020–2027)</option>
               {semesterOptions.map((sem) => (
                 <option key={sem} value={sem}>
                   {sem}

@@ -5,6 +5,7 @@ import { CheckCircle2, FileSpreadsheet, Printer, RotateCcw, Save, Sparkles, User
 import { supabase } from "@/lib/supabase";
 import PrintHeaderF4 from "@/components/PrintHeaderF4";
 import PrintSignatureF4 from "@/components/PrintSignatureF4";
+import { ACADEMIC_YEARS } from "@/lib/academic-years";
 
 type Student = {
   id: string;
@@ -59,12 +60,7 @@ export default function NilaiPage() {
   const [rombel, setRombel] = useState("SEMUA");
   const [selectedAcademicYear, setSelectedAcademicYear] = useState<string>("2026/2027");
   const [selectedSemester, setSelectedSemester] = useState<string>("Genap");
-  const [academicYearOptions, setAcademicYearOptions] = useState<string[]>([
-    "2024/2025",
-    "2025/2026",
-    "2026/2027",
-    "2027/2028",
-  ]);
+  const [academicYearOptions, setAcademicYearOptions] = useState<string[]>(ACADEMIC_YEARS);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [selectedMapel, setSelectedMapel] = useState("");
   const [showAllSubjects, setShowAllSubjects] = useState<boolean>(false);
