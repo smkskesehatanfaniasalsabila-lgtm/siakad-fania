@@ -15,6 +15,29 @@ function getPredicate(score: number) {
   return { grade: "D", label: "Perlu Bimbingan" };
 }
 
+// DEDUPE-PORTAL-GRADES
+const dedupeGrades = <T extends Record<string, any>>(rows: T[]): T[] => {
+  const map = new Map<string, T>();
+  for (const r of rows || []) {
+    const key = [
+      String(r.subject_code ?? r.kode_mapel ?? r.subject_id ?? r.subject_name ?? "").trim().toLowerCase(),
+      String(r.tahun_ajaran ?? r.academic_year ?? "").trim().toLowerCase(),
+      String(r.semester ?? "").trim().toLowerCase(),
+    ].join("|||");
+    const prev = map.get(key);
+    if (!prev) {
+      map.set(key, r);
+      continue;
+    }
+    const prevTime = Date.parse(String(prev.updated_at ?? prev.created_at ?? 0)) || 0;
+    const nextTime = Date.parse(String(r.updated_at ?? r.created_at ?? 0)) || 0;
+    if (nextTime >= prevTime) {
+      map.set(key, r);
+    }
+  }
+  return Array.from(map.values());
+};
+
 export default function NilaiSiswaPage() {
   const [userName, setUserName] = useState("Peserta Didik");
   const [grades, setGrades] = useState<GradeRow[]>([]);
@@ -40,7 +63,7 @@ export default function NilaiSiswaPage() {
           supabase.from("tr_grades").select("subject_code, tugas, uts, uas").eq("student_id", targetId),
           supabase.from("md_subjects").select("code, name"),
         ]);
-        setGrades(grRes.data || []);
+        setGrades(dedupeGrades(grRes.data || []));
         const map: Record<string, string> = {};
         (subRes.data || []).forEach((s) => (map[s.code] = s.name));
         setSubjectNames(map);
