@@ -333,7 +333,7 @@ export default function TranskripPage() {
 
       const kStudent = pickKey(["student_name", "nama_siswa"]);
       const kNisn = pickKey(["nisn"]);
-      const kRombel = pickKey(["rombel_name", "rombel"]);
+      const kRombel = pickKey(["rombel_name", "rombel", "class_name", "kelas"]);
       const kYear = pickKey(["academic_year", "tahun_ajaran"]);
       const kSem = pickKey(["semester"]);
       const kSubject = pickKey(["subject_name", "nama_mapel", "mapel"]);
@@ -343,6 +343,7 @@ export default function TranskripPage() {
         (existingRows || []).map((r: any) =>
           [
             r.nisn ?? r.student_name ?? "",
+            r.rombel_name ?? r.rombel ?? "",
             r.academic_year ?? r.tahun_ajaran ?? "",
             r.semester ?? "",
             r.subject_name ?? r.nama_mapel ?? r.mapel ?? "",
@@ -351,36 +352,45 @@ export default function TranskripPage() {
       );
 
       const toInsert: Record<string, any>[] = [];
+      let skippedNoRombel = 0;
+
       for (const r of trRows as any[]) {
-        const studentName = r.student_name ?? r.nama_siswa ?? null;
-        const nisn = r.nisn ?? null;
-        const rombelName = r.rombel_name ?? r.rombel ?? null;
-        const academicYear = r.academic_year ?? r.tahun_ajaran ?? null;
-        const semester = r.semester ?? null;
-        const subjectName = r.subject_name ?? r.nama_mapel ?? r.mapel ?? null;
+        const studentName = (r.student_name ?? r.nama_siswa ?? "").toString().trim() || "Tanpa Nama";
+        const nisn = (r.nisn ?? "").toString().trim() || null;
+        const rombelName =
+          (r.rombel_name ?? r.rombel ?? r.class_name ?? r.kelas ?? "").toString().trim() ||
+          "Tanpa Rombel";
+        const academicYear = (r.academic_year ?? r.tahun_ajaran ?? "2026/2027").toString().trim();
+        const semester = (r.semester ?? "Ganjil").toString().trim();
+        const subjectName = (r.subject_name ?? r.nama_mapel ?? r.mapel ?? "").toString().trim() || null;
         const rawScore =
           r.final_score ?? r.nilai_akhir ?? r.score ?? r.grade ?? r.value ?? 0;
         const finalScore = Number(rawScore) || 0;
 
-        const dedupKey = [nisn ?? studentName ?? "", academicYear ?? "", semester ?? "", subjectName ?? ""].join("|||");
+        if (!rombelName) {
+          skippedNoRombel++;
+          continue;
+        }
+
+        const dedupKey = [nisn ?? studentName, rombelName, academicYear, semester, subjectName ?? ""].join("|||");
         if (existingKeys.has(dedupKey)) continue;
         existingKeys.add(dedupKey);
 
         const row: Record<string, any> = {};
         if (!hasSchemaSample) {
-          if (studentName) row.student_name = studentName;
+          row.student_name = studentName;
           if (nisn) row.nisn = nisn;
-          if (rombelName) row.rombel_name = rombelName;
-          if (academicYear) row.academic_year = academicYear;
-          if (semester) row.semester = semester;
+          row.rombel_name = rombelName;
+          row.academic_year = academicYear;
+          row.semester = semester;
           if (subjectName) row.subject_name = subjectName;
           row.final_score = finalScore;
         } else {
-          if (kStudent && studentName) row[kStudent] = studentName;
+          if (kStudent) row[kStudent] = studentName;
           if (kNisn && nisn) row[kNisn] = nisn;
-          if (kRombel && rombelName) row[kRombel] = rombelName;
-          if (kYear && academicYear) row[kYear] = academicYear;
-          if (kSem && semester) row[kSem] = semester;
+          if (kRombel) row[kRombel] = rombelName;
+          if (kYear) row[kYear] = academicYear;
+          if (kSem) row[kSem] = semester;
           if (kSubject && subjectName) row[kSubject] = subjectName;
           if (kScore) row[kScore] = finalScore;
         }
@@ -399,7 +409,7 @@ export default function TranskripPage() {
         setGrades(refreshedGrades as Grade[]);
       }
       alert(
-        `Sinkronisasi selesai: ${toInsert.length} baris baru masuk ke transkrip (total E-Rapor: ${trRows.length}).`
+        `Sinkronisasi selesai: ${toInsert.length} baris baru masuk ke transkrip (total E-Rapor: ${trRows.length}, terlewati: ${skippedNoRombel}).`
       );
     } catch (e: any) {
       alert("Gagal sinkron E-Rapor: " + (e?.message || e));
