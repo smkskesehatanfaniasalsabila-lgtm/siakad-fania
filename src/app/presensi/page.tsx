@@ -335,9 +335,10 @@ export default function PresensiPage() {
             status: attendanceMap[s.id] || "H",
             updated_at: new Date().toISOString(),
           }));
-          await supabase
+          const { error: upsertRecError } = await supabase
             .from("attendance_records")
             .upsert(rows, { onConflict: "student_id,rombel_name,subject_code,attendance_date" });
+          if (upsertRecError) console.error("[rekap-audit] upsert attendance_records err:", upsertRecError.message);
         }
         await fetchData();
       }
