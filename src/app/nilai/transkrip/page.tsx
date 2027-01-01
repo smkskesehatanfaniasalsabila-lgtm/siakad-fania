@@ -127,7 +127,7 @@ export default function TranskripPage() {
 
   // Semua nilai milik siswa yang dipilih
   const studentGrades = useMemo(
-    () => grades.filter((g) => g.student_name === selectedStudent),
+    () => grades.filter((g) => (g.student_name || "").trim().toLowerCase() === selectedStudent.trim().toLowerCase()),
     [grades, selectedStudent]
   );
 
@@ -220,13 +220,13 @@ export default function TranskripPage() {
   }, [studentGrades]);
 
   const studentNisn = useMemo(() => {
-    const fromDiploma = diplomas.find((d) => d.student_name === selectedStudent)?.nisn;
+    const fromDiploma = diplomas.find((d) => (d.student_name || "").trim().toLowerCase() === selectedStudent.trim().toLowerCase())?.nisn;
     const fromGrade = studentGrades.find((g) => g.nisn)?.nisn;
     return fromDiploma || fromGrade || "-";
   }, [diplomas, studentGrades, selectedStudent]);
 
   const currentDiploma = useMemo(
-    () => diplomas.find((d) => d.student_name === selectedStudent) || null,
+    () => diplomas.find((d) => (d.student_name || "").trim().toLowerCase() === selectedStudent.trim().toLowerCase()) || null,
     [diplomas, selectedStudent]
   );
 
