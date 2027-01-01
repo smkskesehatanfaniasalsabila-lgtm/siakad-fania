@@ -236,25 +236,6 @@ export default function PortalSiswaPresensiPage() {
           </div>
         </div>
       </div>
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5">
-          <div className="text-[11px] uppercase text-emerald-700">Hadir (✓)</div>
-          <div className="text-xl font-bold text-emerald-800 mt-1">{summary.hadir}</div>
-        </div>
-        <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3.5">
-          <div className="text-[11px] uppercase text-amber-800">Sakit (S)</div>
-          <div className="text-xl font-bold text-amber-900 mt-1">{summary.sakit}</div>
-        </div>
-        <div className="rounded-xl border border-sky-200 bg-sky-50/60 p-3.5">
-          <div className="text-[11px] uppercase text-sky-700">Izin (I)</div>
-          <div className="text-xl font-bold text-sky-800 mt-1">{summary.izin}</div>
-        </div>
-        <div className="rounded-xl border border-rose-200 bg-rose-50/60 p-3.5">
-          <div className="text-[11px] uppercase text-rose-700">Alpa (A) / % Hadir</div>
-          <div className="text-xl font-bold text-rose-800 mt-1">
-            {summary.alpa} <span className="text-xs font-semibold text-slate-700">({summary.pct}%)</span>
-          </div>
-        </div>
-      </div>
 
       <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto print:border-0">
         <div className="p-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 print:hidden">
