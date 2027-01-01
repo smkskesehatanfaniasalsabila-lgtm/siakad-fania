@@ -52,6 +52,7 @@ export default function PresensiPage() {
     Array<{ student_id: string; rombel_name: string; status: string }>
   >([]);
   const [recapFilter, setRecapFilter] = useState<"ALL" | "A" | "I" | "S">("ALL");
+  const [recapClass, setRecapClass] = useState<string>("ALL");
   const [studentNamesMap, setStudentNamesMap] = useState<Record<string, { name: string; rombel: string }>>({});
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -210,9 +211,7 @@ export default function PresensiPage() {
       );
       if (ids.length > 0) {
         const { data: stRows } = await supabase
-          .from("md_students")
-          .select("*")
-          .in("id", ids);
+          .from("md_students").select("*").limit(2000);
         if (Array.isArray(stRows)) {
           const mapObj: Record<string, { name: string; rombel: string }> = {};
           for (const raw of stRows as Array<Record<string, unknown>>) {
@@ -661,12 +660,17 @@ export default function PresensiPage() {
           {(() => {
             const q = String(search || "").trim().toLowerCase();
             const studentLookup = new Map<string, { name: string; rombel: string }>();
+            const studentLookupLower = new Map<string, { name: string; rombel: string }>();
             for (const st of (roster || []) as Array<Record<string, unknown>>) {
-              const id = String(st.id || "");
-              if (!id) continue;
-              const name = String(st.full_name || st.name || st.nama_lengkap || "Siswa").trim();
+              const name = String(st.full_name || st.name || st.nama_lengkap || "").trim();
               const rombel = String(st.rombel_name || st.rombel || st.class_name || "-").trim();
-              studentLookup.set(id, { name, rombel });
+              if (!name) continue;
+              for (const k of [st.id, st.student_id, st.nisn]) {
+                const key = String(k || "").trim();
+                if (!key) continue;
+                studentLookup.set(key, { name, rombel });
+                studentLookupLower.set(key.toLowerCase(), { name, rombel });
+              }
             }
 
             const counts = { A: 0, I: 0, S: 0 };
@@ -675,13 +679,25 @@ export default function PresensiPage() {
               { student_id: string; name: string; rombel: string; A: number; I: number; S: number }
             >();
 
+            const classOptions = Array.from(
+              new Set([
+                ...(availableRombels || []),
+                ...attendanceRecap.map((x) => String(x.rombel_name || "").trim()).filter(Boolean),
+              ])
+            ).sort((a, b) => a.localeCompare(b, "id"));
+
             for (const r of attendanceRecap) {
+              const rowClass = String(r.rombel_name || "-").trim();
+              if (recapClass !== "ALL" && rowClass !== recapClass) continue;
               const stCode = String(r.status || "").toUpperCase();
               if (stCode !== "A" && stCode !== "I" && stCode !== "S") continue;
               const sid = String(r.student_id || "").trim();
-              const dbInfo = studentNamesMap[sid];
-              const info = studentLookup.get(sid);
-              const name = dbInfo?.name || info?.name || "Siswa (ID belum terpetakan)";
+              const sidLow = sid.toLowerCase();
+              const dbInfo = studentNamesMap[sid] || studentNamesMap[sidLow];
+              const info = studentLookup.get(sid) || studentLookupLower.get(sidLow);
+              const rombel = String(r.rombel_name || dbInfo?.rombel || info?.rombel || "-").trim();
+              const shortId = sid ? `ID #${sid.slice(0, 8)}` : "Siswa";
+              const name = dbInfo?.name || info?.name || `Siswa (${shortId})`;
               const rombel = String(r.rombel_name || dbInfo?.rombel || info?.rombel || "-");
               if (q && !`${name} ${rombel}`.toLowerCase().includes(q)) continue;
 
@@ -717,7 +733,19 @@ export default function PresensiPage() {
                       Klik kartu angka untuk menyaring daftar siswa yang perlu ditindaklanjuti.
                     </p>
                   </div>
-                  {recapFilter !== "ALL" && (
+                  <select
+                      value={recapClass}
+                      onChange={(e) => setRecapClass(e.target.value)}
+                      className="rounded-lg border border-[#cfe0da] bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 focus:border-[#0f766e] focus:outline-none"
+                    >
+                      <option value="ALL">Semua Kelas</option>
+                      {classOptions.map((cls) => (
+                        <option key={cls} value={cls}>
+                          {cls}
+                        </option>
+                      ))}
+                    </select>
+                    {recapFilter !== "ALL" && (
                     <button
                       type="button"
                       onClick={() => setRecapFilter("ALL")}
