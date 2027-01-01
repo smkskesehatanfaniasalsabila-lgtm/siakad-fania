@@ -516,7 +516,119 @@ export default function PresensiPage() {
                 </div>
               </div>
               <div className="max-h-72 overflow-y-auto rounded-lg border border-[#cfe0da] bg-white">
-                {/* REKAP-SISWA-AIS */}
+                <table  className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 border-b border-[#cfe0da] text-[11px] uppercase text-slate-600 sticky top-0">
+                    <tr>
+                      <th className="py-2 px-3 w-10">No</th>
+                      <th className="py-2 px-3">NISN</th>
+                      <th className="py-2 px-3">Nama Siswa</th>
+                      <th className="py-2 px-3 text-center">Status (✓ / S / I / A)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {roster.length === 0 ? (
+                      <tr>
+                        <td colSpan={4} className="py-6 text-center text-slate-400">
+                          Belum ada siswa terdaftar di rombel {rombelName} (atau jumlah hadir/tidak hadir bisa diisi manual di atas).
+                          {availableRombels.length > 0 && (
+                            <div className="mt-1 text-[11px] text-slate-500">
+                              Rombel terdeteksi di md_students: {availableRombels.join(", ")}
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    ) : (
+                      roster
+                        .filter((s) => {
+                          const q = rosterSearch.trim().toLowerCase();
+                          if (!q) return true;
+                          return (
+                            s.name.toLowerCase().includes(q) ||
+                            String(s.nisn || "").toLowerCase().includes(q)
+                          );
+                        })
+                        .map((s, i) => {
+                          const cur = attendanceMap[s.id] || "H";
+                          return (
+                            <tr key={s.id} className="hover:bg-slate-50">
+                              <td className="py-2 px-3 text-slate-500">{i + 1}</td>
+                              <td className="py-2 px-3 font-mono text-slate-600">{s.nisn || "-"}</td>
+                              <td className="py-2 px-3 font-medium text-slate-900">{s.name}</td>
+                              <td className="py-2 px-3">
+                                <div className="flex items-center justify-center gap-1">
+                                  {(["H", "S", "I", "A"] as const).map((code) => (
+                                    <button
+                                      key={code}
+                                      type="button"
+                                      onClick={() => setStudentStatus(s.id, code)}
+                                      className={`px-2.5 py-1 rounded border text-[11px] font-semibold ${
+                                        cur === code
+                                          ? code === "H"
+                                            ? "bg-[#0f766e] text-white border-emerald-600"
+                                            : code === "S"
+                                            ? "bg-amber-500 text-white border-amber-500"
+                                            : code === "I"
+                                            ? "bg-sky-600 text-white border-sky-600"
+                                            : "bg-rose-600 text-white border-rose-600"
+                                          : "bg-white text-slate-700 border-[#cfe0da] hover:bg-slate-100"
+                                      }`}
+                                    >
+                                      {code === "H" ? "✓" : code}
+                                    </button>
+                                  ))}
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+<div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={resetForm}
+                className="rounded-xl border border-[#cfe0da] px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={saving}
+                className="rounded-xl bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50"
+              >
+                {saving
+                  ? "Menyimpan..."
+                  : editingId
+                  ? "Simpan Perubahan"
+                  : "Simpan Jurnal"}
+              </button>
+            </div>
+          </form>
+        )}
+
+        {/* Tabel Data Jurnal */}
+        <div className="rounded-2xl border border-[#cfe0da] bg-white shadow-sm overflow-hidden print:rounded-none print:border-black print:shadow-none">
+          <div className="print:hidden flex items-center justify-between border-b border-slate-100 p-4 gap-4">
+            <div className="relative flex-1 max-w-sm">
+              <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Cari mapel, kelas, materi, atau guru..."
+                className="w-full rounded-xl border border-[#cfe0da] pl-9 pr-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+              />
+            </div>
+            <span className="text-xs font-medium text-slate-500 inline-flex items-center gap-1.5">
+              <ClipboardCheck className="h-4 w-4 text-teal-600" />
+              {filtered.length} Jurnal
+            </span>
+          </div>
+
+          <div className="overflow-x-auto">
+            {/* REKAP-SISWA-AIS */}
           {(() => {
             const q = String(search || "").trim().toLowerCase();
             const studentLookup = new Map<string, { name: string; rombel: string }>();
@@ -657,119 +769,7 @@ export default function PresensiPage() {
               </div>
             );
           })()}
-          <table  className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 border-b border-[#cfe0da] text-[11px] uppercase text-slate-600 sticky top-0">
-                    <tr>
-                      <th className="py-2 px-3 w-10">No</th>
-                      <th className="py-2 px-3">NISN</th>
-                      <th className="py-2 px-3">Nama Siswa</th>
-                      <th className="py-2 px-3 text-center">Status (✓ / S / I / A)</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {roster.length === 0 ? (
-                      <tr>
-                        <td colSpan={4} className="py-6 text-center text-slate-400">
-                          Belum ada siswa terdaftar di rombel {rombelName} (atau jumlah hadir/tidak hadir bisa diisi manual di atas).
-                          {availableRombels.length > 0 && (
-                            <div className="mt-1 text-[11px] text-slate-500">
-                              Rombel terdeteksi di md_students: {availableRombels.join(", ")}
-                            </div>
-                          )}
-                        </td>
-                      </tr>
-                    ) : (
-                      roster
-                        .filter((s) => {
-                          const q = rosterSearch.trim().toLowerCase();
-                          if (!q) return true;
-                          return (
-                            s.name.toLowerCase().includes(q) ||
-                            String(s.nisn || "").toLowerCase().includes(q)
-                          );
-                        })
-                        .map((s, i) => {
-                          const cur = attendanceMap[s.id] || "H";
-                          return (
-                            <tr key={s.id} className="hover:bg-slate-50">
-                              <td className="py-2 px-3 text-slate-500">{i + 1}</td>
-                              <td className="py-2 px-3 font-mono text-slate-600">{s.nisn || "-"}</td>
-                              <td className="py-2 px-3 font-medium text-slate-900">{s.name}</td>
-                              <td className="py-2 px-3">
-                                <div className="flex items-center justify-center gap-1">
-                                  {(["H", "S", "I", "A"] as const).map((code) => (
-                                    <button
-                                      key={code}
-                                      type="button"
-                                      onClick={() => setStudentStatus(s.id, code)}
-                                      className={`px-2.5 py-1 rounded border text-[11px] font-semibold ${
-                                        cur === code
-                                          ? code === "H"
-                                            ? "bg-[#0f766e] text-white border-emerald-600"
-                                            : code === "S"
-                                            ? "bg-amber-500 text-white border-amber-500"
-                                            : code === "I"
-                                            ? "bg-sky-600 text-white border-sky-600"
-                                            : "bg-rose-600 text-white border-rose-600"
-                                          : "bg-white text-slate-700 border-[#cfe0da] hover:bg-slate-100"
-                                      }`}
-                                    >
-                                      {code === "H" ? "✓" : code}
-                                    </button>
-                                  ))}
-                                </div>
-                              </td>
-                            </tr>
-                          );
-                        })
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-<div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={resetForm}
-                className="rounded-xl border border-[#cfe0da] px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
-              >
-                Batal
-              </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="rounded-xl bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50"
-              >
-                {saving
-                  ? "Menyimpan..."
-                  : editingId
-                  ? "Simpan Perubahan"
-                  : "Simpan Jurnal"}
-              </button>
-            </div>
-          </form>
-        )}
-
-        {/* Tabel Data Jurnal */}
-        <div className="rounded-2xl border border-[#cfe0da] bg-white shadow-sm overflow-hidden print:rounded-none print:border-black print:shadow-none">
-          <div className="print:hidden flex items-center justify-between border-b border-slate-100 p-4 gap-4">
-            <div className="relative flex-1 max-w-sm">
-              <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Cari mapel, kelas, materi, atau guru..."
-                className="w-full rounded-xl border border-[#cfe0da] pl-9 pr-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
-              />
-            </div>
-            <span className="text-xs font-medium text-slate-500 inline-flex items-center gap-1.5">
-              <ClipboardCheck className="h-4 w-4 text-teal-600" />
-              {filtered.length} Jurnal
-            </span>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm print:text-xs">
+          <table className="w-full text-left text-sm print:text-xs">
               <thead className="bg-slate-50 text-xs font-semibold uppercase text-slate-500 border-b border-slate-100 print:bg-slate-100 print:text-black print:border-black">
                 <tr>
                   <th className="px-4 py-3 print:border print:border-black print:py-2 w-12 text-center">No</th>
