@@ -319,33 +319,76 @@ export default function TranskripPage() {
         return;
       }
 
-      const payload = trRows.map((r: any) => {
+      const { data: existingRows, error: exErr } = await supabase
+        .from("md_grades")
+        .select("*");
+      if (exErr) throw exErr;
+
+      const sample = (existingRows && existingRows[0]) || {};
+      const allowedKeys = new Set(Object.keys(sample));
+      const hasSchemaSample = allowedKeys.size > 0;
+
+      const pickKey = (candidates: string[]) =>
+        candidates.find((k) => allowedKeys.has(k));
+
+      const kStudent = pickKey(["student_name", "nama_siswa"]);
+      const kNisn = pickKey(["nisn"]);
+      const kRombel = pickKey(["rombel_name", "rombel"]);
+      const kYear = pickKey(["academic_year", "tahun_ajaran"]);
+      const kSem = pickKey(["semester"]);
+      const kSubject = pickKey(["subject_name", "nama_mapel", "mapel"]);
+      const kScore = pickKey(["final_score", "nilai_akhir", "score", "grade", "value"]);
+
+      const existingKeys = new Set(
+        (existingRows || []).map((r: any) =>
+          [
+            r.nisn ?? r.student_name ?? "",
+            r.academic_year ?? r.tahun_ajaran ?? "",
+            r.semester ?? "",
+            r.subject_name ?? r.nama_mapel ?? r.mapel ?? "",
+          ].join("|||")
+        )
+      );
+
+      const toInsert: Record<string, any>[] = [];
+      for (const r of trRows as any[]) {
+        const studentName = r.student_name ?? r.nama_siswa ?? null;
+        const nisn = r.nisn ?? null;
+        const rombelName = r.rombel_name ?? r.rombel ?? null;
+        const academicYear = r.academic_year ?? r.tahun_ajaran ?? null;
+        const semester = r.semester ?? null;
+        const subjectName = r.subject_name ?? r.nama_mapel ?? r.mapel ?? null;
         const rawScore =
           r.final_score ?? r.nilai_akhir ?? r.score ?? r.grade ?? r.value ?? 0;
-        const row: Record<string, any> = {
-          student_name: r.student_name ?? r.nama_siswa ?? null,
-          nisn: r.nisn ?? null,
-          rombel_name: r.rombel_name ?? r.rombel ?? null,
-          academic_year: r.academic_year ?? r.tahun_ajaran ?? null,
-          semester: r.semester ?? null,
-          final_score: Number(rawScore) || 0,
-        };
-        if (r.subject_code ?? r.kode_mapel) {
-          row.subject_code = r.subject_code ?? r.kode_mapel;
-        }
-        if (r.subject_name ?? r.nama_mapel ?? r.mapel) {
-          row.subject_name = r.subject_name ?? r.nama_mapel ?? r.mapel;
-        }
-        return row;
-      });
+        const finalScore = Number(rawScore) || 0;
 
-      // Coba upsert jika ada unique key, lalu fallback insert jika constraint belum ada
-      const { error: upErr } = await supabase
-        .from("md_grades")
-        .upsert(payload, { onConflict: "nisn,academic_year,semester,subject_name" });
+        const dedupKey = [nisn ?? studentName ?? "", academicYear ?? "", semester ?? "", subjectName ?? ""].join("|||");
+        if (existingKeys.has(dedupKey)) continue;
+        existingKeys.add(dedupKey);
 
-      if (upErr) {
-        const { error: insErr } = await supabase.from("md_grades").insert(payload);
+        const row: Record<string, any> = {};
+        if (!hasSchemaSample) {
+          if (studentName) row.student_name = studentName;
+          if (nisn) row.nisn = nisn;
+          if (rombelName) row.rombel_name = rombelName;
+          if (academicYear) row.academic_year = academicYear;
+          if (semester) row.semester = semester;
+          if (subjectName) row.subject_name = subjectName;
+          row.final_score = finalScore;
+        } else {
+          if (kStudent && studentName) row[kStudent] = studentName;
+          if (kNisn && nisn) row[kNisn] = nisn;
+          if (kRombel && rombelName) row[kRombel] = rombelName;
+          if (kYear && academicYear) row[kYear] = academicYear;
+          if (kSem && semester) row[kSem] = semester;
+          if (kSubject && subjectName) row[kSubject] = subjectName;
+          if (kScore) row[kScore] = finalScore;
+        }
+        toInsert.push(row);
+      }
+
+      if (toInsert.length > 0) {
+        const { error: insErr } = await supabase.from("md_grades").insert(toInsert);
         if (insErr) throw insErr;
       }
 
@@ -355,7 +398,9 @@ export default function TranskripPage() {
       if (!refErr && Array.isArray(refreshedGrades)) {
         setGrades(refreshedGrades as Grade[]);
       }
-      alert(`Sinkronisasi selesai: ${payload.length} baris nilai diproses.`);
+      alert(
+        `Sinkronisasi selesai: ${toInsert.length} baris baru masuk ke transkrip (total E-Rapor: ${trRows.length}).`
+      );
     } catch (e: any) {
       alert("Gagal sinkron E-Rapor: " + (e?.message || e));
     }
