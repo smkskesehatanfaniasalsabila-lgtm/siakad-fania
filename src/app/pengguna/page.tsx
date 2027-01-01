@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import StudentLinkCombobox from "@/components/StudentLinkCombobox";
 import { CheckCircle2, Clock, Link2, RefreshCw, Shield, Trash2, Users } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import ResetPasswordModal from "@/components/ResetPasswordModal";
@@ -165,18 +166,12 @@ export default function PenggunaPage() {
                     {u.role === "siswa" ? (
                       <div className="inline-flex items-center gap-1.5 w-full">
                         <Link2 className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-                        <select
-                          value={u.student_id || ""}
-                          onChange={(e) => handleLinkStudent(u.id, e.target.value)}
-                          className="w-full max-w-[220px] rounded-md border border-[#cfe0da] px-2 py-1 text-[11px] bg-white"
-                        >
-                          <option value="">-- Pilih Siswa --</option>
-                          {students.map((s) => (
-                            <option key={s.id} value={s.id}>
-                              {s.name} ({s.rombel})
-                            </option>
-                          ))}
-                        </select>
+                        <StudentLinkCombobox
+                            students={students}
+                            value={u.student_id || ""}
+                            accountNameHint={u.full_name || ""}
+                            onChange={(studentId) => handleLinkStudent(u.id, studentId)}
+                          />
                       </div>
                     ) : (
                       <span className="text-slate-400">-</span>
