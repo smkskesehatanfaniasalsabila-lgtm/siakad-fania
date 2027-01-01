@@ -55,11 +55,37 @@ export default function LoginPage() {
         .eq("id", data.user.id)
         .single();
 
-      const userRole = (profile?.role || roleTab || "siswa").toLowerCase();
+      const rawRole = (profile?.role || "").trim().toLowerCase();
+      if (!rawRole) {
+        await supabase.auth.signOut();
+        localStorage.removeItem("siakad_user");
+        setErrorMsg("Profil peran akun tidak ditemukan. Hubungi Admin / TU sekolah.");
+        return;
+      }
+
+      const roleLabel: Record<"admin" | "guru" | "siswa", string> = {
+        admin: "Admin / TU",
+        guru: "Guru",
+        siswa: "Siswa",
+      };
+
+      if (rawRole !== roleTab) {
+        await supabase.auth.signOut();
+        localStorage.removeItem("siakad_user");
+        const actualLabel = roleLabel[rawRole as "admin" | "guru" | "siswa"] || rawRole.toUpperCase();
+        const selectedLabel = roleLabel[roleTab];
+        setErrorMsg(
+          `Akun ini terdaftar sebagai ${actualLabel}, bukan ${selectedLabel}. Silakan pilih tab peran yang sesuai.`
+        );
+        return;
+      }
+
+      const userRole = rawRole;
       const isApproved = profile?.is_approved ?? (userRole === "admin");
 
       if (!isApproved && userRole !== "admin") {
         await supabase.auth.signOut();
+        localStorage.removeItem("siakad_user");
         setErrorMsg("Akun Anda masih menunggu konfirmasi Admin. Silakan hubungi TU / Admin sekolah.");
         return;
       }
