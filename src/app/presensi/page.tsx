@@ -420,7 +420,11 @@ export default function PresensiPage() {
         await fetchData();
       }
     } else {
-      const { error } = await supabase.from("md_journals").insert([payload]);
+      const { data: insertedJournal, error } = await supabase
+        .from("md_journals")
+        .insert([payload])
+        .select("id")
+        .single();
 
       if (error) {
         setMessage({ type: "err", text: "Gagal menambah jurnal: " + error.message });
@@ -437,10 +441,14 @@ export default function PresensiPage() {
             semester: semesterLabel,
             attendance_date: journalDate,
             status: attendanceMap[s.id] || "H",
+            journal_id: (editingId || (typeof insertedJournal !== "undefined" ? insertedJournal?.id : null)) || null,
             updated_at: new Date().toISOString(),
           }));
           const stSummary = rows.reduce<Record<string, number>>((acc, r) => { const k = String(r.status || "H"); acc[k] = (acc[k] || 0) + 1; return acc; }, {});
           console.info("[rekap-audit] upsert rows:", rows.length, stSummary);
+          if (editingId) {
+            await supabase.from("attendance_records").delete().eq("journal_id", editingId);
+          }
           const { error: upsertRecError } = await supabase
             .from("attendance_records").insert(rows);
           if (upsertRecError) console.error("[rekap-audit] upsert attendance_records err:", upsertRecError.message);
