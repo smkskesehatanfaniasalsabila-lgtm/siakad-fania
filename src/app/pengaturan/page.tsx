@@ -61,7 +61,7 @@ export default function PengaturanPage() {
   return (
     <div className="p-6 max-w-4xl mx-auto space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
+        <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2 tabular-nums">
           <Settings className="h-6 w-6 text-emerald-600" />
           Pengaturan Sekolah &amp; Logo
         </h1>
@@ -77,7 +77,7 @@ export default function PengaturanPage() {
         </div>
       )}
 
-      <form onSubmit={handleSave} className="bg-white rounded-xl border border-slate-200 p-6 space-y-5">
+      <form onSubmit={handleSave} className="bg-white rounded-xl border border-[#e2e8e5] p-6 space-y-5">
         <div className="space-y-2 pb-4 border-b border-slate-100">
           <label className="block text-xs font-bold text-slate-700">Logo Resmi Sekolah</label>
           <p className="text-[11px] text-slate-500">Format PNG/JPG/WEBP, maksimal 2 MB.</p>
@@ -95,7 +95,7 @@ export default function PengaturanPage() {
             <input
               value={tahunAjaran}
               onChange={(e) => setTahunAjaran(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 px-3 py-2"
+              className="w-full rounded-lg border border-[#e2e8e5] px-3 py-2"
             />
           </div>
           <div>
@@ -103,7 +103,7 @@ export default function PengaturanPage() {
             <select
               value={semester}
               onChange={(e) => setSemester(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 px-3 py-2 bg-white"
+              className="w-full rounded-lg border border-[#e2e8e5] px-3 py-2 bg-white"
             >
               <option value="Ganjil">Ganjil</option>
               <option value="Genap">Genap</option>
@@ -114,7 +114,7 @@ export default function PengaturanPage() {
             <input
               value={kepalaSekolah}
               onChange={(e) => setKepalaSekolah(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 px-3 py-2"
+              className="w-full rounded-lg border border-[#e2e8e5] px-3 py-2"
             />
           </div>
           <div>
@@ -122,7 +122,7 @@ export default function PengaturanPage() {
             <input
               value={nipKepsek}
               onChange={(e) => setNipKepsek(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 px-3 py-2"
+              className="w-full rounded-lg border border-[#e2e8e5] px-3 py-2"
             />
           </div>
           <div>
@@ -131,7 +131,7 @@ export default function PengaturanPage() {
               type="date"
               value={tanggalRapor}
               onChange={(e) => setTanggalRapor(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 px-3 py-2"
+              className="w-full rounded-lg border border-[#e2e8e5] px-3 py-2"
             />
           </div>
           <div>
@@ -139,7 +139,7 @@ export default function PengaturanPage() {
             <input
               value={tempatCetak}
               onChange={(e) => setTempatCetak(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 px-3 py-2"
+              className="w-full rounded-lg border border-[#e2e8e5] px-3 py-2"
             />
           </div>
         </div>
@@ -148,7 +148,7 @@ export default function PengaturanPage() {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 px-4 py-2 text-xs font-semibold text-white"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#0f766e] hover:bg-[#115e59] disabled:opacity-60 px-4 py-2 text-xs font-semibold text-white"
           >
             <Save className="h-3.5 w-3.5" />
             {saving ? "Menyimpan..." : "Simpan Pengaturan"}

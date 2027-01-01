@@ -98,7 +98,7 @@ export default function PenggunaPage() {
     <div className="p-6 max-w-7xl mx-auto space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
+          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2 tabular-nums">
             <Users className="h-6 w-6 text-emerald-600" />
             Manajemen &amp; Konfirmasi Akun
           </h1>
@@ -109,7 +109,7 @@ export default function PenggunaPage() {
         <button
           type="button"
           onClick={fetchAll}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#e2e8e5] bg-white hover:bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           Muat Ulang
@@ -123,10 +123,10 @@ export default function PenggunaPage() {
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+      <div className="bg-white rounded-xl border border-[#e2e8e5] overflow-x-auto">
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+            <tr className="bg-slate-50 border-b border-[#e2e8e5] text-[11px] font-semibold uppercase tracking-wider text-slate-600">
               <th className="py-3 px-4 border-r border-slate-100">Nama Akun</th>
               <th className="py-3 px-4 border-r border-slate-100">Email Login</th>
               <th className="py-3 px-4 border-r border-slate-100">Role</th>
@@ -153,7 +153,7 @@ export default function PenggunaPage() {
                       <select
                         value={u.role}
                         onChange={(e) => handleChangeRole(u.id, e.target.value as "admin" | "guru" | "siswa")}
-                        className="rounded-md border border-slate-200 px-2 py-1 text-[11px] font-semibold bg-white"
+                        className="rounded-md border border-[#e2e8e5] px-2 py-1 text-[11px] font-semibold bg-white"
                       >
                         <option value="admin">ADMIN</option>
                         <option value="guru">GURU</option>
@@ -168,7 +168,7 @@ export default function PenggunaPage() {
                         <select
                           value={u.student_id || ""}
                           onChange={(e) => handleLinkStudent(u.id, e.target.value)}
-                          className="w-full max-w-[220px] rounded-md border border-slate-200 px-2 py-1 text-[11px] bg-white"
+                          className="w-full max-w-[220px] rounded-md border border-[#e2e8e5] px-2 py-1 text-[11px] bg-white"
                         >
                           <option value="">-- Pilih Siswa --</option>
                           {students.map((s) => (
@@ -199,7 +199,7 @@ export default function PenggunaPage() {
                         <button
                           type="button"
                           onClick={() => handleApprove(u)}
-                          className="inline-flex items-center gap-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 text-[11px] font-semibold"
+                          className="inline-flex items-center gap-1 rounded-md bg-[#0f766e] hover:bg-[#115e59] text-white px-2.5 py-1 text-[11px] font-semibold"
                         >
                           <CheckCircle2 className="h-3 w-3" /> Setujui
                         </button>

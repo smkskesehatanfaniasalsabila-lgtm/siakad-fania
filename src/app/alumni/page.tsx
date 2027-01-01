@@ -51,7 +51,7 @@ export default function AlumniPage() {
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 print:hidden">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
+          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2 tabular-nums">
             <GraduationCap className="h-6 w-6 text-emerald-600" />
             Alumni &amp; Kelulusan
           </h1>
@@ -62,7 +62,7 @@ export default function AlumniPage() {
         <button
           type="button"
           onClick={() => window.print()}
-          className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white"
+          className="inline-flex items-center gap-2 rounded-lg bg-[#0f766e] hover:bg-[#115e59] px-3.5 py-2 text-xs font-semibold text-white"
         >
           <Printer className="h-3.5 w-3.5" />
           Cetak F4
@@ -75,14 +75,14 @@ export default function AlumniPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Cari nama, NISN, atau rombel XII..."
-          className="w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 py-2 text-xs"
+          className="w-full rounded-lg border border-[#e2e8e5] bg-white pl-9 pr-3 py-2 text-xs"
         />
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto print:border-0">
+      <div className="bg-white rounded-xl border border-[#e2e8e5] overflow-x-auto print:border-0">
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-600">
+            <tr className="bg-slate-50 border-b border-[#e2e8e5] text-[11px] uppercase text-slate-600">
               <th className="py-3 px-4 w-12 text-center border-r border-slate-100">No</th>
               <th className="py-3 px-4 border-r border-slate-100">NISN</th>
               <th className="py-3 px-4 border-r border-slate-100">Nama Lengkap</th>

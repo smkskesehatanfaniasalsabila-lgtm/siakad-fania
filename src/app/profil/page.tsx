@@ -141,7 +141,7 @@ export default function ProfilPage() {
   return (
     <div className="p-6 max-w-4xl mx-auto space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
+        <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2 tabular-nums">
           <UserCircle className="h-6 w-6 text-emerald-600" />
           Profil &amp; Keamanan Akun
         </h1>
@@ -162,7 +162,7 @@ export default function ProfilPage() {
         </div>
       )}
 
-      <form onSubmit={handleSaveProfile} className="bg-white rounded-xl border border-slate-200 p-6 space-y-5">
+      <form onSubmit={handleSaveProfile} className="bg-white rounded-xl border border-[#e2e8e5] p-6 space-y-5">
         <div className="pb-4 border-b border-slate-100">
           <p className="text-xs font-bold text-slate-700 mb-2">Foto Profil</p>
           <ImageUploader
@@ -179,7 +179,7 @@ export default function ProfilPage() {
             <input
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 px-3 py-2"
+              className="w-full rounded-lg border border-[#e2e8e5] px-3 py-2"
             />
           </div>
           <div>
@@ -187,7 +187,7 @@ export default function ProfilPage() {
             <input
               disabled
               value={email}
-              className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-slate-500"
+              className="w-full rounded-lg border border-[#e2e8e5] bg-slate-50 px-3 py-2 text-slate-500"
             />
           </div>
           <div>
@@ -195,7 +195,7 @@ export default function ProfilPage() {
             <input
               disabled
               value={role}
-              className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-semibold text-emerald-700"
+              className="w-full rounded-lg border border-[#e2e8e5] bg-slate-50 px-3 py-2 font-semibold text-emerald-700"
             />
           </div>
         </div>
@@ -203,14 +203,14 @@ export default function ProfilPage() {
         <button
           type="submit"
           disabled={savingProfile}
-          className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 px-4 py-2 text-xs font-semibold text-white"
+          className="inline-flex items-center gap-2 rounded-lg bg-[#0f766e] hover:bg-[#115e59] disabled:opacity-60 px-4 py-2 text-xs font-semibold text-white"
         >
           <Save className="h-3.5 w-3.5" />
           {savingProfile ? "Menyimpan..." : "Simpan Profil"}
         </button>
       </form>
 
-      <form onSubmit={handleChangePassword} className="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
+      <form onSubmit={handleChangePassword} className="bg-white rounded-xl border border-[#e2e8e5] p-6 space-y-4">
         <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
           <KeyRound className="h-4 w-4 text-emerald-600" />
           Ganti Kata Sandi
@@ -225,7 +225,7 @@ export default function ProfilPage() {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="Minimal 6 karakter"
-              className="w-full rounded-lg border border-slate-200 px-3 py-2"
+              className="w-full rounded-lg border border-[#e2e8e5] px-3 py-2"
             />
           </div>
           <div>
@@ -237,7 +237,7 @@ export default function ProfilPage() {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Ketik ulang kata sandi"
-              className="w-full rounded-lg border border-slate-200 px-3 py-2"
+              className="w-full rounded-lg border border-[#e2e8e5] px-3 py-2"
             />
           </div>
         </div>

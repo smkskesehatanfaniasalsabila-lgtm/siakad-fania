@@ -172,7 +172,7 @@ export default function GuruPage() {
         {/* Header Layar */}
         <header className="print:hidden flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
               Data Guru & PTK
             </h1>
             <p className="text-sm text-slate-500">
@@ -182,7 +182,7 @@ export default function GuruPage() {
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={handlePrintF4}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#e2e8e5] bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 transition-colors"
             >
               <Printer className="h-4 w-4 text-teal-600" />
               Download PDF / Cetak F4
@@ -221,7 +221,7 @@ export default function GuruPage() {
         {showForm && (
           <form
             onSubmit={handleSubmit}
-            className="print:hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4"
+            className="print:hidden rounded-2xl border border-[#e2e8e5] bg-white p-6 shadow-sm space-y-4"
           >
             <h2 className="text-base font-semibold text-slate-900">
               {editingId ? "Edit Data Guru" : "Form Tambah Guru Baru"}
@@ -236,7 +236,7 @@ export default function GuruPage() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Contoh: Arvandi, S.Kep."
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -247,7 +247,7 @@ export default function GuruPage() {
                   value={nuptk}
                   onChange={(e) => setNuptk(e.target.value)}
                   placeholder="Contoh: 0547766666110012"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -258,7 +258,7 @@ export default function GuruPage() {
                   value={nip}
                   onChange={(e) => setNip(e.target.value)}
                   placeholder="Kosongkan jika GTY/PTY"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -269,7 +269,7 @@ export default function GuruPage() {
                   value={specialty}
                   onChange={(e) => setSpecialty(e.target.value)}
                   placeholder="Contoh: Guru Keperawatan / Matematika"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -281,7 +281,7 @@ export default function GuruPage() {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="Contoh: 081234567890"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -291,7 +291,7 @@ export default function GuruPage() {
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none bg-white"
+                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none bg-white"
                 >
                   <option value="AKTIF">AKTIF</option>
                   <option value="CUTI">CUTI</option>
@@ -303,7 +303,7 @@ export default function GuruPage() {
               <button
                 type="button"
                 onClick={resetForm}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                className="rounded-xl border border-[#e2e8e5] px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
               >
                 Batal
               </button>
@@ -323,7 +323,7 @@ export default function GuruPage() {
         )}
 
         {/* Tabel Data Guru */}
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden print:rounded-none print:border-black print:shadow-none">
+        <div className="rounded-2xl border border-[#e2e8e5] bg-white shadow-sm overflow-hidden print:rounded-none print:border-black print:shadow-none">
           <div className="print:hidden flex items-center justify-between border-b border-slate-100 p-4 gap-4">
             <div className="relative flex-1 max-w-sm">
               <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -331,7 +331,7 @@ export default function GuruPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cari nama, NUPTK, atau jabatan..."
-                className="w-full rounded-xl border border-slate-200 pl-9 pr-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                className="w-full rounded-xl border border-[#e2e8e5] pl-9 pr-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
               />
             </div>
             <span className="text-xs font-medium text-slate-500 inline-flex items-center gap-1.5">
