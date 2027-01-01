@@ -117,7 +117,7 @@ export default function MapelPage() {
           <button
             type="button"
             onClick={fetchSubjects}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#e2e8e5] bg-white hover:bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#cfe0da] bg-white hover:bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Muat Ulang
@@ -125,7 +125,7 @@ export default function MapelPage() {
           <button
             type="button"
             onClick={() => setShowForm((v) => !v)}
-            className="inline-flex items-center gap-2 rounded-lg border border-emerald-600 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 px-3.5 py-2 text-xs font-semibold"
+            className="inline-flex items-center gap-2 rounded-lg border border-emerald-600 bg-[#e0f2ee] text-[#0f766e] hover:bg-emerald-100 px-3.5 py-2 text-xs font-semibold"
           >
             <Plus className="h-3.5 w-3.5" />
             Tambah Mapel
@@ -144,7 +144,7 @@ export default function MapelPage() {
       {showForm && (
         <form
           onSubmit={handleAdd}
-          className="bg-white rounded-xl border border-[#e2e8e5] p-4 grid grid-cols-1 sm:grid-cols-6 gap-3 items-end print:hidden"
+          className="bg-white rounded-xl border border-[#cfe0da] p-4 grid grid-cols-1 sm:grid-cols-6 gap-3 items-end print:hidden"
         >
           <div>
             <label className="block text-[11px] font-semibold text-slate-600 mb-1">Kode</label>
@@ -153,7 +153,7 @@ export default function MapelPage() {
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="KJ-FAR4"
-              className="w-full rounded-lg border border-[#e2e8e5] px-3 py-2 text-xs"
+              className="w-full rounded-lg border border-[#cfe0da] px-3 py-2 text-xs"
             />
           </div>
           <div className="sm:col-span-2">
@@ -163,7 +163,7 @@ export default function MapelPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Kimia Farmasi"
-              className="w-full rounded-lg border border-[#e2e8e5] px-3 py-2 text-xs"
+              className="w-full rounded-lg border border-[#cfe0da] px-3 py-2 text-xs"
             />
           </div>
           <div>
@@ -171,7 +171,7 @@ export default function MapelPage() {
             <select
               value={group}
               onChange={(e) => setGroup(e.target.value as "Umum" | "Kejuruan" | "Muatan Lokal" | "Mapel Pilihan")}
-              className="w-full rounded-lg border border-[#e2e8e5] px-2.5 py-2 text-xs bg-white"
+              className="w-full rounded-lg border border-[#cfe0da] px-2.5 py-2 text-xs bg-white"
             >
               <option value="Umum">Umum</option>
               <option value="Kejuruan">Kejuruan</option>
@@ -184,7 +184,7 @@ export default function MapelPage() {
             <select
               value={major}
               onChange={(e) => setMajor(e.target.value)}
-              className="w-full rounded-lg border border-[#e2e8e5] px-2.5 py-2 text-xs bg-white"
+              className="w-full rounded-lg border border-[#cfe0da] px-2.5 py-2 text-xs bg-white"
             >
               <option value="Semua Jurusan">Semua Jurusan</option>
               <option value="Teknologi Farmasi">Teknologi Farmasi</option>
@@ -214,7 +214,7 @@ export default function MapelPage() {
                 min={1}
                 value={jp}
                 onChange={(e) => setJp(Number(e.target.value))}
-                className="w-full rounded-lg border border-[#e2e8e5] px-2 py-2 text-xs"
+                className="w-full rounded-lg border border-[#cfe0da] px-2 py-2 text-xs"
               />
             </div>
             <div className="w-16">
@@ -225,7 +225,7 @@ export default function MapelPage() {
                 max={100}
                 value={kktp}
                 onChange={(e) => setKktp(Number(e.target.value))}
-                className="w-full rounded-lg border border-[#e2e8e5] px-2 py-2 text-xs"
+                className="w-full rounded-lg border border-[#cfe0da] px-2 py-2 text-xs"
               />
             </div>
             <button
@@ -239,7 +239,7 @@ export default function MapelPage() {
         </form>
       )}
 
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-[#e2e8e5] print:hidden">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-[#cfe0da] print:hidden">
         <div className="relative flex-1 max-w-sm">
           <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -247,7 +247,7 @@ export default function MapelPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari kode, nama mapel, atau jurusan..."
-            className="w-full rounded-lg border border-[#e2e8e5] pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+            className="w-full rounded-lg border border-[#cfe0da] pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
           />
         </div>
 
@@ -260,7 +260,7 @@ export default function MapelPage() {
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                 groupFilter === g
                   ? "bg-[#0f766e] text-white border-emerald-600"
-                  : "bg-white text-slate-600 border-[#e2e8e5] hover:bg-slate-50"
+                  : "bg-white text-slate-600 border-[#cfe0da] hover:bg-slate-50"
               }`}
             >
               {g === "SEMUA" ? "Semua" : g}
@@ -269,17 +269,17 @@ export default function MapelPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-[#e2e8e5] overflow-x-auto print:border-0 print:rounded-none">
+      <div className="bg-white rounded-xl border border-[#cfe0da] overflow-x-auto print:border-0 print:rounded-none">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-slate-50 border-b border-[#e2e8e5] text-[11px] font-semibold uppercase tracking-wider text-slate-600 print:bg-slate-100">
-              <th className="py-3 px-4 w-12 text-center border-r border-[#e2e8e5] print:border">No</th>
-              <th className="py-3 px-4 border-r border-[#e2e8e5] print:border">Kode</th>
-              <th className="py-3 px-4 border-r border-[#e2e8e5] print:border">Mata Pelajaran</th>
-              <th className="py-3 px-4 border-r border-[#e2e8e5] print:border">Kelompok</th>
-              <th className="py-3 px-4 border-r border-[#e2e8e5] print:border">Program Keahlian</th>
-              <th className="py-3 px-4 text-center border-r border-[#e2e8e5] print:border">JP</th>
-              <th className="py-3 px-4 text-center border-r border-[#e2e8e5] print:border">KKTP</th>
+            <tr className="bg-slate-50 border-b border-[#cfe0da] text-[11px] font-semibold uppercase tracking-wider text-slate-600 print:bg-slate-100">
+              <th className="py-3 px-4 w-12 text-center border-r border-[#cfe0da] print:border">No</th>
+              <th className="py-3 px-4 border-r border-[#cfe0da] print:border">Kode</th>
+              <th className="py-3 px-4 border-r border-[#cfe0da] print:border">Mata Pelajaran</th>
+              <th className="py-3 px-4 border-r border-[#cfe0da] print:border">Kelompok</th>
+              <th className="py-3 px-4 border-r border-[#cfe0da] print:border">Program Keahlian</th>
+              <th className="py-3 px-4 text-center border-r border-[#cfe0da] print:border">JP</th>
+              <th className="py-3 px-4 text-center border-r border-[#cfe0da] print:border">KKTP</th>
               <th className="py-3 px-4 text-center print:hidden">Aksi</th>
             </tr>
           </thead>
@@ -296,7 +296,7 @@ export default function MapelPage() {
                   <td className="py-2.5 px-4 text-center text-slate-500 border-r border-slate-100 print:border">
                     {i + 1}
                   </td>
-                  <td className="py-2.5 px-4 font-mono font-semibold text-emerald-700 border-r border-slate-100 print:border print:text-slate-900">
+                  <td className="py-2.5 px-4 font-mono font-semibold text-[#0f766e] border-r border-slate-100 print:border print:text-slate-900">
                     {s.code}
                   </td>
                   <td className="py-2.5 px-4 font-semibold text-slate-900 border-r border-slate-100 print:border">

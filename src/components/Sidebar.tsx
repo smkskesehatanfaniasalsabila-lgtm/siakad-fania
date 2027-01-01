@@ -252,7 +252,7 @@ export default function Sidebar() {
       <button
         type="button"
         onClick={() => setMobileOpen(true)}
-        className="lg:hidden fixed bottom-4 right-4 z-40 h-12 w-12 rounded-full bg-emerald-600 text-white shadow-lg flex items-center justify-center print:hidden"
+        className="lg:hidden fixed bottom-4 right-4 z-40 h-12 w-12 rounded-full bg-[#0f766e] text-white shadow-lg flex items-center justify-center print:hidden"
         aria-label="Buka Menu"
       >
         <Menu className="h-5 w-5" />
@@ -267,7 +267,7 @@ export default function Sidebar() {
       )}
 
       <aside
-        className={`fixed lg:static inset-y-0 left-0 z-50 w-60 shrink-0 bg-white border-r border-slate-200 min-h-screen flex flex-col transform transition-transform duration-200 print:hidden ${
+        className={`fixed lg:static inset-y-0 left-0 z-50 w-60 shrink-0 bg-white border-r border-[#cfe0da] min-h-screen flex flex-col transform transition-transform duration-200 print:hidden ${
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
@@ -277,10 +277,10 @@ export default function Sidebar() {
               <img
                 src={logoUrl}
                 alt="Logo Sekolah"
-                className="h-9 w-9 rounded-lg object-cover border border-slate-200 shrink-0"
+                className="h-9 w-9 rounded-lg object-cover border border-[#cfe0da] shrink-0"
               />
             ) : (
-              <div className="h-9 w-9 rounded-lg bg-emerald-600 text-white font-bold text-sm flex items-center justify-center shrink-0">
+              <div className="h-9 w-9 rounded-lg bg-[#0f766e] text-white font-bold text-sm flex items-center justify-center shrink-0">
                 FS
               </div>
             )}
@@ -311,7 +311,7 @@ export default function Sidebar() {
                   onClick={() => toggleGroup(group.id)}
                   aria-expanded={isOpen}
                   className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wider transition-colors ${
-                    hasActive ? "text-emerald-700 bg-emerald-50/50" : "text-slate-400 hover:text-slate-600 hover:bg-slate-50"
+                    hasActive ? "text-[#0f766e] bg-emerald-50/50" : "text-slate-400 hover:text-slate-600 hover:bg-slate-50"
                   }`}
                 >
                   <span>{group.label}</span>
@@ -332,7 +332,7 @@ export default function Sidebar() {
                           onClick={() => setMobileOpen(false)}
                           className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
                             active
-                              ? "bg-emerald-50 text-emerald-700 font-semibold"
+                              ? "bg-[#e0f2ee] text-[#0f766e] font-semibold"
                               : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                           }`}
                         >

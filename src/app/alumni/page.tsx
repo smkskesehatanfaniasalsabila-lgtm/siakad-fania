@@ -75,14 +75,14 @@ export default function AlumniPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Cari nama, NISN, atau rombel XII..."
-          className="w-full rounded-lg border border-[#e2e8e5] bg-white pl-9 pr-3 py-2 text-xs"
+          className="w-full rounded-lg border border-[#cfe0da] bg-white pl-9 pr-3 py-2 text-xs"
         />
       </div>
 
-      <div className="bg-white rounded-xl border border-[#e2e8e5] overflow-x-auto print:border-0">
+      <div className="bg-white rounded-xl border border-[#cfe0da] overflow-x-auto print:border-0">
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="bg-slate-50 border-b border-[#e2e8e5] text-[11px] uppercase text-slate-600">
+            <tr className="bg-slate-50 border-b border-[#cfe0da] text-[11px] uppercase text-slate-600">
               <th className="py-3 px-4 w-12 text-center border-r border-slate-100">No</th>
               <th className="py-3 px-4 border-r border-slate-100">NISN</th>
               <th className="py-3 px-4 border-r border-slate-100">Nama Lengkap</th>
@@ -106,7 +106,7 @@ export default function AlumniPage() {
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                         r.status === "LULUS"
-                          ? "bg-emerald-50 text-emerald-700"
+                          ? "bg-[#e0f2ee] text-[#0f766e]"
                           : "bg-blue-50 text-blue-700"
                       }`}
                     >

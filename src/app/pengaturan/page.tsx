@@ -71,13 +71,13 @@ export default function PengaturanPage() {
       </div>
 
       {msg && (
-        <div className="flex items-center gap-2 rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-xs font-medium text-emerald-800">
+        <div className="flex items-center gap-2 rounded-lg bg-[#e0f2ee] border border-emerald-200 px-4 py-2.5 text-xs font-medium text-emerald-800">
           <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
           {msg}
         </div>
       )}
 
-      <form onSubmit={handleSave} className="bg-white rounded-xl border border-[#e2e8e5] p-6 space-y-5">
+      <form onSubmit={handleSave} className="bg-white rounded-xl border border-[#cfe0da] p-6 space-y-5">
         <div className="space-y-2 pb-4 border-b border-slate-100">
           <label className="block text-xs font-bold text-slate-700">Logo Resmi Sekolah</label>
           <p className="text-[11px] text-slate-500">Format PNG/JPG/WEBP, maksimal 2 MB.</p>
@@ -95,7 +95,7 @@ export default function PengaturanPage() {
             <input
               value={tahunAjaran}
               onChange={(e) => setTahunAjaran(e.target.value)}
-              className="w-full rounded-lg border border-[#e2e8e5] px-3 py-2"
+              className="w-full rounded-lg border border-[#cfe0da] px-3 py-2"
             />
           </div>
           <div>
@@ -103,7 +103,7 @@ export default function PengaturanPage() {
             <select
               value={semester}
               onChange={(e) => setSemester(e.target.value)}
-              className="w-full rounded-lg border border-[#e2e8e5] px-3 py-2 bg-white"
+              className="w-full rounded-lg border border-[#cfe0da] px-3 py-2 bg-white"
             >
               <option value="Ganjil">Ganjil</option>
               <option value="Genap">Genap</option>
@@ -114,7 +114,7 @@ export default function PengaturanPage() {
             <input
               value={kepalaSekolah}
               onChange={(e) => setKepalaSekolah(e.target.value)}
-              className="w-full rounded-lg border border-[#e2e8e5] px-3 py-2"
+              className="w-full rounded-lg border border-[#cfe0da] px-3 py-2"
             />
           </div>
           <div>
@@ -122,7 +122,7 @@ export default function PengaturanPage() {
             <input
               value={nipKepsek}
               onChange={(e) => setNipKepsek(e.target.value)}
-              className="w-full rounded-lg border border-[#e2e8e5] px-3 py-2"
+              className="w-full rounded-lg border border-[#cfe0da] px-3 py-2"
             />
           </div>
           <div>
@@ -131,7 +131,7 @@ export default function PengaturanPage() {
               type="date"
               value={tanggalRapor}
               onChange={(e) => setTanggalRapor(e.target.value)}
-              className="w-full rounded-lg border border-[#e2e8e5] px-3 py-2"
+              className="w-full rounded-lg border border-[#cfe0da] px-3 py-2"
             />
           </div>
           <div>
@@ -139,7 +139,7 @@ export default function PengaturanPage() {
             <input
               value={tempatCetak}
               onChange={(e) => setTempatCetak(e.target.value)}
-              className="w-full rounded-lg border border-[#e2e8e5] px-3 py-2"
+              className="w-full rounded-lg border border-[#cfe0da] px-3 py-2"
             />
           </div>
         </div>

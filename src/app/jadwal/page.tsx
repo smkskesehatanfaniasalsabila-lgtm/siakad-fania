@@ -198,7 +198,7 @@ export default function JadwalPage() {
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => window.print()}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#e2e8e5] bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#cfe0da] bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 transition-colors"
             >
               <Printer className="h-4 w-4 text-teal-600" />
               Download PDF / Cetak F4
@@ -225,7 +225,7 @@ export default function JadwalPage() {
           <div
             className={`print:hidden rounded-xl border p-3 text-sm ${
               message.type === "ok"
-                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                ? "border-emerald-200 bg-[#e0f2ee] text-[#0f766e]"
                 : "border-red-200 bg-red-50 text-red-700"
             }`}
           >
@@ -237,7 +237,7 @@ export default function JadwalPage() {
         {showForm && (
           <form
             onSubmit={handleSubmit}
-            className="print:hidden rounded-2xl border border-[#e2e8e5] bg-white p-6 shadow-sm space-y-4"
+            className="print:hidden rounded-2xl border border-[#cfe0da] bg-white p-6 shadow-sm space-y-4"
           >
             <h2 className="text-base font-semibold text-slate-900">
               {editingId ? "Edit Jadwal Blok" : "Form Tambah Jadwal Blok Baru"}
@@ -250,7 +250,7 @@ export default function JadwalPage() {
                 <select
                   value={dayName}
                   onChange={(e) => setDayName(e.target.value)}
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none bg-white"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none bg-white"
                 >
                   {DAYS.map((d) => (
                     <option key={d} value={d}>{d}</option>
@@ -266,7 +266,7 @@ export default function JadwalPage() {
                   value={blockSession}
                   onChange={(e) => setBlockSession(e.target.value)}
                   placeholder="Contoh: 07.15 - 09.30 (Blok 1)"
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -276,7 +276,7 @@ export default function JadwalPage() {
                 <select
                   value={rombelName}
                   onChange={(e) => setRombelName(e.target.value)}
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none bg-white"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none bg-white"
                 >
                   {ROMBELS.map((r) => (
                     <option key={r} value={r}>{r}</option>
@@ -292,7 +292,7 @@ export default function JadwalPage() {
                   value={subjectName}
                   onChange={(e) => setSubjectName(e.target.value)}
                   placeholder="Contoh: Pelayanan Kefarmasian"
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -303,7 +303,7 @@ export default function JadwalPage() {
                   value={teacherName}
                   onChange={(e) => setTeacherName(e.target.value)}
                   placeholder="Contoh: Harris Pramuja, S.Farm."
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -314,7 +314,7 @@ export default function JadwalPage() {
                   value={roomName}
                   onChange={(e) => setRoomName(e.target.value)}
                   placeholder="Contoh: Apotik Simulasi"
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -322,7 +322,7 @@ export default function JadwalPage() {
               <button
                 type="button"
                 onClick={resetForm}
-                className="rounded-xl border border-[#e2e8e5] px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                className="rounded-xl border border-[#cfe0da] px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
               >
                 Batal
               </button>
@@ -342,7 +342,7 @@ export default function JadwalPage() {
         )}
 
         {/* Tabel Data Jadwal */}
-        <div className="rounded-2xl border border-[#e2e8e5] bg-white shadow-sm overflow-hidden print:rounded-none print:border-black print:shadow-none">
+        <div className="rounded-2xl border border-[#cfe0da] bg-white shadow-sm overflow-hidden print:rounded-none print:border-black print:shadow-none">
           <div className="print:hidden flex items-center justify-between border-b border-slate-100 p-4 gap-4">
             <div className="relative flex-1 max-w-sm">
               <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -350,7 +350,7 @@ export default function JadwalPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cari hari, kelas, mapel, atau guru..."
-                className="w-full rounded-xl border border-[#e2e8e5] pl-9 pr-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                className="w-full rounded-xl border border-[#cfe0da] pl-9 pr-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
               />
             </div>
             <span className="text-xs font-medium text-slate-500 inline-flex items-center gap-1.5">

@@ -22,7 +22,7 @@ export default function PrintHeaderF4({
       {/* Kop Surat */}
       <div className="flex items-center justify-between gap-4 border-b-[3px] border-double border-slate-900 pb-3">
         {/* Logo Sekolah */}
-        <div className="h-16 w-16 rounded-xl border-2 border-emerald-800 bg-emerald-50 flex items-center justify-center shrink-0">
+        <div className="h-16 w-16 rounded-xl border-2 border-emerald-800 bg-[#e0f2ee] flex items-center justify-center shrink-0">
           <span className="text-xl font-black text-emerald-900 tracking-tight">
             FS
           </span>

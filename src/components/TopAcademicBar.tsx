@@ -106,13 +106,13 @@ export default function TopAcademicBar() {
   };
 
   return (
-    <header className="h-14 bg-white border-b border-slate-200 px-4 lg:px-6 flex items-center justify-between gap-3 print:hidden">
+    <header className="h-14 bg-white border-b border-[#cfe0da] px-4 lg:px-6 flex items-center justify-between gap-3 print:hidden">
       <div className="text-[11px] text-slate-400 truncate">
         Beranda <span className="mx-1">&rsaquo;</span> Akademik
       </div>
 
       <div className="flex items-center gap-3 shrink-0">
-        <span className="hidden sm:inline-flex items-center rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
+        <span className="hidden sm:inline-flex items-center rounded-md border border-emerald-200 bg-[#e0f2ee] px-2.5 py-1 text-[11px] font-semibold text-[#0f766e]">
           TA {tahunAjaran} &bull; Semester {semester}
         </span>
 
@@ -126,7 +126,7 @@ export default function TopAcademicBar() {
             <img
               src={user.avatar_url}
               alt={user.name}
-              className="h-7 w-7 rounded-full object-cover border border-slate-200"
+              className="h-7 w-7 rounded-full object-cover border border-[#cfe0da]"
             />
           ) : (
             <UserCircle className="h-7 w-7 text-slate-400" />

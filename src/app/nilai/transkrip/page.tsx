@@ -570,7 +570,7 @@ const syncFromERapor = async () => {
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => window.print()}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#e2e8e5] bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#cfe0da] bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 transition-colors"
             >
               <Printer className="h-4 w-4 text-teal-600" />
               Download PDF / Cetak F4
@@ -603,7 +603,7 @@ const syncFromERapor = async () => {
           <div
             className={`print:hidden rounded-xl border p-3 text-sm ${
               message.type === "ok"
-                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                ? "border-emerald-200 bg-[#e0f2ee] text-[#0f766e]"
                 : "border-red-200 bg-red-50 text-red-700"
             }`}
           >
@@ -612,7 +612,7 @@ const syncFromERapor = async () => {
         )}
 
         {/* Kontrol Pilih Siswa & Tab */}
-        <div className="print:hidden rounded-2xl border border-[#e2e8e5] bg-white p-4 shadow-sm flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div className="print:hidden rounded-2xl border border-[#cfe0da] bg-white p-4 shadow-sm flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
             <div className="relative flex-1 max-w-xs">
               <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -620,7 +620,7 @@ const syncFromERapor = async () => {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cari nama siswa..."
-                className="w-full rounded-xl border border-[#e2e8e5] pl-9 pr-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                className="w-full rounded-xl border border-[#cfe0da] pl-9 pr-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
               />
             </div>
             <select
@@ -629,7 +629,7 @@ const syncFromERapor = async () => {
     const val = e.target.value;
     setSelectedStudent(val);
   }}
-              className="rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm bg-white focus:border-teal-500 focus:outline-none min-w-[200px]"
+              className="rounded-xl border border-[#cfe0da] px-3 py-2 text-sm bg-white focus:border-teal-500 focus:outline-none min-w-[200px]"
             >
               {filteredStudentList.length === 0 ? (
                 <option value="">Belum ada data siswa</option>
@@ -673,7 +673,7 @@ const syncFromERapor = async () => {
         {showForm && (
           <form
             onSubmit={handleSubmitDiploma}
-            className="print:hidden rounded-2xl border border-[#e2e8e5] bg-white p-6 shadow-sm space-y-4"
+            className="print:hidden rounded-2xl border border-[#cfe0da] bg-white p-6 shadow-sm space-y-4"
           >
             <h2 className="text-base font-semibold text-slate-900">
               {editingId ? "Edit Data Ijazah / SKL" : "Form Tambah Data Ijazah / SKL"}
@@ -688,7 +688,7 @@ const syncFromERapor = async () => {
                   value={studentName}
                   onChange={(e) => setStudentName(e.target.value)}
                   placeholder="Contoh: Siti Aisyah"
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -699,7 +699,7 @@ const syncFromERapor = async () => {
                   value={nisn}
                   onChange={(e) => setNisn(e.target.value)}
                   placeholder="0091234567"
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -710,7 +710,7 @@ const syncFromERapor = async () => {
                   value={certificateNumber}
                   onChange={(e) => setCertificateNumber(e.target.value)}
                   placeholder="Contoh: M-SMK/K13/2027/001"
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
               <div className="md:col-span-2">
@@ -720,7 +720,7 @@ const syncFromERapor = async () => {
                 <select
                   value={majorName}
                   onChange={(e) => setMajorName(e.target.value)}
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm bg-white focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm bg-white focus:border-teal-500 focus:outline-none"
                 >
                   {MAJORS.map((m) => (
                     <option key={m} value={m}>
@@ -737,7 +737,7 @@ const syncFromERapor = async () => {
                   value={graduationYear}
                   onChange={(e) => setGraduationYear(e.target.value)}
                   placeholder="2026/2027"
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -748,7 +748,7 @@ const syncFromERapor = async () => {
                   type="date"
                   value={graduationDate}
                   onChange={(e) => setGraduationDate(e.target.value)}
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -758,7 +758,7 @@ const syncFromERapor = async () => {
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value)}
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm bg-white focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm bg-white focus:border-teal-500 focus:outline-none"
                 >
                   <option value="LULUS">LULUS</option>
                   <option value="PROSES">PROSES</option>
@@ -769,7 +769,7 @@ const syncFromERapor = async () => {
               <button
                 type="button"
                 onClick={resetForm}
-                className="rounded-xl border border-[#e2e8e5] px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                className="rounded-xl border border-[#cfe0da] px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
               >
                 Batal
               </button>
@@ -790,7 +790,7 @@ const syncFromERapor = async () => {
 
         {/* Konten Tab 1: Transkrip Nilai */}
         {activeTab === "transkrip" && (
-          <div className="rounded-2xl border border-[#e2e8e5] bg-white p-6 shadow-sm space-y-5 print:rounded-none print:border-0 print:p-0 print:shadow-none">
+          <div className="rounded-2xl border border-[#cfe0da] bg-white p-6 shadow-sm space-y-5 print:rounded-none print:border-0 print:p-0 print:shadow-none">
             {loading ? (
               <p className="text-center text-sm text-slate-400 py-8">Memuat data transkrip...</p>
             ) : !selectedStudent || studentGrades.length === 0 ? (
@@ -836,47 +836,47 @@ const syncFromERapor = async () => {
 
                 {viewMode === "matrix" ? (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs border border-[#e2e8e5] print:border-black">
+                    <table className="w-full text-left text-xs border border-[#cfe0da] print:border-black">
                       <thead className="bg-slate-50 text-slate-700 print:bg-slate-100 print:text-black">
                         <tr>
-                          <th className="border border-[#e2e8e5] print:border-black px-2 py-2 w-10 text-center">No</th>
-                          <th className="border border-[#e2e8e5] print:border-black px-3 py-2">Mata Pelajaran</th>
+                          <th className="border border-[#cfe0da] print:border-black px-2 py-2 w-10 text-center">No</th>
+                          <th className="border border-[#cfe0da] print:border-black px-3 py-2">Mata Pelajaran</th>
                           {matrixData.slots.map((s) => (
-                            <th key={s.key} className="border border-[#e2e8e5] print:border-black px-2 py-2 text-center w-16" title={s.isEmpty ? `Belum ada nilai ${s.slot}` : `${s.academic_year} - ${s.semester}`}>
+                            <th key={s.key} className="border border-[#cfe0da] print:border-black px-2 py-2 text-center w-16" title={s.isEmpty ? `Belum ada nilai ${s.slot}` : `${s.academic_year} - ${s.semester}`}>
                               {s.slot}
                             </th>
                           ))}
-                          <th className="border border-[#e2e8e5] print:border-black px-2 py-2 text-center w-16">Rata-rata</th>
+                          <th className="border border-[#cfe0da] print:border-black px-2 py-2 text-center w-16">Rata-rata</th>
                         </tr>
                       </thead>
                       <tbody>
                         {matrixData.rows.map((r, idx) => (
                           <tr key={r.subject_name} className="print-avoid-break">
-                            <td className="border border-[#e2e8e5] print:border-black px-2 py-1.5 text-center">{idx + 1}</td>
-                            <td className="border border-[#e2e8e5] print:border-black px-3 py-1.5 font-medium">{r.subject_name}</td>
+                            <td className="border border-[#cfe0da] print:border-black px-2 py-1.5 text-center">{idx + 1}</td>
+                            <td className="border border-[#cfe0da] print:border-black px-3 py-1.5 font-medium">{r.subject_name}</td>
                             {matrixData.slots.map((s) => {
                               const val = r.scoresByTerm[s.key];
                               return (
-                                <td key={s.key} className="border border-[#e2e8e5] print:border-black px-2 py-1.5 text-center">
+                                <td key={s.key} className="border border-[#cfe0da] print:border-black px-2 py-1.5 text-center">
                                   {typeof val === "number" ? val.toFixed(2) : "-"}
                                 </td>
                               );
                             })}
-                            <td className="border border-[#e2e8e5] print:border-black px-2 py-1.5 text-center font-semibold">
+                            <td className="border border-[#cfe0da] print:border-black px-2 py-1.5 text-center font-semibold">
                               {r.avg !== null ? r.avg.toFixed(2) : "-"}
                             </td>
                           </tr>
                         ))}
                         <tr className="bg-slate-50 font-semibold print:bg-slate-100 print-avoid-break">
-                          <td colSpan={2} className="border border-[#e2e8e5] print:border-black px-3 py-1.5 text-right">
+                          <td colSpan={2} className="border border-[#cfe0da] print:border-black px-3 py-1.5 text-right">
                             Rata-rata Semester
                           </td>
                           {matrixData.slotAverages.map((avg, i) => (
-                            <td key={i} className="border border-[#e2e8e5] print:border-black px-2 py-1.5 text-center">
+                            <td key={i} className="border border-[#cfe0da] print:border-black px-2 py-1.5 text-center">
                               {avg}
                             </td>
                           ))}
-                          <td className="border border-[#e2e8e5] print:border-black px-2 py-1.5 text-center">
+                          <td className="border border-[#cfe0da] print:border-black px-2 py-1.5 text-center">
                             {Number(overallAverage || 0).toFixed(2)}
                           </td>
                         </tr>
@@ -895,26 +895,26 @@ const syncFromERapor = async () => {
                             <span>{term}</span>
                             <span>Rata-rata Semester: {avg}</span>
                           </div>
-                          <table className="w-full text-left text-xs border border-[#e2e8e5] print:border-black">
+                          <table className="w-full text-left text-xs border border-[#cfe0da] print:border-black">
                             <thead className="bg-slate-50 text-slate-600 print:bg-slate-100 print:text-black">
                               <tr>
-                                <th className="border border-[#e2e8e5] print:border-black px-3 py-2 w-10 text-center">No</th>
-                                <th className="border border-[#e2e8e5] print:border-black px-3 py-2">Mata Pelajaran</th>
-                                <th className="border border-[#e2e8e5] print:border-black px-3 py-2 text-center w-20">Pengetahuan</th>
-                                <th className="border border-[#e2e8e5] print:border-black px-3 py-2 text-center w-20">Keterampilan</th>
-                                <th className="border border-[#e2e8e5] print:border-black px-3 py-2 text-center w-24">Nilai Akhir</th>
-                                <th className="border border-[#e2e8e5] print:border-black px-3 py-2 text-center w-16">Predikat</th>
+                                <th className="border border-[#cfe0da] print:border-black px-3 py-2 w-10 text-center">No</th>
+                                <th className="border border-[#cfe0da] print:border-black px-3 py-2">Mata Pelajaran</th>
+                                <th className="border border-[#cfe0da] print:border-black px-3 py-2 text-center w-20">Pengetahuan</th>
+                                <th className="border border-[#cfe0da] print:border-black px-3 py-2 text-center w-20">Keterampilan</th>
+                                <th className="border border-[#cfe0da] print:border-black px-3 py-2 text-center w-24">Nilai Akhir</th>
+                                <th className="border border-[#cfe0da] print:border-black px-3 py-2 text-center w-16">Predikat</th>
                               </tr>
                             </thead>
                             <tbody>
                               {rows.map((r, idx) => (
                                 <tr key={r.id}>
-                                  <td className="border border-[#e2e8e5] print:border-black px-3 py-1.5 text-center">{idx + 1}</td>
-                                  <td className="border border-[#e2e8e5] print:border-black px-3 py-1.5 font-medium">{r.subject_name}</td>
-                                  <td className="border border-[#e2e8e5] print:border-black px-3 py-1.5 text-center">{r.knowledge_score}</td>
-                                  <td className="border border-[#e2e8e5] print:border-black px-3 py-1.5 text-center">{r.skill_score}</td>
-                                  <td className="border border-[#e2e8e5] print:border-black px-3 py-1.5 text-center font-semibold">{r.final_score}</td>
-                                  <td className="border border-[#e2e8e5] print:border-black px-3 py-1.5 text-center font-semibold">{r.predicate || "-"}</td>
+                                  <td className="border border-[#cfe0da] print:border-black px-3 py-1.5 text-center">{idx + 1}</td>
+                                  <td className="border border-[#cfe0da] print:border-black px-3 py-1.5 font-medium">{r.subject_name}</td>
+                                  <td className="border border-[#cfe0da] print:border-black px-3 py-1.5 text-center">{r.knowledge_score}</td>
+                                  <td className="border border-[#cfe0da] print:border-black px-3 py-1.5 text-center">{r.skill_score}</td>
+                                  <td className="border border-[#cfe0da] print:border-black px-3 py-1.5 text-center font-semibold">{r.final_score}</td>
+                                  <td className="border border-[#cfe0da] print:border-black px-3 py-1.5 text-center font-semibold">{r.predicate || "-"}</td>
                                 </tr>
                               ))}
                             </tbody>
@@ -993,7 +993,7 @@ const syncFromERapor = async () => {
             </div>
 
             {/* Daftar Data Ijazah/SKL (Edit & Delete) */}
-            <div className="print:hidden rounded-2xl border border-[#e2e8e5] bg-white shadow-sm overflow-hidden">
+            <div className="print:hidden rounded-2xl border border-[#cfe0da] bg-white shadow-sm overflow-hidden">
               <div className="px-4 py-3 border-b border-slate-100 text-xs font-semibold uppercase text-slate-500">
                 Daftar Data Ijazah / SKL Tersimpan ({diplomas.length})
               </div>
@@ -1022,7 +1022,7 @@ const syncFromERapor = async () => {
                           <td className="px-4 py-2.5 font-mono text-xs">{d.certificate_number || "-"}</td>
                           <td className="px-4 py-2.5 text-xs text-slate-600">{d.major_name}</td>
                           <td className="px-4 py-2.5">
-                            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">
+                            <span className="rounded-full bg-[#e0f2ee] px-2 py-0.5 text-xs font-medium text-[#0f766e]">
                               {d.status}
                             </span>
                           </td>

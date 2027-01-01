@@ -251,7 +251,7 @@ export default function ImportSiswaExcel({ onSuccess }: ImportSiswaExcelProps) {
       <button
         type="button"
         onClick={handleDownloadTemplate}
-        className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors print:hidden"
+        className="inline-flex items-center gap-2 rounded-lg border border-[#cfe0da] bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors print:hidden"
       >
         <Download className="h-3.5 w-3.5" />
         Format Excel
@@ -278,7 +278,7 @@ export default function ImportSiswaExcel({ onSuccess }: ImportSiswaExcelProps) {
         type="button"
         disabled={loading}
         onClick={() => fileInputRef.current?.click()}
-        className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-60 transition-colors print:hidden"
+        className="inline-flex items-center gap-2 rounded-lg bg-[#0f766e] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#115e59] disabled:opacity-60 transition-colors print:hidden"
       >
         {loading ? (
           <Loader2 className="h-3.5 w-3.5 animate-spin" />

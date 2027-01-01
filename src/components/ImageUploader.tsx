@@ -54,7 +54,7 @@ export default function ImageUploader({
 
   return (
     <div className="flex items-center gap-4">
-      <div className="h-16 w-16 rounded-xl border border-slate-200 bg-slate-50 overflow-hidden flex items-center justify-center shrink-0">
+      <div className="h-16 w-16 rounded-xl border border-[#cfe0da] bg-slate-50 overflow-hidden flex items-center justify-center shrink-0">
         {currentUrl ? (
           <img src={currentUrl} alt="Preview" className="h-full w-full object-cover" />
         ) : (
@@ -62,7 +62,7 @@ export default function ImageUploader({
         )}
       </div>
 
-      <label className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 cursor-pointer">
+      <label className="inline-flex items-center gap-2 rounded-lg border border-[#cfe0da] bg-white hover:bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 cursor-pointer">
         {uploading ? (
           <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-600" />
         ) : (

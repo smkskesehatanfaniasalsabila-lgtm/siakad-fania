@@ -69,7 +69,7 @@ export default function BiodataSiswaPage() {
         <button
           type="button"
           onClick={() => window.print()}
-          className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white"
+          className="inline-flex items-center gap-2 rounded-lg bg-[#0f766e] hover:bg-[#115e59] px-3.5 py-2 text-xs font-semibold text-white"
         >
           <Printer className="h-3.5 w-3.5" />
           Download PDF / Cetak F4
@@ -77,13 +77,13 @@ export default function BiodataSiswaPage() {
       </div>
 
       {msg && (
-        <div className="flex items-center gap-2 rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-xs font-medium text-emerald-800 print:hidden">
+        <div className="flex items-center gap-2 rounded-lg bg-[#e0f2ee] border border-emerald-200 px-4 py-2.5 text-xs font-medium text-emerald-800 print:hidden">
           <CheckCircle2 className="h-4 w-4 text-emerald-600" />
           {msg}
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-5">
+      <div className="bg-white rounded-xl border border-[#cfe0da] p-6 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center gap-4 pb-5 border-b border-slate-100">
           <div className="print:hidden">
             <p className="text-xs font-bold text-slate-700 mb-2">Foto Profil Siswa</p>
@@ -118,7 +118,7 @@ export default function BiodataSiswaPage() {
           </div>
           <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-100">
             <p className="text-slate-500">Status Keaktifan</p>
-            <p className="font-bold text-emerald-700 mt-1 text-sm">Aktif</p>
+            <p className="font-bold text-[#0f766e] mt-1 text-sm">Aktif</p>
           </div>
         </div>
       </div>

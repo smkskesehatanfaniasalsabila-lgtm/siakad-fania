@@ -284,7 +284,7 @@ export default function NilaiPage() {
           <button
             type="button"
             onClick={handleQuickFill}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#e2e8e5] bg-white hover:bg-slate-50 text-slate-700 px-3 py-2 text-xs font-medium"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#cfe0da] bg-white hover:bg-slate-50 text-slate-700 px-3 py-2 text-xs font-medium"
           >
             <Sparkles className="h-3.5 w-3.5 text-amber-500" />
             Isi Nilai Cepat
@@ -292,7 +292,7 @@ export default function NilaiPage() {
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#e2e8e5] bg-white hover:bg-slate-50 text-slate-700 px-3 py-2 text-xs font-medium"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#cfe0da] bg-white hover:bg-slate-50 text-slate-700 px-3 py-2 text-xs font-medium"
           >
             <RotateCcw className="h-3.5 w-3.5 text-slate-500" />
             Reset
@@ -301,7 +301,7 @@ export default function NilaiPage() {
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-lg border border-emerald-600 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 disabled:opacity-60 px-3.5 py-2 text-xs font-semibold"
+            className="inline-flex items-center gap-2 rounded-lg border border-emerald-600 bg-[#e0f2ee] text-[#0f766e] hover:bg-emerald-100 disabled:opacity-60 px-3.5 py-2 text-xs font-semibold"
           >
             <Save className="h-3.5 w-3.5" />
             {saving ? "Menyimpan..." : "Simpan ke Supabase"}
@@ -318,14 +318,14 @@ export default function NilaiPage() {
       </div>
 
       {savedToast && (
-        <div className="flex items-center gap-2 rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-xs font-medium text-emerald-800 print:hidden">
+        <div className="flex items-center gap-2 rounded-lg bg-[#e0f2ee] border border-emerald-200 px-4 py-2.5 text-xs font-medium text-emerald-800 print:hidden">
           <CheckCircle2 className="h-4 w-4 text-emerald-600" />
           Nilai mata pelajaran {activeSubject.name} berhasil disimpan ke Supabase.
         </div>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 print:hidden">
-        <div className="lg:col-span-2 bg-white rounded-xl border border-[#e2e8e5] p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="lg:col-span-2 bg-white rounded-xl border border-[#cfe0da] p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-[11px] font-semibold text-slate-600 mb-1">
               Filter Rombel
@@ -333,7 +333,7 @@ export default function NilaiPage() {
             <select
               value={rombel}
               onChange={(e) => setRombel(e.target.value)}
-              className="w-full rounded-lg border border-[#e2e8e5] px-3 py-2 text-xs bg-white"
+              className="w-full rounded-lg border border-[#cfe0da] px-3 py-2 text-xs bg-white"
             >
               {ROMBELS.map((r) => (
                 <option key={r} value={r}>
@@ -384,7 +384,7 @@ export default function NilaiPage() {
   <span
     className={`rounded-full px-2.5 py-1 text-xs font-medium ${
       selectedAcademicYear === tahunAjaran && selectedSemester === semester
-        ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+        ? "bg-[#e0f2ee] text-[#0f766e] border border-emerald-200"
         : "bg-amber-50 text-amber-700 border border-amber-200"
     }`}
   >
@@ -400,7 +400,7 @@ export default function NilaiPage() {
             <select
               value={selectedMapel}
               onChange={(e) => setSelectedMapel(e.target.value)}
-              className="w-full rounded-lg border border-[#e2e8e5] px-3 py-2 text-xs bg-white"
+              className="w-full rounded-lg border border-[#cfe0da] px-3 py-2 text-xs bg-white"
             >
               {filteredSubjects.map((m: any) => (
                 <option key={m.code} value={m.code}>
@@ -418,21 +418,21 @@ export default function NilaiPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-[#e2e8e5] p-4 flex items-center justify-between">
+        <div className="bg-white rounded-xl border border-[#cfe0da] p-4 flex items-center justify-between">
           <div>
             <p className="text-[11px] font-semibold text-slate-500 uppercase">Rata-rata Nilai</p>
             <p className="text-2xl font-bold text-slate-900 mt-0.5 tabular-nums">{avg}</p>
           </div>
-          <div className="h-9 w-9 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
+          <div className="h-9 w-9 rounded-lg bg-[#e0f2ee] flex items-center justify-center text-emerald-600">
             <Users className="h-4 w-4" />
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-[#e2e8e5] p-4 flex items-center justify-between">
+        <div className="bg-white rounded-xl border border-[#cfe0da] p-4 flex items-center justify-between">
           <div>
             <p className="text-[11px] font-semibold text-slate-500 uppercase">Ketuntasan (KKTP {kktp})</p>
             <p className="text-sm font-bold mt-1">
-              <span className="text-emerald-700">{countTuntas} Tuntas</span>
+              <span className="text-[#0f766e]">{countTuntas} Tuntas</span>
               <span className="text-slate-300 mx-1.5">•</span>
               <span className="text-rose-600">{countRemedial} Remedial</span>
             </p>
@@ -440,19 +440,19 @@ export default function NilaiPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-[#e2e8e5] overflow-x-auto print:border-0 print:rounded-none">
+      <div className="bg-white rounded-xl border border-[#cfe0da] overflow-x-auto print:border-0 print:rounded-none">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-slate-50 border-b border-[#e2e8e5] text-[11px] font-semibold uppercase tracking-wider text-slate-600 print:bg-slate-100">
-              <th className="py-3 px-3 w-10 text-center border-r border-[#e2e8e5] print:border">No</th>
-              <th className="py-3 px-3 border-r border-[#e2e8e5] print:border">NISN</th>
-              <th className="py-3 px-3 border-r border-[#e2e8e5] print:border">Nama Peserta Didik</th>
-              <th className="py-3 px-3 border-r border-[#e2e8e5] print:border">Rombel</th>
-              <th className="py-3 px-3 text-center w-24 border-r border-[#e2e8e5] print:border">Tugas (30%)</th>
-              <th className="py-3 px-3 text-center w-24 border-r border-[#e2e8e5] print:border">UTS (30%)</th>
-              <th className="py-3 px-3 text-center w-24 border-r border-[#e2e8e5] print:border">UAS (40%)</th>
-              <th className="py-3 px-3 text-center w-20 border-r border-[#e2e8e5] print:border">Akhir</th>
-              <th className="py-3 px-3 text-center w-16 border-r border-[#e2e8e5] print:border">Pred</th>
+            <tr className="bg-slate-50 border-b border-[#cfe0da] text-[11px] font-semibold uppercase tracking-wider text-slate-600 print:bg-slate-100">
+              <th className="py-3 px-3 w-10 text-center border-r border-[#cfe0da] print:border">No</th>
+              <th className="py-3 px-3 border-r border-[#cfe0da] print:border">NISN</th>
+              <th className="py-3 px-3 border-r border-[#cfe0da] print:border">Nama Peserta Didik</th>
+              <th className="py-3 px-3 border-r border-[#cfe0da] print:border">Rombel</th>
+              <th className="py-3 px-3 text-center w-24 border-r border-[#cfe0da] print:border">Tugas (30%)</th>
+              <th className="py-3 px-3 text-center w-24 border-r border-[#cfe0da] print:border">UTS (30%)</th>
+              <th className="py-3 px-3 text-center w-24 border-r border-[#cfe0da] print:border">UAS (40%)</th>
+              <th className="py-3 px-3 text-center w-20 border-r border-[#cfe0da] print:border">Akhir</th>
+              <th className="py-3 px-3 text-center w-16 border-r border-[#cfe0da] print:border">Pred</th>
               <th className="py-3 px-3 text-center w-28 print:border">Keterangan</th>
             </tr>
           </thead>
@@ -497,7 +497,7 @@ export default function NilaiPage() {
                           max={100}
                           value={entry[field]}
                           onChange={(e) => handleChangeScore(st.id, field, e.target.value)}
-                          className="w-16 text-center rounded border border-[#e2e8e5] py-1 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 print:hidden"
+                          className="w-16 text-center rounded border border-[#cfe0da] py-1 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 print:hidden"
                         />
                         <span className="hidden print:inline">{entry[field]}</span>
                       </td>
@@ -505,13 +505,13 @@ export default function NilaiPage() {
                     <td className="py-2 px-3 text-center font-bold text-slate-900 border-r border-slate-100 print:border">
                       {finalScore}
                     </td>
-                    <td className="py-2 px-3 text-center font-bold text-emerald-700 border-r border-slate-100 print:border print:text-slate-900">
+                    <td className="py-2 px-3 text-center font-bold text-[#0f766e] border-r border-slate-100 print:border print:text-slate-900">
                       {pred}
                     </td>
                     <td className="py-2 px-3 text-center print:border">
                       <span
                         className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold print:bg-transparent print:text-slate-900 print:p-0 ${
-                          tuntas ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"
+                          tuntas ? "bg-[#e0f2ee] text-[#0f766e]" : "bg-rose-50 text-rose-700"
                         }`}
                       >
                         {tuntas ? "Tuntas" : "Remedial"}

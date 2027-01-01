@@ -79,23 +79,23 @@ export default function KeuanganSiswaPage() {
           </h1>
           <p className="text-sm text-slate-500 mt-0.5">
             Total sisa tunggakan:{" "}
-            <b className={totalTunggakan > 0 ? "text-rose-600" : "text-emerald-700"}>{formatRp(totalTunggakan)}</b>
+            <b className={totalTunggakan > 0 ? "text-rose-600" : "text-[#0f766e]"}>{formatRp(totalTunggakan)}</b>
           </p>
         </div>
         <button
           type="button"
           onClick={() => window.print()}
-          className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white"
+          className="inline-flex items-center gap-2 rounded-lg bg-[#0f766e] hover:bg-[#115e59] px-3.5 py-2 text-xs font-semibold text-white"
         >
           <Printer className="h-3.5 w-3.5" />
           Download PDF / Cetak F4
         </button>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto print:border-0">
+      <div className="bg-white rounded-xl border border-[#cfe0da] overflow-x-auto print:border-0">
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-600">
+            <tr className="bg-slate-50 border-b border-[#cfe0da] text-[11px] uppercase text-slate-600">
               <th className="py-3 px-4">Keterangan Tagihan</th>
               <th className="py-3 px-4">Kategori</th>
               <th className="py-3 px-4 text-right">Nominal</th>
@@ -110,7 +110,7 @@ export default function KeuanganSiswaPage() {
             ) : invoices.length === 0 ? (
               <tr>
                 <td colSpan={6} className="py-10 text-center">
-                  <span className="inline-flex items-center gap-1.5 text-emerald-700 font-medium">
+                  <span className="inline-flex items-center gap-1.5 text-[#0f766e] font-medium">
                     <CheckCircle2 className="h-4 w-4" /> Tidak ada tagihan atau tunggakan saat ini.
                   </span>
                 </td>
@@ -123,13 +123,13 @@ export default function KeuanganSiswaPage() {
                     <td className="py-2.5 px-4 font-medium text-slate-900">{inv.title}</td>
                     <td className="py-2.5 px-4 text-slate-600">{inv.category}</td>
                     <td className="py-2.5 px-4 text-right font-mono">{formatRp(inv.amount)}</td>
-                    <td className="py-2.5 px-4 text-right font-mono text-emerald-700">{formatRp(inv.paid_amount)}</td>
+                    <td className="py-2.5 px-4 text-right font-mono text-[#0f766e]">{formatRp(inv.paid_amount)}</td>
                     <td className="py-2.5 px-4 text-right font-mono font-semibold text-rose-600">{formatRp(sisa)}</td>
                     <td className="py-2.5 px-4 text-center">
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                           inv.status === "LUNAS"
-                            ? "bg-emerald-50 text-emerald-700"
+                            ? "bg-[#e0f2ee] text-[#0f766e]"
                             : inv.status === "CICIL"
                             ? "bg-amber-50 text-amber-700"
                             : "bg-rose-50 text-rose-700"

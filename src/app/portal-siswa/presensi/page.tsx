@@ -32,7 +32,7 @@ function normalizeStatus(raw: unknown): "H" | "S" | "I" | "A" {
 function statusBadge(status: "H" | "S" | "I" | "A") {
   switch (status) {
     case "H":
-      return { label: "✓ Hadir", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" };
+      return { label: "✓ Hadir", cls: "bg-[#e0f2ee] text-[#0f766e] border-emerald-200" };
     case "S":
       return { label: "S Sakit", cls: "bg-amber-50 text-amber-800 border-amber-200" };
     case "I":
@@ -212,7 +212,7 @@ export default function PortalSiswaPresensiPage() {
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 print:hidden">
         <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700">Hadir (✓)</div>
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-[#0f766e]">Hadir (✓)</div>
           <div className="mt-1 text-2xl font-bold text-emerald-900">{summary.hadir}</div>
           <div className="text-[11px] text-emerald-700/80 mt-0.5">
             {summary.total > 0 ? `${Math.round((summary.hadir / summary.total) * 100)}% dari sesi` : "0% dari sesi"}
@@ -237,7 +237,7 @@ export default function PortalSiswaPresensiPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto print:border-0">
+      <div className="bg-white rounded-xl border border-[#cfe0da] overflow-x-auto print:border-0">
         <div className="p-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 print:hidden">
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold text-slate-600">Periode:</span>
@@ -259,7 +259,7 @@ export default function PortalSiswaPresensiPage() {
 
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-600">
+            <tr className="bg-slate-50 border-b border-[#cfe0da] text-[11px] uppercase text-slate-600">
               <th className="py-3 px-4 border-r border-slate-100">Tanggal</th>
               <th className="py-3 px-4 border-r border-slate-100">Periode</th>
               <th className="py-3 px-4 border-r border-slate-100">Rombel</th>

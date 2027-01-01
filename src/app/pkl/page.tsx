@@ -180,7 +180,7 @@ export default function PklPage() {
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => window.print()}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#e2e8e5] bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#cfe0da] bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 transition-colors"
             >
               <Printer className="h-4 w-4 text-teal-600" />
               Download PDF / Cetak F4
@@ -207,7 +207,7 @@ export default function PklPage() {
           <div
             className={`print:hidden rounded-xl border p-3 text-sm ${
               message.type === "ok"
-                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                ? "border-emerald-200 bg-[#e0f2ee] text-[#0f766e]"
                 : "border-red-200 bg-red-50 text-red-700"
             }`}
           >
@@ -219,7 +219,7 @@ export default function PklPage() {
         {showForm && (
           <form
             onSubmit={handleSubmit}
-            className="print:hidden rounded-2xl border border-[#e2e8e5] bg-white p-6 shadow-sm space-y-4"
+            className="print:hidden rounded-2xl border border-[#cfe0da] bg-white p-6 shadow-sm space-y-4"
           >
             <h2 className="text-base font-semibold text-slate-900">
               {editingId ? "Edit Mitra DUDIKA" : "Form Tambah Mitra DUDIKA Baru"}
@@ -234,7 +234,7 @@ export default function PklPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Contoh: RSUD Abdul Manap Kota Jambi"
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -245,7 +245,7 @@ export default function PklPage() {
                   value={field}
                   onChange={(e) => setField(e.target.value)}
                   placeholder="Contoh: Jasa Kesehatan / Ind. Farmasi"
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -256,7 +256,7 @@ export default function PklPage() {
                   value={mouNumber}
                   onChange={(e) => setMouNumber(e.target.value)}
                   placeholder="Contoh: 355/SMK-FS/Kes-Um/V/2024"
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
               <div className="md:col-span-2">
@@ -267,7 +267,7 @@ export default function PklPage() {
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   placeholder="Contoh: Mayang Mangurai, Kec. Alam Barajo, Kota Jambi"
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -278,7 +278,7 @@ export default function PklPage() {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="Contoh: 085210342103"
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -289,7 +289,7 @@ export default function PklPage() {
                   value={contactPerson}
                   onChange={(e) => setContactPerson(e.target.value)}
                   placeholder="Contoh: Ka Bidang Keperawatan"
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -299,7 +299,7 @@ export default function PklPage() {
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value)}
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none bg-white"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none bg-white"
                 >
                   <option value="AKTIF">AKTIF</option>
                   <option value="NONAKTIF">NONAKTIF</option>
@@ -310,7 +310,7 @@ export default function PklPage() {
               <button
                 type="button"
                 onClick={resetForm}
-                className="rounded-xl border border-[#e2e8e5] px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                className="rounded-xl border border-[#cfe0da] px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
               >
                 Batal
               </button>
@@ -330,7 +330,7 @@ export default function PklPage() {
         )}
 
         {/* Tabel Data DUDIKA */}
-        <div className="rounded-2xl border border-[#e2e8e5] bg-white shadow-sm overflow-hidden print:rounded-none print:border-black print:shadow-none">
+        <div className="rounded-2xl border border-[#cfe0da] bg-white shadow-sm overflow-hidden print:rounded-none print:border-black print:shadow-none">
           <div className="print:hidden flex items-center justify-between border-b border-slate-100 p-4 gap-4">
             <div className="relative flex-1 max-w-sm">
               <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -338,7 +338,7 @@ export default function PklPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cari nama instansi, bidang, atau No. MoU..."
-                className="w-full rounded-xl border border-[#e2e8e5] pl-9 pr-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                className="w-full rounded-xl border border-[#cfe0da] pl-9 pr-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
               />
             </div>
             <span className="text-xs font-medium text-slate-500 inline-flex items-center gap-1.5">
@@ -403,7 +403,7 @@ export default function PklPage() {
                         {item.mou_number || "-"}
                       </td>
                       <td className="px-4 py-3 print:border print:border-black print:py-1.5 print:text-black">
-                        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 print:bg-transparent print:p-0 print:text-black">
+                        <span className="rounded-full bg-[#e0f2ee] px-2.5 py-0.5 text-xs font-medium text-[#0f766e] print:bg-transparent print:p-0 print:text-black">
                           {item.status}
                         </span>
                       </td>

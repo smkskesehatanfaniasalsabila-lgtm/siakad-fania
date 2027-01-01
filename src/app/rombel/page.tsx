@@ -107,7 +107,7 @@ export default function RombelPage() {
           <button
             type="button"
             onClick={fetchAll}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#e2e8e5] bg-white hover:bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#cfe0da] bg-white hover:bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Muat Ulang
@@ -124,22 +124,22 @@ export default function RombelPage() {
       </div>
 
       {savedToast && (
-        <div className="flex items-center gap-2 rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-xs font-medium text-emerald-800 print:hidden">
+        <div className="flex items-center gap-2 rounded-lg bg-[#e0f2ee] border border-emerald-200 px-4 py-2.5 text-xs font-medium text-emerald-800 print:hidden">
           <CheckCircle2 className="h-4 w-4 text-emerald-600" />
           {savedToast}
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-[#e2e8e5] overflow-x-auto print:border-0 print:rounded-none">
+      <div className="bg-white rounded-xl border border-[#cfe0da] overflow-x-auto print:border-0 print:rounded-none">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-slate-50 border-b border-[#e2e8e5] text-[11px] font-semibold uppercase tracking-wider text-slate-600 print:bg-slate-100">
-              <th className="py-3 px-4 w-12 text-center border-r border-[#e2e8e5] print:border">No</th>
-              <th className="py-3 px-4 border-r border-[#e2e8e5] print:border">Nama Rombel</th>
-              <th className="py-3 px-4 border-r border-[#e2e8e5] print:border">Tingkat</th>
-              <th className="py-3 px-4 border-r border-[#e2e8e5] print:border">Program Keahlian</th>
-              <th className="py-3 px-4 text-center border-r border-[#e2e8e5] print:border">Jml Siswa</th>
-              <th className="py-3 px-4 border-r border-[#e2e8e5] print:border">Wali Kelas</th>
+            <tr className="bg-slate-50 border-b border-[#cfe0da] text-[11px] font-semibold uppercase tracking-wider text-slate-600 print:bg-slate-100">
+              <th className="py-3 px-4 w-12 text-center border-r border-[#cfe0da] print:border">No</th>
+              <th className="py-3 px-4 border-r border-[#cfe0da] print:border">Nama Rombel</th>
+              <th className="py-3 px-4 border-r border-[#cfe0da] print:border">Tingkat</th>
+              <th className="py-3 px-4 border-r border-[#cfe0da] print:border">Program Keahlian</th>
+              <th className="py-3 px-4 text-center border-r border-[#cfe0da] print:border">Jml Siswa</th>
+              <th className="py-3 px-4 border-r border-[#cfe0da] print:border">Wali Kelas</th>
               <th className="py-3 px-4 text-center print:hidden">Simpan</th>
             </tr>
           </thead>
@@ -166,7 +166,7 @@ export default function RombelPage() {
                     {r.major}
                   </td>
                   <td className="py-2.5 px-4 text-center border-r border-slate-100 print:border">
-                    <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 print:text-slate-900">
+                    <span className="inline-flex items-center gap-1 font-semibold text-[#0f766e] print:text-slate-900">
                       <Users className="h-3 w-3 print:hidden" />
                       {studentCounts[r.name.toUpperCase()] || 0}
                     </span>
@@ -175,7 +175,7 @@ export default function RombelPage() {
                     <select
                       value={r.homeroom_teacher || ""}
                       onChange={(e) => handleTeacherChange(r.id, e.target.value)}
-                      className="w-full max-w-xs rounded-lg border border-[#e2e8e5] px-2.5 py-1.5 text-xs bg-white print:hidden"
+                      className="w-full max-w-xs rounded-lg border border-[#cfe0da] px-2.5 py-1.5 text-xs bg-white print:hidden"
                     >
                       <option value="">-- Pilih Wali Kelas --</option>
                       {teachers.map((t) => (

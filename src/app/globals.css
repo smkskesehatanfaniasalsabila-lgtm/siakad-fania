@@ -37,3 +37,28 @@
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+/* SIAKAD-2027-TEAL-MEDIS-V2 */
+@layer base {
+  :root {
+    --surface-canvas: #eaf2ef;
+    --surface-card: #ffffff;
+    --surface-muted: #f3f8f6;
+    --border-hairline: #cfe0da;
+    --ink-primary: #0f172a;
+    --ink-secondary: #475569;
+    --accent-brand: #0f766e;
+    --accent-brand-hover: #115e59;
+    --accent-brand-soft: #e0f2ee;
+  }
+
+  html, body {
+    background-color: var(--surface-canvas) !important;
+    color: var(--ink-primary);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

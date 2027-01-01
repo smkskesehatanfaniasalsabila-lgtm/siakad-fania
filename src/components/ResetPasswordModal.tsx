@@ -118,7 +118,7 @@ export default function ResetPasswordModal({
                 <div
                   className={`rounded-lg px-3 py-2 text-xs ${
                     msg.type === "ok"
-                      ? "bg-emerald-50 text-emerald-700"
+                      ? "bg-[#e0f2ee] text-[#0f766e]"
                       : "bg-red-50 text-red-700"
                   }`}
                 >
@@ -130,14 +130,14 @@ export default function ResetPasswordModal({
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="rounded-xl border border-[#cfe0da] px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
                 >
                   Tutup
                 </button>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0f766e] px-4 py-2 text-xs font-medium text-white hover:bg-[#115e59] disabled:opacity-60"
                 >
                   {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   Simpan Password

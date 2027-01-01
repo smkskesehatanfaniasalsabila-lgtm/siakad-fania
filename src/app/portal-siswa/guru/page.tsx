@@ -106,10 +106,10 @@ export default function PortalSiswaGuruPage() {
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+      <div className="bg-white rounded-xl border border-[#cfe0da] overflow-x-auto">
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-600">
+            <tr className="bg-slate-50 border-b border-[#cfe0da] text-[11px] uppercase text-slate-600">
               <th className="py-3 px-4 w-12">No</th>
               <th className="py-3 px-4">Nama Guru</th>
               <th className="py-3 px-4">NIP / NUPTK</th>
@@ -163,7 +163,7 @@ export default function PortalSiswaGuruPage() {
                           href={`https://wa.me/${waDigits}`}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-emerald-700 hover:underline font-medium"
+                          className="inline-flex items-center gap-1 text-[#0f766e] hover:underline font-medium"
                         >
                           <Phone className="h-3.5 w-3.5" />
                           {phone}
@@ -173,7 +173,7 @@ export default function PortalSiswaGuruPage() {
                       )}
                     </td>
                     <td className="py-2.5 px-4">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#e0f2ee] text-[#0f766e]">
                         <ShieldCheck className="h-3 w-3" />
                         {status}
                       </span>

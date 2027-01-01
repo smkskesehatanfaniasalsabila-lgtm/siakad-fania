@@ -109,7 +109,7 @@ export default function PenggunaPage() {
         <button
           type="button"
           onClick={fetchAll}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#e2e8e5] bg-white hover:bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#cfe0da] bg-white hover:bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           Muat Ulang
@@ -117,16 +117,16 @@ export default function PenggunaPage() {
       </div>
 
       {msg && (
-        <div className="flex items-center gap-2 rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-xs font-medium text-emerald-800">
+        <div className="flex items-center gap-2 rounded-lg bg-[#e0f2ee] border border-emerald-200 px-4 py-2.5 text-xs font-medium text-emerald-800">
           <CheckCircle2 className="h-4 w-4 text-emerald-600" />
           {msg}
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-[#e2e8e5] overflow-x-auto">
+      <div className="bg-white rounded-xl border border-[#cfe0da] overflow-x-auto">
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="bg-slate-50 border-b border-[#e2e8e5] text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+            <tr className="bg-slate-50 border-b border-[#cfe0da] text-[11px] font-semibold uppercase tracking-wider text-slate-600">
               <th className="py-3 px-4 border-r border-slate-100">Nama Akun</th>
               <th className="py-3 px-4 border-r border-slate-100">Email Login</th>
               <th className="py-3 px-4 border-r border-slate-100">Role</th>
@@ -153,7 +153,7 @@ export default function PenggunaPage() {
                       <select
                         value={u.role}
                         onChange={(e) => handleChangeRole(u.id, e.target.value as "admin" | "guru" | "siswa")}
-                        className="rounded-md border border-[#e2e8e5] px-2 py-1 text-[11px] font-semibold bg-white"
+                        className="rounded-md border border-[#cfe0da] px-2 py-1 text-[11px] font-semibold bg-white"
                       >
                         <option value="admin">ADMIN</option>
                         <option value="guru">GURU</option>
@@ -168,7 +168,7 @@ export default function PenggunaPage() {
                         <select
                           value={u.student_id || ""}
                           onChange={(e) => handleLinkStudent(u.id, e.target.value)}
-                          className="w-full max-w-[220px] rounded-md border border-[#e2e8e5] px-2 py-1 text-[11px] bg-white"
+                          className="w-full max-w-[220px] rounded-md border border-[#cfe0da] px-2 py-1 text-[11px] bg-white"
                         >
                           <option value="">-- Pilih Siswa --</option>
                           {students.map((s) => (
@@ -184,7 +184,7 @@ export default function PenggunaPage() {
                   </td>
                   <td className="py-2.5 px-4 text-center border-r border-slate-100">
                     {u.is_approved ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#e0f2ee] text-[#0f766e]">
                         <CheckCircle2 className="h-3 w-3" /> Aktif
                       </span>
                     ) : (

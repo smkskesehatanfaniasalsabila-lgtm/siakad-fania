@@ -259,7 +259,7 @@ export default function SiswaPage() {
             <ImportSiswaExcel onSuccess={fetchData} />
           <button
               onClick={handlePrintF4}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#e2e8e5] bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#cfe0da] bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 transition-colors"
             >
               <Printer className="h-4 w-4 text-teal-600" />
               Download PDF / Cetak F4
@@ -285,7 +285,7 @@ export default function SiswaPage() {
           <div
             className={`print:hidden rounded-xl border p-3 text-sm ${
               message.type === "ok"
-                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                ? "border-emerald-200 bg-[#e0f2ee] text-[#0f766e]"
                 : "border-red-200 bg-red-50 text-red-700"
             }`}
           >
@@ -296,7 +296,7 @@ export default function SiswaPage() {
         {showForm && (
           <form
             onSubmit={handleSubmit}
-            className="print:hidden rounded-2xl border border-[#e2e8e5] bg-white p-6 shadow-sm space-y-4"
+            className="print:hidden rounded-2xl border border-[#cfe0da] bg-white p-6 shadow-sm space-y-4"
           >
             <h2 className="text-base font-semibold text-slate-900">
               {editingId ? "Edit Data Siswa" : "Form Tambah Siswa Baru"}
@@ -311,7 +311,7 @@ export default function SiswaPage() {
                   value={nisn}
                   onChange={(e) => setNisn(e.target.value)}
                   placeholder="Contoh: 0091234567"
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -322,7 +322,7 @@ export default function SiswaPage() {
                   value={nis}
                   onChange={(e) => setNis(e.target.value)}
                   placeholder="Contoh: 2026001"
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -334,7 +334,7 @@ export default function SiswaPage() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Contoh: Siti Aisyah"
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -344,7 +344,7 @@ export default function SiswaPage() {
                 <select
                   value={gender}
                   onChange={(e) => setGender(e.target.value)}
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none bg-white"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none bg-white"
                 >
                   <option value="P">Perempuan (P)</option>
                   <option value="L">Laki-laki (L)</option>
@@ -357,7 +357,7 @@ export default function SiswaPage() {
                 <select
                   value={majorId}
                   onChange={(e) => setMajorId(e.target.value)}
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none bg-white"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none bg-white"
                 >
                   {majors.length === 0 && (
                     <option value="">(Jalankan SQL Jurusan dulu)</option>
@@ -376,7 +376,7 @@ export default function SiswaPage() {
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value)}
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none bg-white"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none bg-white"
                 >
                   <option value="AKTIF">AKTIF</option>
                   <option value="PKL">PKL</option>
@@ -389,7 +389,7 @@ export default function SiswaPage() {
               <button
                 type="button"
                 onClick={resetForm}
-                className="rounded-xl border border-[#e2e8e5] px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                className="rounded-xl border border-[#cfe0da] px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
               >
                 Batal
               </button>
@@ -408,7 +408,7 @@ export default function SiswaPage() {
           </form>
         )}
 
-        <div className="rounded-2xl border border-[#e2e8e5] bg-white shadow-sm overflow-hidden print:rounded-none print:border-black print:shadow-none">
+        <div className="rounded-2xl border border-[#cfe0da] bg-white shadow-sm overflow-hidden print:rounded-none print:border-black print:shadow-none">
           <div className="print:hidden flex items-center justify-between border-b border-slate-100 p-4 gap-4">
             <div className="relative flex-1 max-w-sm">
               <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -416,7 +416,7 @@ export default function SiswaPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cari nama atau NISN..."
-                className="w-full rounded-xl border border-[#e2e8e5] pl-9 pr-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                className="w-full rounded-xl border border-[#cfe0da] pl-9 pr-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
               />
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -424,7 +424,7 @@ export default function SiswaPage() {
                 aria-label="Filter Jurusan"
                 value={majorFilter}
                 onChange={(e) => setMajorFilter(e.target.value)}
-                className="rounded-xl border border-[#e2e8e5] bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-teal-500 focus:outline-none"
+                className="rounded-xl border border-[#cfe0da] bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-teal-500 focus:outline-none"
               >
                 <option value="ALL">Semua Jurusan</option>
                 {majors.map((m) => (
@@ -437,7 +437,7 @@ export default function SiswaPage() {
                 aria-label="Filter Kelas"
                 value={classFilter}
                 onChange={(e) => setClassFilter(e.target.value)}
-                className="rounded-xl border border-[#e2e8e5] bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-teal-500 focus:outline-none"
+                className="rounded-xl border border-[#cfe0da] bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-teal-500 focus:outline-none"
               >
                 <option value="ALL">Semua Kelas</option>
                 {rombelOptions.map((cls) => (
@@ -454,7 +454,7 @@ export default function SiswaPage() {
                     setMajorFilter("ALL");
                     setClassFilter("ALL");
                   }}
-                  className="rounded-xl border border-[#e2e8e5] bg-slate-50 px-2.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100"
+                  className="rounded-xl border border-[#cfe0da] bg-slate-50 px-2.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100"
                 >
                   Reset Filter
                 </button>
@@ -535,7 +535,7 @@ export default function SiswaPage() {
                         )}
                       </td>
                       <td className="px-4 py-3 print:border print:border-black print:py-1.5 print:text-black">
-                        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 print:bg-transparent print:p-0 print:text-black">
+                        <span className="rounded-full bg-[#e0f2ee] px-2.5 py-0.5 text-xs font-medium text-[#0f766e] print:bg-transparent print:p-0 print:text-black">
                           {s.status}
                         </span>
                       </td>

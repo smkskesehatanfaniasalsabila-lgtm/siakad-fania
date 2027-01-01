@@ -335,7 +335,7 @@ export default function PresensiPage() {
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => window.print()}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#e2e8e5] bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#cfe0da] bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 transition-colors"
             >
               <Printer className="h-4 w-4 text-teal-600" />
               Download PDF / Cetak F4
@@ -362,7 +362,7 @@ export default function PresensiPage() {
           <div
             className={`print:hidden rounded-xl border p-3 text-sm ${
               message.type === "ok"
-                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                ? "border-emerald-200 bg-[#e0f2ee] text-[#0f766e]"
                 : "border-red-200 bg-red-50 text-red-700"
             }`}
           >
@@ -374,7 +374,7 @@ export default function PresensiPage() {
         {showForm && (
           <form
             onSubmit={handleSubmit}
-            className="print:hidden rounded-2xl border border-[#e2e8e5] bg-white p-6 shadow-sm space-y-4"
+            className="print:hidden rounded-2xl border border-[#cfe0da] bg-white p-6 shadow-sm space-y-4"
           >
             <h2 className="text-base font-semibold text-slate-900">
               {editingId ? "Edit Presensi & Jurnal" : "Form Input Presensi & Jurnal Baru"}
@@ -389,7 +389,7 @@ export default function PresensiPage() {
                   type="date"
                   value={journalDate}
                   onChange={(e) => setJournalDate(e.target.value)}
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -399,7 +399,7 @@ export default function PresensiPage() {
                 <select
                   value={rombelName}
                   onChange={(e) => setRombelName(e.target.value)}
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none bg-white"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none bg-white"
                 >
                   {ROMBELS.map((r) => (
                     <option key={r} value={r}>{r}</option>
@@ -415,7 +415,7 @@ export default function PresensiPage() {
                   value={subjectName}
                   onChange={(e) => setSubjectName(e.target.value)}
                   placeholder="Contoh: Koding dan KA"
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -426,7 +426,7 @@ export default function PresensiPage() {
                   value={teacherName}
                   onChange={(e) => setTeacherName(e.target.value)}
                   placeholder="Contoh: A. Rahman, S.Kom."
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -438,7 +438,7 @@ export default function PresensiPage() {
                   min={0}
                   value={presentCount}
                   onChange={(e) => setPresentCount(Number(e.target.value))}
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -450,7 +450,7 @@ export default function PresensiPage() {
                   min={0}
                   value={absentCount}
                   onChange={(e) => setAbsentCount(Number(e.target.value))}
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
               <div className="md:col-span-2">
@@ -462,7 +462,7 @@ export default function PresensiPage() {
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
                   placeholder="Contoh: Pengenalan Algoritma & Logika Dasar"
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -473,12 +473,12 @@ export default function PresensiPage() {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Misal: 1 siswa izin lomba"
-                  className="w-full rounded-xl border border-[#e2e8e5] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#cfe0da] px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
                 />
               </div>
             </div>
             {/* QUICK-ATTENDANCE-MATRIX */}
-            <div className="rounded-xl border border-[#e2e8e5] bg-slate-50/60 p-4 space-y-3">
+            <div className="rounded-xl border border-[#cfe0da] bg-slate-50/60 p-4 space-y-3">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h3 className="text-sm font-semibold text-slate-900">
@@ -504,9 +504,9 @@ export default function PresensiPage() {
                   </button>
                 </div>
               </div>
-              <div className="max-h-72 overflow-y-auto rounded-lg border border-[#e2e8e5] bg-white">
+              <div className="max-h-72 overflow-y-auto rounded-lg border border-[#cfe0da] bg-white">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 border-b border-[#e2e8e5] text-[11px] uppercase text-slate-600 sticky top-0">
+                  <thead className="bg-slate-50 border-b border-[#cfe0da] text-[11px] uppercase text-slate-600 sticky top-0">
                     <tr>
                       <th className="py-2 px-3 w-10">No</th>
                       <th className="py-2 px-3">NISN</th>
@@ -559,7 +559,7 @@ export default function PresensiPage() {
                                             : code === "I"
                                             ? "bg-sky-600 text-white border-sky-600"
                                             : "bg-rose-600 text-white border-rose-600"
-                                          : "bg-white text-slate-700 border-[#e2e8e5] hover:bg-slate-100"
+                                          : "bg-white text-slate-700 border-[#cfe0da] hover:bg-slate-100"
                                       }`}
                                     >
                                       {code === "H" ? "✓" : code}
@@ -579,7 +579,7 @@ export default function PresensiPage() {
               <button
                 type="button"
                 onClick={resetForm}
-                className="rounded-xl border border-[#e2e8e5] px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                className="rounded-xl border border-[#cfe0da] px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
               >
                 Batal
               </button>
@@ -599,7 +599,7 @@ export default function PresensiPage() {
         )}
 
         {/* Tabel Data Jurnal */}
-        <div className="rounded-2xl border border-[#e2e8e5] bg-white shadow-sm overflow-hidden print:rounded-none print:border-black print:shadow-none">
+        <div className="rounded-2xl border border-[#cfe0da] bg-white shadow-sm overflow-hidden print:rounded-none print:border-black print:shadow-none">
           <div className="print:hidden flex items-center justify-between border-b border-slate-100 p-4 gap-4">
             <div className="relative flex-1 max-w-sm">
               <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -607,7 +607,7 @@ export default function PresensiPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cari mapel, kelas, materi, atau guru..."
-                className="w-full rounded-xl border border-[#e2e8e5] pl-9 pr-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
+                className="w-full rounded-xl border border-[#cfe0da] pl-9 pr-3 py-2 text-sm focus:border-teal-500 focus:outline-none"
               />
             </div>
             <span className="text-xs font-medium text-slate-500 inline-flex items-center gap-1.5">
@@ -664,7 +664,7 @@ export default function PresensiPage() {
                         )}
                       </td>
                       <td className="px-4 py-3 text-center print:border print:border-black print:py-1.5 print:text-black">
-                        <span className="text-emerald-700 font-semibold print:text-black">{item.present_count}</span>
+                        <span className="text-[#0f766e] font-semibold print:text-black">{item.present_count}</span>
                         {" / "}
                         <span className="text-red-600 font-semibold print:text-black">{item.absent_count}</span>
                       </td>

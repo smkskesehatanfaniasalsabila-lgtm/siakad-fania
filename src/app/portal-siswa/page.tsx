@@ -86,7 +86,7 @@ export default function DashboardSiswaPage() {
         <button
           type="button"
           onClick={() => window.print()}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700"
+          className="inline-flex items-center gap-2 rounded-lg border border-[#cfe0da] bg-white hover:bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700"
         >
           <Printer className="h-3.5 w-3.5" />
           Download PDF / Cetak F4
@@ -94,24 +94,24 @@ export default function DashboardSiswaPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl border border-slate-200 p-4">
+        <div className="bg-white rounded-xl border border-[#cfe0da] p-4">
           <p className="text-[11px] font-semibold text-slate-500 uppercase">Rata-rata Nilai</p>
           <p className="text-2xl font-bold text-slate-900 mt-1">{avgNilai}</p>
           <p className="text-[11px] text-emerald-600 mt-1">Dari {mapelCount} mata pelajaran</p>
         </div>
-        <div className="bg-white rounded-xl border border-slate-200 p-4">
+        <div className="bg-white rounded-xl border border-[#cfe0da] p-4">
           <p className="text-[11px] font-semibold text-slate-500 uppercase">Sisa Tunggakan</p>
-          <p className={`text-2xl font-bold mt-1 ${tunggakan > 0 ? "text-rose-600" : "text-emerald-700"}`}>
+          <p className={`text-2xl font-bold mt-1 ${tunggakan > 0 ? "text-rose-600" : "text-[#0f766e]"}`}>
             {formatRp(tunggakan)}
           </p>
           <p className="text-[11px] text-slate-500 mt-1">{tunggakan > 0 ? "Ada tagihan aktif" : "Lunas semua"}</p>
         </div>
-        <div className="bg-white rounded-xl border border-slate-200 p-4">
+        <div className="bg-white rounded-xl border border-[#cfe0da] p-4">
           <p className="text-[11px] font-semibold text-slate-500 uppercase">Total Terbayar</p>
-          <p className="text-2xl font-bold text-emerald-700 mt-1">{formatRp(terbayar)}</p>
+          <p className="text-2xl font-bold text-[#0f766e] mt-1">{formatRp(terbayar)}</p>
           <p className="text-[11px] text-slate-500 mt-1">Tercatat di sistem</p>
         </div>
-        <div className="bg-white rounded-xl border border-slate-200 p-4">
+        <div className="bg-white rounded-xl border border-[#cfe0da] p-4">
           <p className="text-[11px] font-semibold text-slate-500 uppercase">Status Akademik</p>
           <p className="text-2xl font-bold text-slate-900 mt-1 flex items-center gap-1.5">
             Aktif <ShieldCheck className="h-5 w-5 text-emerald-600" />
@@ -121,17 +121,17 @@ export default function DashboardSiswaPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 print:hidden">
-        <Link href="/portal-siswa/nilai" className="bg-white rounded-xl border border-slate-200 p-4 hover:border-emerald-400 transition-colors">
+        <Link href="/portal-siswa/nilai" className="bg-white rounded-xl border border-[#cfe0da] p-4 hover:border-emerald-400 transition-colors">
           <Award className="h-5 w-5 text-emerald-600 mb-2" />
           <div className="text-sm font-bold text-slate-900">Nilai E-Rapor (KHS)</div>
           <p className="text-xs text-slate-500 mt-0.5">Lihat &amp; download transkrip nilai semester.</p>
         </Link>
-        <Link href="/portal-siswa/keuangan" className="bg-white rounded-xl border border-slate-200 p-4 hover:border-emerald-400 transition-colors">
+        <Link href="/portal-siswa/keuangan" className="bg-white rounded-xl border border-[#cfe0da] p-4 hover:border-emerald-400 transition-colors">
           <CreditCard className="h-5 w-5 text-emerald-600 mb-2" />
           <div className="text-sm font-bold text-slate-900">Keuangan &amp; Tunggakan</div>
           <p className="text-xs text-slate-500 mt-0.5">Cek tagihan SPP, cicilan, dan status lunas.</p>
         </Link>
-        <Link href="/portal-siswa/biodata" className="bg-white rounded-xl border border-slate-200 p-4 hover:border-emerald-400 transition-colors">
+        <Link href="/portal-siswa/biodata" className="bg-white rounded-xl border border-[#cfe0da] p-4 hover:border-emerald-400 transition-colors">
           <User className="h-5 w-5 text-emerald-600 mb-2" />
           <div className="text-sm font-bold text-slate-900">Biodata &amp; Profil</div>
           <p className="text-xs text-slate-500 mt-0.5">Lihat &amp; cetak kartu identitas siswa.</p>
