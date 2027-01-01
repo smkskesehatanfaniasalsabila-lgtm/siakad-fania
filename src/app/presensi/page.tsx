@@ -202,6 +202,7 @@ export default function PresensiPage() {
         .from("attendance_records").select("student_id, rombel_name, status, academic_year, semester, subject_code, attendance_date")
         .in("status", ["A", "I", "S"])
         .limit(5000);
+      if (recError) console.warn("[rekap-audit] recError:", recError.message);
       if (Array.isArray(recData)) {
         setAttendanceRecap(recData as Array<{ student_id: string; rombel_name: string; status: string; academic_year?: string | null; semester?: string | null; subject_code?: string | null; attendance_date?: string | null }>);
         const byClass: Record<string, number> = {};
@@ -729,7 +730,7 @@ export default function PresensiPage() {
 
             for (const r of attendanceRecap) {
               const rowClass = String(r.rombel_name || "-").trim();
-              if (recapClass !== "ALL" && rowClass !== recapClass) continue;
+              if (recapClass !== "ALL" && rowClass.toLowerCase() !== recapClass.toLowerCase()) continue;
 
               const rowSemKey = `${String(r.academic_year || academicYear || "").trim()}|${String(r.semester || semesterLabel || "").trim()}`.toLowerCase();
               if (recapSemester === "ACTIVE" && activeSemKey !== "|" && rowSemKey !== activeSemKey) continue;
