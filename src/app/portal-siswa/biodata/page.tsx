@@ -30,10 +30,24 @@ export default function BiodataSiswaPage() {
         setUserEmail(user.email || "-");
         const { data: profile } = await supabase
           .from("user_profiles")
-          .select("full_name, avatar_url")
+          .select("full_name, avatar_url, student_id")
           .eq("id", user.id)
           .single();
-        if (profile?.full_name) setUserName(profile.full_name);
+        if (profile?.student_id) {
+          const { data: st } = await supabase
+            .from("md_students")
+            .select("full_name, name, nama_lengkap")
+            .eq("id", profile.student_id)
+            .maybeSingle();
+          const officialName = st?.full_name || st?.name || st?.nama_lengkap;
+          if (officialName) {
+            setUserName(String(officialName).trim());
+          } else if (profile?.full_name) {
+            setUserName(profile.full_name);
+          }
+        } else if (profile?.full_name) {
+          setUserName(profile.full_name);
+        }
         if (profile?.avatar_url) setAvatarUrl(profile.avatar_url);
       }
     };

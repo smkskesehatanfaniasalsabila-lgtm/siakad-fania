@@ -117,7 +117,11 @@ export default function PenggunaPage() {
     }
     const { error } = await supabase
       .from("user_profiles")
-      .update({ student_id: studentId || null })
+      .update(
+        studentId && studentMap.get(String(studentId))?.name
+          ? { student_id: studentId, full_name: studentMap.get(String(studentId))!.name }
+          : { student_id: studentId || null }
+      )
       .eq("id", userId);
     if (!error) {
       setUsers((prev) =>
