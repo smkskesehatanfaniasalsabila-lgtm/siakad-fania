@@ -190,6 +190,7 @@ export default function SiswaPage() {
         ""
     ).trim();
   };
+
   const filtered = students.filter((s) => {
     const q = search.trim().toLowerCase();
     const matchSearch =
@@ -198,22 +199,6 @@ export default function SiswaPage() {
       (s.nisn || "").includes(search.trim());
     const matchMajor =
       majorFilter === "ALL" || String(s.major_id ?? "") === majorFilter;
-    const rec = s as {
-      rombel_name?: string | null;
-      rombel?: string | null;
-      class_name?: string | null;
-    };
-    const studentRombel = String(rec.rombel_name ?? rec.rombel ?? rec.class_name ?? "")
-      .trim()
-      .toUpperCase();
-      return String(
-        studentRombelMap[s.id] ??
-          rec.rombel_name ??
-          rec.rombel ??
-          rec.class_name ??
-          ""
-      ).trim();
-    };
     const matchClass =
       classFilter === "ALL" ||
       getRombelName(s).toUpperCase() === classFilter.toUpperCase();
