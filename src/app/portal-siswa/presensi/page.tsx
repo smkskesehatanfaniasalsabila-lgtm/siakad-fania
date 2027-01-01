@@ -151,6 +151,16 @@ export default function PortalSiswaPresensiPage() {
     return Array.from(set).sort((a, b) => a.localeCompare(b, "id"));
   }, [rows]);
 
+  const inferSemesterFromDate = (row: AttendanceRow) => {
+    const sem = String(row.semester ?? "").trim().toLowerCase();
+    if (sem.includes("ganjil") || sem === "1") return "GANJIL";
+    if (sem.includes("genap") || sem === "2") return "GENAP";
+    const dt = new Date(String(row.attendance_date ?? row.updated_at ?? ""));
+    if (!Number.isNaN(dt.getTime())) {
+      return dt.getMonth() + 1 >= 7 ? "GANJIL" : "GENAP";
+    }
+    return "GANJIL";
+  };
   const visibleRows = useMemo(() => {
     if (selectedPeriod === "ALL") return rows;
     return rows.filter((r) => periodLabel(r) === selectedPeriod);
@@ -200,11 +210,32 @@ export default function PortalSiswaPresensiPage() {
         </button>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 print:hidden">
-        <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-          <div className="text-[11px] uppercase text-slate-500">Total Pertemuan</div>
-          <div className="text-xl font-bold text-slate-900 mt-1">{summary.total}</div>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 print:hidden">
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700">Hadir (✓)</div>
+          <div className="mt-1 text-2xl font-bold text-emerald-900">{summary.hadir}</div>
+          <div className="text-[11px] text-emerald-700/80 mt-0.5">
+            {summary.total > 0 ? `${Math.round((summary.hadir / summary.total) * 100)}% dari sesi` : "0% dari sesi"}
+          </div>
         </div>
+        <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-amber-800">Sakit (S)</div>
+          <div className="mt-1 text-2xl font-bold text-amber-950">{summary.sakit}</div>
+          <div className="text-[11px] text-amber-800/80 mt-0.5">Keterangan sakit</div>
+        </div>
+        <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-4">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-sky-700">Izin (I)</div>
+          <div className="mt-1 text-2xl font-bold text-sky-900">{summary.izin}</div>
+          <div className="text-[11px] text-sky-700/80 mt-0.5">Izin resmi</div>
+        </div>
+        <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-4">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-rose-700">Alpa (A)</div>
+          <div className="mt-1 text-2xl font-bold text-rose-900">{summary.alpa}</div>
+          <div className="text-[11px] text-rose-700/80 mt-0.5">
+            Tanpa keterangan · Efektif {summary.pct}%
+          </div>
+        </div>
+      </div>
         <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5">
           <div className="text-[11px] uppercase text-emerald-700">Hadir (✓)</div>
           <div className="text-xl font-bold text-emerald-800 mt-1">{summary.hadir}</div>
