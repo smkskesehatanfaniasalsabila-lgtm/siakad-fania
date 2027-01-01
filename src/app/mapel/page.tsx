@@ -30,6 +30,7 @@ export default function MapelPage() {
   const [major, setMajor] = useState("Semua Jurusan");
   const [jp, setJp] = useState(4);
   const [kktp, setKktp] = useState(75);
+  const [gradeLevel, setGradeLevel] = useState<string>("Semua Kelas");
   const [saving, setSaving] = useState(false);
 
   const fetchSubjects = async () => {
@@ -190,6 +191,20 @@ export default function MapelPage() {
               <option value="Teknik Laboratorium Medik">Teknik Laboratorium Medik</option>
             </select>
           </div>
+            <div>
+  <label className="block text-xs font-medium text-slate-600 mb-1">Kelas</label>
+  <select
+    value={gradeLevel}
+    onChange={(e) => setGradeLevel(e.target.value)}
+    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+    aria-label="Tingkat Kelas"
+  >
+    <option value="Semua Kelas">Semua Kelas</option>
+    <option value="X">Kelas X</option>
+    <option value="XI">Kelas XI</option>
+    <option value="XII">Kelas XII</option>
+  </select>
+</div>
           <div className="flex gap-2">
             <div className="w-16">
               <label className="block text-[11px] font-semibold text-slate-600 mb-1">JP</label>

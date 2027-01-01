@@ -80,7 +80,7 @@ export default function NilaiPage() {
       setLoading(true);
       const [cfgRes, mapelRes, siswaRes] = await Promise.all([
         supabase.from("app_settings").select("*").eq("id", 1).single(),
-        supabase.from("md_subjects").select("code, name, kktp").order("code"),
+        supabase.from("md_subjects").select("code, name, kktp, grade_level").order("code"),
         supabase.from("md_students").select("*"),
       ]);
 
@@ -98,6 +98,7 @@ export default function NilaiPage() {
           code: m.code,
           name: m.name,
           kktp: Number(m.kktp) || 75,
+          grade_level: m.grade_level || "Semua Kelas",
         }));
         setSubjects(list);
         setSelectedMapel(list[0].code);
@@ -138,8 +139,31 @@ export default function NilaiPage() {
     return getStudentRombel(s).toUpperCase() === rombel.toUpperCase();
   });
 
-  const activeSubject = subjects.find((m) => m.code === selectedMapel) || { code: "-", name: "-", kktp: 75 };
+  
+  const activeGradeLevel = useMemo(() => {
+    if (!rombel || rombel === "SEMUA") return "";
+    const token = rombel.trim().split(/[s-_]+/)[0]?.toUpperCase() || "";
+    if (token === "X" || token === "XI" || token === "XII") return token;
+    return "";
+  }, [rombel]);
+
+  const filteredSubjects = useMemo(() => {
+    if (showAllSubjects || !activeGradeLevel) return subjects;
+    const matched = subjects.filter((m) => {
+      const gl = (m.grade_level || "Semua Kelas").trim();
+      return gl === "Semua Kelas" || gl === activeGradeLevel;
+    });
+    return matched.length > 0 ? matched : subjects;
+  }, [subjects, activeGradeLevel, showAllSubjects]);
+
+  const activeSubject = filteredSubjects.find((m) => m.code === selectedMapel) || subjects.find((m) => m.code === selectedMapel) || { code: "-", name: "-", kktp: 75 };
   const kktp = activeSubject.kktp;
+  useEffect(() => {
+    if (filteredSubjects.length === 0) return;
+    if (!filteredSubjects.some((m) => m.code === selectedMapel)) {
+      setSelectedMapel(filteredSubjects[0].code);
+    }
+  }, [filteredSubjects, selectedMapel]);
   const periode = `TA ${selectedAcademicYear} • Semester ${selectedSemester}`;
 
   
@@ -376,12 +400,19 @@ export default function NilaiPage() {
               onChange={(e) => setSelectedMapel(e.target.value)}
               className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs bg-white"
             >
-              {subjects.map((m) => (
+              {filteredSubjects.map((m) => (
                 <option key={m.code} value={m.code}>
                   {m.code} — {m.name} (KKTP: {m.kktp})
                 </option>
               ))}
             </select>
+  <button
+    type="button"
+    onClick={() => setShowAllSubjects((v) => !v)}
+    className="mt-1 text-[11px] text-teal-700 hover:underline"
+  >
+    {showAllSubjects ? "Kunci ke kelas rombel" : "Semua Mapel (Override)"}
+  </button>
           </div>
         </div>
 
