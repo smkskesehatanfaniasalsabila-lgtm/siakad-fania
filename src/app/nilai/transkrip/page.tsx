@@ -116,14 +116,22 @@ export default function TranskripPage() {
   // Daftar nama siswa unik dari tabel nilai & ijazah
   const studentList = useMemo(() => {
     const names = new Set<string>();
-    grades.forEach((g) => names.add(g.student_name));
-    diplomas.forEach((d) => names.add(d.student_name));
+    grades.forEach((g) => {
+      const n = (g.student_name || "").trim();
+      if (n && n !== "Tanpa Nama") names.add(n);
+    });
+    diplomas.forEach((d) => {
+      const n = (d.student_name || "").trim();
+      if (n && n !== "Tanpa Nama") names.add(n);
+    });
     return Array.from(names).sort();
   }, [grades, diplomas]);
 
-  const filteredStudentList = studentList.filter((name) =>
-    name.toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredStudentList = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return studentList;
+    return studentList.filter((name) => (name || "").trim().toLowerCase().includes(q));
+  }, [studentList, search]);
 
   // Semua nilai milik siswa yang dipilih
   const studentGrades = useMemo(
@@ -514,19 +522,19 @@ const syncFromERapor = async () => {
     }
   };
 
-
-  // AUTO-SYNC-SEARCH-TO-SELECTED-STUDENT
   useEffect(() => {
-    const q = (selectedStudent || "").trim().toLowerCase();
+    const q = (search || "").trim().toLowerCase();
     if (!q) return;
-    const pool = Array.isArray(studentList)
-      ? studentList
-      : Array.from(new Set((grades || []).map((g: any) => (g.student_name ?? "").trim()).filter(Boolean)));
-    const match = pool.find((name: string) => name.toLowerCase().includes(q));
-    if (match && match !== selectedStudent) {
-      setSelectedStudent(match);
+    if (!Array.isArray(filteredStudentList) || filteredStudentList.length === 0) return;
+
+    const currentMatches = filteredStudentList.some(
+      (name) => (name || "").trim().toLowerCase() === (selectedStudent || "").trim().toLowerCase()
+    );
+    if (!currentMatches) {
+      setSelectedStudent(filteredStudentList[0]);
     }
-  }, [selectedStudent, selectedStudent, grades]);
+  }, [search, filteredStudentList, selectedStudent]);
+, [selectedStudent, selectedStudent, grades]);
 
   return (
     <main className="p-6 md:p-10 font-sans print:p-0">
