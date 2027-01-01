@@ -91,6 +91,8 @@ export default function JurnalPage() {
   const [qPr, setQPr] = useState<"Tidak" | "Ada">("Tidak");
   const [qKet, setQKet] = useState("");
   const [saving, setSaving] = useState(false);
+  const [rombelOptions, setRombelOptions] = useState<string[]>([]);
+  const [subjectOptions, setSubjectOptions] = useState<string[]>([]);
 
   const fetchData = async () => {
     setLoading(true);
@@ -100,6 +102,35 @@ export default function JurnalPage() {
       .order("journal_date", { ascending: true })
       .order("created_at", { ascending: true });
     if (data) setItems(data as JournalRow[]);
+
+    const [rombelRes, subjectRes] = await Promise.all([
+      supabase.from("md_rombels").select("name").order("name", { ascending: true }),
+      supabase.from("md_subjects").select("*").limit(500),
+    ]);
+
+    if (rombelRes.data && rombelRes.data.length > 0) {
+      const rNames = Array.from(
+        new Set(
+          rombelRes.data
+            .map((r: any) => String(r.name || r.rombel_name || "").trim())
+            .filter(Boolean)
+        )
+      ).sort((a, b) => a.localeCompare(b, "id"));
+      setRombelOptions(rNames);
+      if (rNames.length > 0 && !rNames.includes(qRombel)) setQRombel(rNames[0]);
+    }
+
+    if (subjectRes.data && subjectRes.data.length > 0) {
+      const sNames = Array.from(
+        new Set(
+          subjectRes.data
+            .map((s: any) => String(s.name || s.subject_name || s.nama_mapel || "").trim())
+            .filter(Boolean)
+        )
+      ).sort((a, b) => a.localeCompare(b, "id"));
+      setSubjectOptions(sNames);
+      if (sNames.length > 0 && !qSubject) setQSubject(sNames[0]);
+    }
     setLoading(false);
   };
 
@@ -505,12 +536,20 @@ export default function JurnalPage() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-[11px] font-medium text-slate-600 mb-1">Kelas</label>
-                <input
+                <select
                   value={qRombel}
                   onChange={(e) => setQRombel(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs"
+                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs"
                   required
-                />
+                >
+                  {rombelOptions.length === 0 ? (
+                    <option value={qRombel}>{qRombel || "Memuat kelas..."}</option>
+                  ) : (
+                    rombelOptions.map((r) => (
+                      <option key={r} value={r}>{r}</option>
+                    ))
+                  )}
+                </select>
               </div>
               <div>
                 <label className="block text-[11px] font-medium text-slate-600 mb-1">Jam Ke</label>
@@ -524,12 +563,20 @@ export default function JurnalPage() {
             </div>
             <div>
               <label className="block text-[11px] font-medium text-slate-600 mb-1">Mata Pelajaran</label>
-              <input
+              <select
                 value={qSubject}
                 onChange={(e) => setQSubject(e.target.value)}
-                placeholder="Contoh: KKA"
-                className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs"
-              />
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs"
+                required
+              >
+                {subjectOptions.length === 0 ? (
+                  <option value={qSubject}>{qSubject || "Memuat mata pelajaran..."}</option>
+                ) : (
+                  subjectOptions.map((s) => (
+                    <option key={s} value={s}>{s}</option>
+                  ))
+                )}
+              </select>
             </div>
             <div>
               <label className="block text-[11px] font-medium text-slate-600 mb-1">Materi Pembelajaran *</label>
