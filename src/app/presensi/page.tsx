@@ -865,19 +865,14 @@ export default function PresensiPage() {
                   </div>
                 ) : (
                   <div className="max-h-56 overflow-y-auto rounded-xl border border-slate-200 bg-white">
-                    <table className="w-full text-left text-xs">
+                    <table className="w-full text-left text-xs table-fixed">
                       <thead className="bg-slate-50 text-[11px] uppercase text-slate-500">
                         <tr>
                           <th className="py-2 px-3">Nama Siswa</th>
                           <th className="py-2 px-3">Kelas</th>
-                          <th className="py-2 px-3 text-center" colSpan={3}>
-                            <div>TOTAL (A · S · I)</div>
-                            <div className="mt-1 grid grid-cols-3 gap-1 text-[10px] font-semibold">
-                              <span className="text-rose-700">A</span>
-                              <span className="text-amber-700">S</span>
-                              <span className="text-sky-700">I</span>
-                            </div>
-                          </th>
+                          <th className="w-20 py-2 px-2 text-center font-bold text-rose-700">A</th>
+                          <th className="w-20 py-2 px-2 text-center font-bold text-amber-700">S</th>
+                          <th className="w-20 py-2 px-2 text-center font-bold text-sky-700">I</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
@@ -885,9 +880,9 @@ export default function PresensiPage() {
                           <tr key={`${row.student_id}-${row.rombel}`}>
                             <td className="py-2 px-3 font-medium text-slate-800">{row.name}</td>
                             <td className="py-2 px-3 text-slate-600">{row.rombel}</td>
-                            <td className="py-2 px-2 text-center font-semibold text-rose-700">{recapFilter === "ALL" || recapFilter === "A" ? row.A : 0}</td>
-                            <td className="py-2 px-2 text-center font-semibold text-amber-700">{recapFilter === "ALL" || recapFilter === "S" ? row.S : 0}</td>
-                            <td className="py-2 px-2 text-center font-semibold text-sky-700">{recapFilter === "ALL" || recapFilter === "I" ? row.I : 0}</td>
+                            <td className="w-20 py-2 px-2 text-center font-bold text-rose-700">{recapFilter === "ALL" || recapFilter === "A" ? row.A : 0}</td>
+                            <td className="w-20 py-2 px-2 text-center font-bold text-amber-700">{recapFilter === "ALL" || recapFilter === "S" ? row.S : 0}</td>
+                            <td className="w-20 py-2 px-2 text-center font-bold text-sky-700">{recapFilter === "ALL" || recapFilter === "I" ? row.I : 0}</td>
                           </tr>
                         ))}
                       </tbody>
