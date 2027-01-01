@@ -22,31 +22,17 @@ interface MonthlySummary {
   alpa: number;
 }
 
-const MONTH_NAMES = [
-  "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-  "Juli", "Agustus", "September", "Oktober", "November", "Desember",
-];
-
-function getSemesterMonths(semester: "GANJIL" | "GENAP", baseYear: number) {
-  if (semester === "GANJIL") {
-    return [7, 8, 9, 10, 11, 12].map((m) => ({
-      key: `${baseYear}-${String(m).padStart(2, "0")}`,
-      label: `${MONTH_NAMES[m - 1]} ${baseYear}`,
-    }));
-  }
-  return [1, 2, 3, 4, 5, 6].map((m) => ({
-    key: `${baseYear}-${String(m).padStart(2, "0")}`,
-    label: `${MONTH_NAMES[m - 1]} ${baseYear}`,
-  }));
-}
-
-
 interface SemesterOption {
-  value: string; // e.g. "2026-GANJIL"
+  value: string;
   semester: "GANJIL" | "GENAP";
   year: number;
   label: string;
 }
+
+const MONTH_NAMES = [
+  "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+  "Juli", "Agustus", "September", "Oktober", "November", "Desember",
+];
 
 function buildSemesterOptions(startYear = 2020): SemesterOption[] {
   const currentYear = new Date().getFullYear();
@@ -68,68 +54,75 @@ function buildSemesterOptions(startYear = 2020): SemesterOption[] {
   return options;
 }
 
+function getSemesterMonths(semester: "GANJIL" | "GENAP", baseYear: number) {
+  if (semester === "GANJIL") {
+    return [7, 8, 9, 10, 11, 12].map((m) => ({
+      key: `${baseYear}-${String(m).padStart(2, "0")}`,
+      label: `${MONTH_NAMES[m - 1]} ${baseYear}`,
+    }));
+  }
+  return [1, 2, 3, 4, 5, 6].map((m) => ({
+    key: `${baseYear}-${String(m).padStart(2, "0")}`,
+    label: `${MONTH_NAMES[m - 1]} ${baseYear}`,
+  }));
+}
+
 export default function PortalSiswaPresensiPage() {
+  const semesterOptions = useMemo(() => buildSemesterOptions(2020), []);
+  const defaultVal = useMemo(() => {
+    const now = new Date();
+    const sem = now.getMonth() + 1 >= 7 ? "GANJIL" : "GENAP";
+    return `${now.getFullYear()}-${sem}`;
+  }, []);
+
+  const [selectedSemVal, setSelectedSemVal] = useState<string>(defaultVal);
+  const activeOpt =
+    semesterOptions.find((o) => o.value === selectedSemVal) || semesterOptions[0];
+  const semester = activeOpt.semester;
+  const yearNum = activeOpt.year;
+
   const [studentName, setStudentName] = useState("-");
   const [nis, setNis] = useState("-");
   const [rombelName, setRombelName] = useState("");
   const [studentId, setStudentId] = useState("");
-  const semesterOptions = useMemo(() => buildSemesterOptions(2020), []);
-  const [selectedSemVal, setSelectedSemVal] = useState<string>(() => semesterOptions[0]?.value || '2027-GENAP');
-  const activeOpt = semesterOptions.find((o) => o.value === selectedSemVal) || semesterOptions[0];
-  const semester = activeOpt.semester;
-  const yearNum = activeOpt.year;
   const [rows, setRows] = useState<MonthlySummary[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Ambil identitas siswa yang sedang login
+  // 1. Ambil identitas siswa langsung dari Supabase Auth -> user_profiles -> md_students
   useEffect(() => {
-    const loadSessionAndProfile = async () => {
+    const loadProfile = async () => {
       setLoading(true);
       try {
-        const raw =
-          localStorage.getItem("siakad_session") || localStorage.getItem("user");
-        if (!raw) {
-          setLoading(false);
-          return;
-        }
-        const parsed = JSON.parse(raw);
-        const sName = String(
-          parsed.full_name || parsed.name || parsed.username || ""
-        ).trim();
-        const sNis = String(parsed.nis || parsed.nisn || parsed.nipd || "").trim();
-        const sRombel = String(
-          parsed.rombel_name || parsed.rombel || parsed.class_name || ""
-        ).trim();
-        const sId = String(parsed.student_id || parsed.id || "").trim();
+        const { data: authData } = await supabase.auth.getUser();
+        const user = authData?.user;
+        if (user) {
+          const { data: profile } = await supabase
+            .from("user_profiles")
+            .select("full_name, student_id")
+            .eq("id", user.id)
+            .maybeSingle();
 
-        setStudentName(sName || "-");
-        setNis(sNis || "-");
-        setRombelName(sRombel);
-        setStudentId(sId);
+          if (profile?.full_name) {
+            setStudentName(String(profile.full_name).trim());
+          }
 
-        // Cocokkan dengan data master md_students jika id/rombel belum lengkap
-        if (sNis || sName) {
-          const { data: stList } = await supabase
-            .from("md_students")
-            .select("*")
-            .limit(1000);
-          if (stList && stList.length > 0) {
-            const match = stList.find((st: any) => {
-              const mNis = String(st.nis || st.nisn || st.nipd || "").trim();
-              const mName = String(st.full_name || st.name || "").trim().toLowerCase();
-              return (
-                (sNis && mNis === sNis) ||
-                (sName && mName === sName.toLowerCase())
+          if (profile?.student_id) {
+            const sid = String(profile.student_id).trim();
+            setStudentId(sid);
+
+            const { data: st } = await supabase
+              .from("md_students")
+              .select("*")
+              .eq("id", sid)
+              .maybeSingle();
+
+            if (st) {
+              setStudentName(
+                String(st.full_name || profile.full_name || "-").trim()
               );
-            });
-            if (match) {
-              setStudentId(String(match.id));
-              setStudentName(String(match.full_name || match.name || sName));
-              setNis(String(match.nis || match.nisn || match.nipd || sNis || "-"));
+              setNis(String(st.nis || st.nisn || st.nipd || "-").trim());
               setRombelName(
-                String(
-                  match.rombel_name || match.rombel || match.class_name || sRombel
-                )
+                String(st.rombel_name || st.rombel || st.class_name || "").trim()
               );
             }
           }
@@ -138,47 +131,54 @@ export default function PortalSiswaPresensiPage() {
       setLoading(false);
     };
 
-    loadSessionAndProfile();
+    loadProfile();
   }, []);
 
-  // Hitung rekap bulanan per semester dari data absensi (read-only)
+  // 2. Hitung rekap bulanan per semester langsung dari Supabase student_attendances
   useEffect(() => {
-    const months = getSemesterMonths(semester, yearNum);
-    const result: MonthlySummary[] = months.map((m) => {
-      let hadir = 0;
-      let sakit = 0;
-      let izin = 0;
-      let alpa = 0;
+    const loadAttendances = async () => {
+      const months = getSemesterMonths(semester, yearNum);
+      const monthKeys = months.map((m) => m.key);
+      const countsByMonth: Record<
+        string,
+        { hadir: number; sakit: number; izin: number; alpa: number }
+      > = {};
+      for (const m of months) {
+        countsByMonth[m.key] = { hadir: 0, sakit: 0, izin: 0, alpa: 0 };
+      }
 
-      try {
-        if (rombelName && studentId) {
-          const key = `absen_cepat_${rombelName}_${m.key}`;
-          const saved = localStorage.getItem(key);
-          if (saved) {
-            const parsed = JSON.parse(saved);
-            const studentDays = parsed[studentId] || {};
-            Object.values(studentDays).forEach((st) => {
-              if (st === "H") hadir++;
-              else if (st === "S") sakit++;
-              else if (st === "I") izin++;
-              else if (st === "A") alpa++;
-            });
+      if (studentId) {
+        try {
+          const { data: rowsDb } = await supabase
+            .from("student_attendances")
+            .select("month_key, status")
+            .eq("student_id", studentId)
+            .in("month_key", monthKeys);
+
+          if (rowsDb && rowsDb.length > 0) {
+            for (const r of rowsDb) {
+              const bucket = countsByMonth[r.month_key];
+              if (!bucket) continue;
+              if (r.status === "H") bucket.hadir++;
+              else if (r.status === "S") bucket.sakit++;
+              else if (r.status === "I") bucket.izin++;
+              else if (r.status === "A") bucket.alpa++;
+            }
           }
-        }
-      } catch {}
+        } catch {}
+      }
 
-      return {
-        monthKey: m.key,
-        label: m.label,
-        hadir,
-        sakit,
-        izin,
-        alpa,
-      };
-    });
+      setRows(
+        months.map((m) => ({
+          monthKey: m.key,
+          label: m.label,
+          ...countsByMonth[m.key],
+        }))
+      );
+    };
 
-    setRows(result);
-  }, [semester, yearNum, rombelName, studentId]);
+    loadAttendances();
+  }, [semester, yearNum, studentId]);
 
   const totals = useMemo(() => {
     return rows.reduce(
@@ -199,7 +199,6 @@ export default function PortalSiswaPresensiPage() {
 
   return (
     <div className="space-y-4">
-      {/* Header & Identitas Akademik (Read-Only) */}
       <div className="bg-white rounded-2xl border border-[#cfe0da] p-5 shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
           <div>
@@ -233,19 +232,24 @@ export default function PortalSiswaPresensiPage() {
           </div>
         </div>
 
-        {/* Kartu Identitas Siswa */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3 rounded-xl bg-slate-50 border border-slate-300 p-3 text-xs">
           <div>
             <div className="text-slate-500">Nama Lengkap</div>
-            <div className="font-bold text-slate-800">{studentName}</div>
+            <div className="font-bold text-slate-800">
+              {loading ? "Memuat..." : studentName}
+            </div>
           </div>
           <div>
             <div className="text-slate-500">NIS / NIPD</div>
-            <div className="font-mono font-bold text-slate-800">{nis}</div>
+            <div className="font-mono font-bold text-slate-800">
+              {loading ? "Memuat..." : nis}
+            </div>
           </div>
           <div>
             <div className="text-slate-500">Kelas / Rombel</div>
-            <div className="font-bold text-slate-800">{rombelName || "-"}</div>
+            <div className="font-bold text-slate-800">
+              {loading ? "Memuat..." : rombelName || "-"}
+            </div>
           </div>
           <div>
             <div className="text-slate-500">Status Kehadiran</div>
@@ -268,7 +272,6 @@ export default function PortalSiswaPresensiPage() {
         </div>
       </div>
 
-      {/* 4 Kartu KPI Total Semester */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div className="bg-white rounded-xl border border-emerald-300 p-4 shadow-sm flex items-center gap-3">
           <div className="h-10 w-10 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
@@ -311,7 +314,6 @@ export default function PortalSiswaPresensiPage() {
         </div>
       </div>
 
-      {/* Progress Bar Persentase Kehadiran */}
       <div className="bg-white rounded-2xl border border-[#cfe0da] p-4 shadow-sm">
         <div className="flex items-center justify-between text-xs mb-1.5">
           <span className="font-semibold text-slate-700">
@@ -331,7 +333,6 @@ export default function PortalSiswaPresensiPage() {
         </div>
       </div>
 
-      {/* Tabel Rekap Bulanan per Semester */}
       <div className="bg-white rounded-2xl border border-[#cfe0da] p-4 shadow-sm">
         <h2 className="text-sm font-bold text-slate-800 mb-3">
           Rincian Rekap Bulanan — Semester {semester} ({yearNum})
