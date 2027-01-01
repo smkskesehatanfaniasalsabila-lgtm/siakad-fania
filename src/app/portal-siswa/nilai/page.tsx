@@ -56,6 +56,8 @@ export default function NilaiSiswaPage() {
   const [userName, setUserName] = useState("Peserta Didik");
   const [grades, setGrades] = useState<GradeRow[]>([]);
   const [selectedSemester, setSelectedSemester] = useState<string>("ALL");
+  const [onlyEntered, setOnlyEntered] = useState<boolean>(true);
+  const [userPickedSemester, setUserPickedSemester] = useState<boolean>(false);
   const [subjectNames, setSubjectNames] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
 
@@ -122,11 +124,28 @@ export default function NilaiSiswaPage() {
     );
   }, [grades]);
 
+  useEffect(() => {
+    if (userPickedSemester || semesterOptions.length === 0) return;
+    const latest = semesterOptions[semesterOptions.length - 1];
+    if (latest) setSelectedSemester(latest);
+  }, [semesterOptions, userPickedSemester]);
+
   const visibleGrades = useMemo(() => {
     const rows = Array.isArray(grades) ? grades : [];
     if (selectedSemester === "ALL") return rows;
     return rows.filter((g: any) => normalizeSemesterLabel(g) === selectedSemester);
   }, [grades, selectedSemester]);
+
+  const hasEnteredGrade = (g: GradeRow) => {
+    const vals = [g?.tugas, g?.uts, g?.uas];
+    const hasComponent = vals.some(
+      (v) => v !== null && v !== undefined && String(v).trim() !== "" && Number(v) > 0
+    );
+    const finalVal = g?.final_score ?? g?.nilai_akhir;
+    const hasFinal =
+      finalVal !== null && finalVal !== undefined && String(finalVal).trim() !== "" && Number(finalVal) > 0;
+    return hasComponent || hasFinal;
+  };
 
   const calcFinalScore = (g: GradeRow) => {
     const direct = g?.final_score ?? g?.nilai_akhir;
@@ -153,6 +172,29 @@ export default function NilaiSiswaPage() {
     }).length;
     return { totalMapel: visibleGrades.length, avg, missingCount };
   }, [visibleGrades]);
+
+  const groupedGrades = useMemo(() => {
+    const rows = Array.isArray(visibleGrades) ? visibleGrades : [];
+    const map = new Map<string, GradeRow[]>();
+    for (const g of rows) {
+      const label = normalizeSemesterLabel(g);
+      const list = map.get(label) || [];
+      list.push(g);
+      map.set(label, list);
+    }
+    return Array.from(map.entries())
+      .sort((a, b) => semesterRank(b[0]) - semesterRank(a[0]) || b[0].localeCompare(a[0], "id"))
+      .map(([label, items]) => [
+        label,
+        [...items].sort((a, b) =>
+          (subjectNames[a.subject_code] || a.subject_code || "")
+            .trim()
+            .localeCompare((subjectNames[b.subject_code] || b.subject_code || "").trim(), "id", {
+              sensitivity: "base",
+            })
+        ),
+      ] as [string, GradeRow[]]);
+  }, [visibleGrades, subjectNames]);
 
   return (
     <div className="p-6 max-w-6xl mx-auto space-y-5">
@@ -186,7 +228,7 @@ export default function NilaiSiswaPage() {
             <select
               aria-label="Pilih Semester"
               value={selectedSemester}
-              onChange={(e) => setSelectedSemester(e.target.value)}
+              onChange={(e) => { setUserPickedSemester(true); setSelectedSemester(e.target.value); }}
               className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-teal-600 focus:outline-none"
             >
               <option value="ALL">Semua Semester (2020–2027)</option>
@@ -198,7 +240,7 @@ export default function NilaiSiswaPage() {
             </select>
           <button
             type="button"
-            onClick={() => setSelectedSemester("ALL")}
+            onClick={() => { setUserPickedSemester(true); setSelectedSemester("ALL"); }}
             className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
               selectedSemester === "ALL"
                 ? "bg-teal-600 text-white"
@@ -211,7 +253,7 @@ export default function NilaiSiswaPage() {
             <button
               key={sem}
               type="button"
-              onClick={() => setSelectedSemester(sem)}
+              onClick={() => { setUserPickedSemester(true); setSelectedSemester(sem); }}
               className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                 selectedSemester === sem
                   ? "bg-teal-600 text-white"
@@ -263,30 +305,57 @@ export default function NilaiSiswaPage() {
             ) : visibleGrades.length === 0 ? (
               <tr><td colSpan={7} className="py-10 text-center text-slate-400">Belum ada nilai yang dipublikasikan.</td></tr>
             ) : (
-              visibleGrades.map((g, idx) => {
-                const akhir = calcFinalScore(g);
-                const pred = getPredicate(akhir);
-                return (
-                  <tr key={`${normalizeSemesterLabel(g)}-${g.subject_code}-${idx}`} className="hover:bg-slate-50/70">
-                    <td className="py-2.5 px-4 font-mono font-semibold text-emerald-700 border-r border-slate-100">{g.subject_code}</td>
-                    {selectedSemester === "ALL" && (
-                      <td className="py-2.5 px-4 text-slate-600 border-r border-slate-100 whitespace-nowrap">
-                        {normalizeSemesterLabel(g)}
+              selectedSemester === "ALL"
+                ? groupedGrades.flatMap(([semLabel, rows]) => [
+                    <tr key={`group-${semLabel}`} className="bg-emerald-50/70 border-y border-emerald-200/70">
+                      <td colSpan={8} className="py-2 px-4 text-[11px] font-bold uppercase tracking-wide text-emerald-900">
+                        {semLabel} ({rows.length} mapel)
                       </td>
-                    )}
-                    <td className="py-2.5 px-4 font-medium text-slate-900 border-r border-slate-100">{subjectNames[g.subject_code] || g.subject_code}</td>
-                    <td className="py-2.5 px-4 text-center border-r border-slate-100">{g.tugas}</td>
-                    <td className="py-2.5 px-4 text-center border-r border-slate-100">{g.uts}</td>
-                    <td className="py-2.5 px-4 text-center border-r border-slate-100">{g.uas}</td>
-                    <td className="py-2.5 px-4 text-center font-bold text-slate-900 border-r border-slate-100">{akhir}</td>
-                    <td className="py-2.5 px-4 text-center">
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">
-                        {pred.grade} ({pred.label})
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })
+                    </tr>,
+                    ...rows.map((g, idx) => {
+                      const akhir = calcFinalScore(g);
+                      const pred = getPredicate(akhir);
+                      return (
+                        <tr key={`${semLabel}-${g.subject_code}-${idx}`} className="hover:bg-slate-50/70">
+                          <td className="py-2.5 px-4 font-mono font-semibold text-emerald-700 border-r border-slate-100">{g.subject_code}</td>
+                          <td className="py-2.5 px-4 text-slate-600 border-r border-slate-100 whitespace-nowrap">{semLabel}</td>
+                          <td className="py-2.5 px-4 font-medium text-slate-800 border-r border-slate-100">
+                            {subjectNames[g.subject_code] || g.subject_code}
+                          </td>
+                          <td className="py-2.5 px-4 text-center border-r border-slate-100">{g.tugas ?? 0}</td>
+                          <td className="py-2.5 px-4 text-center border-r border-slate-100">{g.uts ?? 0}</td>
+                          <td className="py-2.5 px-4 text-center border-r border-slate-100">{g.uas ?? 0}</td>
+                          <td className="py-2.5 px-4 text-center font-bold text-slate-900 border-r border-slate-100">{akhir}</td>
+                          <td className="py-2.5 px-4 text-center">
+                            <span className="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">
+                              {pred.grade} ({pred.label})
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    }),
+                  ])
+                : visibleGrades.map((g, idx) => {
+                    const akhir = calcFinalScore(g);
+                    const pred = getPredicate(akhir);
+                    return (
+                      <tr key={`${normalizeSemesterLabel(g)}-${g.subject_code}-${idx}`} className="hover:bg-slate-50/70">
+                        <td className="py-2.5 px-4 font-mono font-semibold text-emerald-700 border-r border-slate-100">{g.subject_code}</td>
+                        <td className="py-2.5 px-4 font-medium text-slate-800 border-r border-slate-100">
+                          {subjectNames[g.subject_code] || g.subject_code}
+                        </td>
+                        <td className="py-2.5 px-4 text-center border-r border-slate-100">{g.tugas ?? 0}</td>
+                        <td className="py-2.5 px-4 text-center border-r border-slate-100">{g.uts ?? 0}</td>
+                        <td className="py-2.5 px-4 text-center border-r border-slate-100">{g.uas ?? 0}</td>
+                        <td className="py-2.5 px-4 text-center font-bold text-slate-900 border-r border-slate-100">{akhir}</td>
+                        <td className="py-2.5 px-4 text-center">
+                          <span className="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">
+                            {pred.grade} ({pred.label})
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })
             )}
           </tbody>
         </table>
