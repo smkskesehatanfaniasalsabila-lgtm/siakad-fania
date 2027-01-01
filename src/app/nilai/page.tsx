@@ -78,7 +78,7 @@ export default function NilaiPage() {
       const [cfgRes, mapelRes, siswaRes] = await Promise.all([
         supabase.from("app_settings").select("*").eq("id", 1).single(),
         supabase.from("md_subjects").select("code, name, kktp, grade_level").order("code"),
-        supabase.from("md_students").select("*"),
+        supabase.from("md_students").select("*").order("full_name", { ascending: true }),
       ]);
 
       if (cfgRes.data) {
@@ -131,10 +131,15 @@ export default function NilaiPage() {
     loadGrades();
   }, [selectedMapel, selectedAcademicYear, selectedSemester]);
 
-  const students = allStudents.filter((s) => {
-    if (rombel === "SEMUA") return true;
-    return getStudentRombel(s).toUpperCase() === rombel.toUpperCase();
-  });
+  const students = allStudents
+    .filter((s) => {
+      if (rombel === "SEMUA") return true;
+      return getStudentRombel(s).toUpperCase() === rombel.toUpperCase();
+    })
+    .sort((a, b) =>
+      String(a.full_name ?? "").trim()
+        .localeCompare(String(b.full_name ?? "").trim(), "id", { sensitivity: "base" })
+    );
 
   
   const activeGradeLevel = useMemo(() => {
