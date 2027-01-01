@@ -66,9 +66,9 @@ export default function MapelPage() {
         group_name: group,
         major,
         jp: Number(jp) || 2,
-        kktp: Number(kktp) || 75,,
+        kktp: Number(kktp) || 75,
         grade_level: gradeLevel
-      });
+      })
       if (error) {
         alert("Gagal menyimpan mapel: " + error.message);
       } else {
