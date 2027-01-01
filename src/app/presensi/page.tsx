@@ -54,6 +54,7 @@ export default function PresensiPage() {
   const [recapFilter, setRecapFilter] = useState<"ALL" | "A" | "I" | "S">("ALL");
   const [recapClass, setRecapClass] = useState<string>("ALL");
   const [studentNamesMap, setStudentNamesMap] = useState<Record<string, { name: string; rombel: string }>>({});
+  const [profileNamesMap, setProfileNamesMap] = useState<Record<string, { name: string; rombel: string }>>({});
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
@@ -227,6 +228,19 @@ export default function PresensiPage() {
           }
           setStudentNamesMap(mapObj);
         }
+      const { data: profRows, error: profErr } = await supabase.from("user_profiles").select("*").limit(2000);
+      if (profErr) console.warn("[rekap] user_profiles err:", profErr.message);
+      const pMap: Record<string, { name: string; rombel: string }> = {};
+      for (const raw of (profRows || []) as Array<Record<string, unknown>>) {
+        const nm = String(raw.full_name || raw.name || raw.nama || raw.email || "").trim();
+        const rb = String(raw.rombel_name || raw.rombel || "-").trim();
+        for (const k of [raw.id, raw.user_id, raw.student_id]) {
+          const key = String(k || "").trim();
+          if (key && nm) { pMap[key] = { name: nm, rombel: rb }; pMap[key.toLowerCase()] = { name: nm, rombel: rb }; }
+        }
+      }
+      setProfileNamesMap(pMap);
+      console.info("[rekap] counts:", { rec: (recData || []).length, st: (stRows || []).length, prof: (profRows || []).length, sampleId: ids[0] });
       }
 
     if (error) {
@@ -693,7 +707,7 @@ export default function PresensiPage() {
               if (stCode !== "A" && stCode !== "I" && stCode !== "S") continue;
               const sid = String(r.student_id || "").trim();
               const sidLow = sid.toLowerCase();
-              const dbInfo = studentNamesMap[sid] || studentNamesMap[sidLow];
+              const dbInfo = studentNamesMap[sid] || studentNamesMap[sidLow] || profileNamesMap[sid] || profileNamesMap[sidLow];
               const info = studentLookup.get(sid) || studentLookupLower.get(sidLow);
               const rombel = String(r.rombel_name || dbInfo?.rombel || info?.rombel || "-").trim();
               const shortId = sid ? `ID #${sid.slice(0, 8)}` : "Siswa";
