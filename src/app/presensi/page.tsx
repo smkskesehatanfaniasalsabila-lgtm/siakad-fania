@@ -239,9 +239,14 @@ export default function PresensiPage() {
       }
 
       if (upsertRows.length > 0) {
-        await supabase
+        const { error: upsertErr } = await supabase
           .from("student_attendances")
           .upsert(upsertRows, { onConflict: "student_id,month_key,day_num" });
+        if (upsertErr) {
+          alert("GAGAL SIMPAN KE SUPABASE: " + upsertErr.message);
+          setSavedNotice("Gagal menyimpan ke server: " + upsertErr.message);
+          return;
+        }
       }
 
       setSavedNotice("Data presensi berhasil disimpan ke server!");
