@@ -483,7 +483,7 @@ export default function JadwalPage() {
                   <th className="px-4 py-3 print:border print:border-black print:py-2 border border-slate-400">Kelas</th>
                   <th className="px-4 py-3 print:border print:border-black print:py-2 border border-slate-400">Mata Pelajaran</th>
                   <th className="px-4 py-3 print:border print:border-black print:py-2 border border-slate-400">Guru / Ruang</th>
-                  <th className="print:hidden px-4 py-3 text-center border border-slate-400">Aksi</th>
+                  {isAdmin && <th className="print:hidden px-4 py-3 text-center border border-slate-400">Aksi</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 print:divide-black">
@@ -523,7 +523,7 @@ export default function JadwalPage() {
                           <div className="text-xs text-slate-500 print:text-black">Ruang: {item.room_name}</div>
                         )}
                       </td>
-                      <td className="print:hidden px-4 py-3 text-right border border-slate-300">
+                      {isAdmin && (<td className="print:hidden px-4 py-3 text-right border border-slate-300">
                         <div className="inline-flex items-center gap-1">
                           {!isSiswa && (
                             <a
@@ -549,7 +549,7 @@ export default function JadwalPage() {
                             <Trash2 className="h-4 w-4" />
                           </button>
                         </div>
-                      </td>
+                      </td>)}
                     </tr>
                   ))
                 )}
