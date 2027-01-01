@@ -136,9 +136,6 @@ const SISWA_GROUPS: MenuGroup[] = [
       { href: "/portal-siswa/presensi", label: "Presensi & Kehadiran", icon: CalendarCheck },
       { href: "/jadwal", label: "Jadwal Blok", icon: CalendarDays },
       { href: "/portal-siswa/guru", label: "Data Guru", icon: UserCheck },
-      { href: "/presensi", label: "Presensi Siswa", icon: ClipboardCheck },
-      { href: "/jurnal", label: "Jurnal Mengajar", icon: BookOpen },
-      { href: "/nilai-harian", label: "Nilai Harian", icon: ClipboardList },
     ],
   },
   {
