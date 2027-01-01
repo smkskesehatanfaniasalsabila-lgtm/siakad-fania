@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -24,8 +24,7 @@ import {
   X,
   CalendarCheck,
   ChevronDown,
-  type LucideIcon,
-} from "lucide-react";
+  type LucideIcon,  ClipboardList } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
 type MenuItem = {
@@ -66,6 +65,7 @@ const ADMIN_GROUPS: MenuGroup[] = [
       { href: "/mapel", label: "Mata Pelajaran", icon: BookOpen },
       { href: "/jadwal", label: "Jadwal Blok", icon: CalendarDays },      { href: "/presensi", label: "Presensi Siswa", icon: ClipboardCheck },
       { href: "/jurnal", label: "Jurnal Mengajar", icon: BookOpen },
+      { href: "/nilai-harian", label: "Nilai Harian", icon: ClipboardList },
       { href: "/nilai", label: "E-Rapor", icon: FileSpreadsheet },
       { href: "/nilai/transkrip", label: "Transkrip & Ijazah", icon: GraduationCap },
       { href: "/pkl", label: "PKL / DUDIKA", icon: Briefcase },
@@ -107,6 +107,7 @@ const GURU_GROUPS: MenuGroup[] = [
       { href: "/jadwal", label: "Jadwal Blok", icon: CalendarDays },
       { href: "/presensi", label: "Presensi Siswa", icon: ClipboardCheck },
       { href: "/jurnal", label: "Jurnal Mengajar", icon: BookOpen },
+      { href: "/nilai-harian", label: "Nilai Harian", icon: ClipboardList },
       { href: "/nilai", label: "E-Rapor (Input Nilai)", icon: FileSpreadsheet },
       { href: "/pkl", label: "PKL / DUDIKA", icon: Briefcase },
     ],
@@ -137,6 +138,7 @@ const SISWA_GROUPS: MenuGroup[] = [
       { href: "/portal-siswa/guru", label: "Data Guru", icon: UserCheck },
       { href: "/presensi", label: "Presensi Siswa", icon: ClipboardCheck },
       { href: "/jurnal", label: "Jurnal Mengajar", icon: BookOpen },
+      { href: "/nilai-harian", label: "Nilai Harian", icon: ClipboardList },
     ],
   },
   {
@@ -354,3 +356,4 @@ export default function Sidebar() {
     </>
   );
 }
+
