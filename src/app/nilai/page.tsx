@@ -57,6 +57,8 @@ function getPredicate(score: number) {
 
 export default function NilaiPage() {
   const [rombel, setRombel] = useState("SEMUA");
+  const [selectedAcademicYear, setSelectedAcademicYear] = useState<string>("2026/2027");
+  const [selectedSemester, setSelectedSemester] = useState<string>("Genap");
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [selectedMapel, setSelectedMapel] = useState("");
   const [allStudents, setAllStudents] = useState<Student[]>([]);
@@ -79,6 +81,8 @@ export default function NilaiPage() {
       if (cfgRes.data) {
         setTahunAjaran(cfgRes.data.tahun_ajaran || "2026/2027");
         setSemester(cfgRes.data.semester || "Genap");
+        setSelectedAcademicYear(cfgRes.data.tahun_ajaran || "2026/2027");
+        setSelectedSemester(cfgRes.data.semester || "Genap");
       }
 
       if (mapelRes.data && mapelRes.data.length > 0) {
@@ -104,8 +108,8 @@ export default function NilaiPage() {
         .from("tr_grades")
         .select("student_id, tugas, uts, uas")
         .eq("subject_code", selectedMapel)
-        .eq("tahun_ajaran", tahunAjaran)
-        .eq("semester", semester);
+        .eq("tahun_ajaran", selectedAcademicYear)
+        .eq("semester", selectedSemester);
 
       const map: Record<string, ScoreEntry> = {};
       (data || []).forEach((row) => {
@@ -118,7 +122,7 @@ export default function NilaiPage() {
       setScores(map);
     };
     loadGrades();
-  }, [selectedMapel, tahunAjaran, semester]);
+  }, [selectedMapel, selectedAcademicYear, selectedSemester]);
 
   const students = allStudents.filter((s) => {
     if (rombel === "SEMUA") return true;
@@ -127,7 +131,7 @@ export default function NilaiPage() {
 
   const activeSubject = subjects.find((m) => m.code === selectedMapel) || { code: "-", name: "-", kktp: 75 };
   const kktp = activeSubject.kktp;
-  const periode = `TA ${tahunAjaran} • Semester ${semester}`;
+  const periode = `TA ${selectedAcademicYear} • Semester ${selectedSemester}`;
 
   const handleChangeScore = (studentId: string, field: keyof ScoreEntry, val: string) => {
     const num = Math.max(0, Math.min(100, Number(val) || 0));
@@ -150,8 +154,8 @@ export default function NilaiPage() {
       return {
         student_id: String(st.id),
         subject_code: selectedMapel,
-        tahun_ajaran: tahunAjaran,
-        semester,
+        tahun_ajaran: selectedAcademicYear,
+        semester: selectedSemester,
         tugas: entry.tugas,
         uts: entry.uts,
         uas: entry.uas,
@@ -272,6 +276,28 @@ export default function NilaiPage() {
               ))}
             </select>
           </div>
+            {/* Filter Tahun Ajaran & Semester */}
+<div className="flex flex-wrap gap-2">
+  <select
+    value={selectedAcademicYear}
+    onChange={(e) => setSelectedAcademicYear(e.target.value)}
+    className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+    aria-label="Filter Tahun Ajaran"
+  >
+    <option value="2024/2025">TA 2024/2025</option>
+    <option value="2025/2026">TA 2025/2026</option>
+    <option value="2026/2027">TA 2026/2027</option>
+  </select>
+  <select
+    value={selectedSemester}
+    onChange={(e) => setSelectedSemester(e.target.value)}
+    className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+    aria-label="Filter Semester"
+  >
+    <option value="Ganjil">Semester Ganjil</option>
+    <option value="Genap">Semester Genap</option>
+  </select>
+</div>
           <div>
             <label className="block text-[11px] font-semibold text-slate-600 mb-1">
               Pilih Mata Pelajaran ({subjects.length})
