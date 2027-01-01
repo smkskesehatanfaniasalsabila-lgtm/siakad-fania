@@ -162,7 +162,7 @@ export default function LoginPage() {
       {/* Panel Kiri */}
       <div className="relative hidden lg:flex lg:w-1/2 bg-gradient-to-br from-emerald-700 via-emerald-800 to-teal-900 text-white p-12 flex-col justify-between overflow-hidden">
         <img
-          src="/images/gedung-smk.jpg"
+          src="/gedung-smk.jpg"
           alt="Gedung SMKS Kesehatan Fania Salsabila Jambi"
           className="absolute inset-0 h-full w-full object-cover opacity-30 pointer-events-none"
         />
