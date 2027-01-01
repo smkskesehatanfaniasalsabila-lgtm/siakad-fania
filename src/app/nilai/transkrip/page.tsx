@@ -534,7 +534,6 @@ const syncFromERapor = async () => {
       setSelectedStudent(filteredStudentList[0]);
     }
   }, [search, filteredStudentList, selectedStudent]);
-, [selectedStudent, selectedStudent, grades]);
 
   return (
     <main className="p-6 md:p-10 font-sans print:p-0">
