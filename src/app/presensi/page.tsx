@@ -200,9 +200,16 @@ export default function PresensiPage() {
       .order("created_at", { ascending: false });
       const { data: recData } = await supabase
         .from("attendance_records").select("student_id, rombel_name, status, academic_year, semester, subject_code, attendance_date")
-        .in("status", ["A", "I", "S"]);
+        .in("status", ["A", "I", "S"])
+        .limit(5000);
       if (Array.isArray(recData)) {
         setAttendanceRecap(recData as Array<{ student_id: string; rombel_name: string; status: string; academic_year?: string | null; semester?: string | null; subject_code?: string | null; attendance_date?: string | null }>);
+        const byClass: Record<string, number> = {};
+        for (const r of recData as Array<{ rombel_name?: string }>) {
+          const k = String(r.rombel_name || "-").trim();
+          byClass[k] = (byClass[k] || 0) + 1;
+        }
+        console.info("[rekap-audit] attendance_records AIS:", recData.length, byClass);
       }
       const ids = Array.from(
         new Set(
