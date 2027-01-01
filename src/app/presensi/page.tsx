@@ -884,6 +884,7 @@ export default function PresensiPage() {
                             <td className="py-2 px-3 text-center font-semibold text-rose-700">{row.A}</td>
                             <td className="py-2 px-3 text-center font-semibold text-sky-700">{row.I}</td>
                             <td className="py-2 px-3 text-center font-semibold text-amber-700">{row.S}</td>
+                            <td className="py-2 px-3 text-right font-bold text-[#0f766e]">{row.A + row.I + row.S}</td>
                           </tr>
                         ))}
                       </tbody>
