@@ -198,7 +198,7 @@ export default function PresensiPage() {
       .select("id, journal_date, rombel_name, subject_name, teacher_name, topic, present_count, absent_count, notes")
       .order("journal_date", { ascending: false })
       .order("created_at", { ascending: false });
-      const { data: recData } = await supabase
+      const { data: recData, error: recError } = await supabase
         .from("attendance_records").select("student_id, rombel_name, status, academic_year, semester, subject_code, attendance_date")
         .in("status", ["A", "I", "S"])
         .limit(5000);
@@ -209,7 +209,7 @@ export default function PresensiPage() {
           const k = String(r.rombel_name || "-").trim();
           byClass[k] = (byClass[k] || 0) + 1;
         }
-        console.info("[rekap-audit] attendance_records AIS:", recData.length, byClass);
+        console.info("[rekap-audit] attendance_records AIS:", recData.length, byClass, "err:", recError?.message || null);
       }
       const ids = Array.from(
         new Set(
