@@ -308,7 +308,31 @@ export default function TranskripPage() {
       setMessage({ type: "err", text: "Gagal menghapus: " + error.message });
     }
   }
-  const syncFromERapor = async () => {
+  
+const extractGradeScore = (r: Record<string, any>): number => {
+  const candidates = [
+    "final_score", "nilai_akhir", "nilai_rapor", "rapor", "nilai",
+    "score", "grade", "avg", "average", "rerata", "rata_rata", "value",
+    "uts", "uas", "pts", "pas", "sas", "sumatif", "knowledge_score", "skill_score"
+  ];
+  for (const k of candidates) {
+    if (k in r && r[k] !== null && r[k] !== undefined && r[k] !== "") {
+      const n = Number(String(r[k]).replace(",", "."));
+      if (!Number.isNaN(n)) return n;
+    }
+  }
+  // Fallback: cari kolom angka pertama yang bukan ID/NISN/tahun/semester
+  for (const [k, v] of Object.entries(r)) {
+    if (/id|nisn|nis|nip|year|tahun|semester|sem|created|updated|code|kode/i.test(k)) continue;
+    if (typeof v === "number" && !Number.isNaN(v)) return v;
+    if (typeof v === "string" && v.trim() !== "" && !Number.isNaN(Number(v.replace(",", ".")))) {
+      return Number(v.replace(",", "."));
+    }
+  }
+  return 0;
+};
+
+const syncFromERapor = async () => {
     try {
       const { data: trRows, error: trErr } = await supabase
         .from("tr_grades")
@@ -319,7 +343,6 @@ export default function TranskripPage() {
         return;
       }
 
-      // Coba ambil master siswa untuk melengkapi nama & NISN jika di tr_grades hanya ada ID/NISN
       const studentById = new Map<string, { name: string; nisn: string | null; rombel: string | null }>();
       const studentByNisn = new Map<string, { name: string; rombel: string | null }>();
       for (const tbl of ["md_students", "students"]) {
@@ -355,13 +378,13 @@ export default function TranskripPage() {
       const hasSchemaSample = allowedKeys.size > 0;
       const pickKey = (candidates: string[]) => candidates.find((k) => allowedKeys.has(k));
 
-      const kStudent = pickKey(["student_name", "nama_siswa"]);
-      const kNisn = pickKey(["nisn"]);
-      const kRombel = pickKey(["rombel_name", "rombel", "class_name", "kelas"]);
-      const kYear = pickKey(["academic_year", "tahun_ajaran"]);
-      const kSem = pickKey(["semester"]);
-      const kSubject = pickKey(["subject_name", "nama_mapel", "mapel"]);
-      const kScore = pickKey(["final_score", "nilai_akhir", "nilai", "score", "grade", "value"]);
+      const kStudent = pickKey(["student_name", "nama_siswa"]) ?? "student_name";
+      const kNisn = pickKey(["nisn"]) ?? "nisn";
+      const kRombel = pickKey(["rombel_name", "rombel", "class_name", "kelas"]) ?? "rombel_name";
+      const kYear = pickKey(["academic_year", "tahun_ajaran"]) ?? "academic_year";
+      const kSem = pickKey(["semester"]) ?? "semester";
+      const kSubject = pickKey(["subject_name", "nama_mapel", "mapel"]) ?? "subject_name";
+      const kScore = pickKey(["final_score", "nilai_akhir", "nilai", "score", "grade", "value"]) ?? "final_score";
 
       const existingByKey = new Map<string, any>();
       for (const r of (existingRows || []) as any[]) {
@@ -385,7 +408,7 @@ export default function TranskripPage() {
         const matchedByNisn = rawNisn ? studentByNisn.get(rawNisn) : undefined;
 
         const studentName =
-          (r.student_name ?? r.nama_siswa ?? "").toString().trim() ||
+          (r.student_name ?? r.nama_siswa ?? r.full_name ?? r.nama ?? "").toString().trim() ||
           matchedById?.name ||
           matchedByNisn?.name ||
           "Tanpa Nama";
@@ -407,9 +430,7 @@ export default function TranskripPage() {
           rawCode ||
           "Mapel";
 
-        const rawScore =
-          r.final_score ?? r.nilai_akhir ?? r.nilai ?? r.score ?? r.grade ?? r.value ?? 0;
-        const finalScore = Number(rawScore) || 0;
+        const finalScore = extractGradeScore(r);
 
         const key = [
           (nisn ?? studentName).toLowerCase(),
@@ -421,38 +442,31 @@ export default function TranskripPage() {
 
         const existing = existingByKey.get(key);
         if (existing?.id) {
-          const prevScore = Number(existing.final_score ?? existing.nilai_akhir ?? existing.score ?? 0) || 0;
-          const prevName = (existing.student_name ?? "").toString().trim();
-          if (finalScore !== prevScore || (prevName === "Tanpa Nama" && studentName !== "Tanpa Nama")) {
-            const patch: Record<string, any> = {};
-            if (kStudent && studentName !== "Tanpa Nama") patch[kStudent] = studentName;
-            if (kNisn && nisn) patch[kNisn] = nisn;
-            if (kRombel && rombelName !== "Tanpa Rombel") patch[kRombel] = rombelName;
-            if (kScore) patch[kScore] = finalScore;
-            if (Object.keys(patch).length > 0) {
-              toUpdate.push({ id: existing.id, patch });
-            }
+          const prevScore = extractGradeScore(existing);
+          const prevName = (existing.student_name ?? existing.nama_siswa ?? "").toString().trim();
+          const patch: Record<string, any> = {};
+          if (studentName !== "Tanpa Nama" && (!prevName || prevName === "Tanpa Nama")) {
+            patch[kStudent] = studentName;
+          }
+          if (nisn && !existing.nisn) patch[kNisn] = nisn;
+          if (rombelName !== "Tanpa Rombel" && !existing.rombel_name) patch[kRombel] = rombelName;
+          if (finalScore !== prevScore) patch[kScore] = finalScore;
+          if (Object.keys(patch).length > 0) {
+            toUpdate.push({ id: existing.id, patch });
           }
           continue;
         }
 
-        const row: Record<string, any> = {};
-        if (!hasSchemaSample) {
-          row.student_name = studentName;
-          if (nisn) row.nisn = nisn;
-          row.rombel_name = rombelName;
-          row.academic_year = academicYear;
-          row.semester = semester;
-          row.subject_name = subjectName;
-          row.final_score = finalScore;
-        } else {
-          if (kStudent) row[kStudent] = studentName;
-          if (kNisn && nisn) row[kNisn] = nisn;
-          if (kRombel) row[kRombel] = rombelName;
-          if (kYear) row[kYear] = academicYear;
-          if (kSem) row[kSem] = semester;
-          if (kSubject) row[kSubject] = subjectName;
-          if (kScore) row[kScore] = finalScore;
+        const row: Record<string, any> = {
+          [kStudent]: studentName,
+          [kRombel]: rombelName,
+          [kYear]: academicYear,
+          [kSem]: semester,
+          [kSubject]: subjectName,
+          [kScore]: finalScore,
+        };
+        if (nisn && (!hasSchemaSample || allowedKeys.has(kNisn))) {
+          row[kNisn] = nisn;
         }
         existingByKey.set(key, { ...row, id: "pending" });
         toInsert.push(row);
@@ -478,9 +492,9 @@ export default function TranskripPage() {
         setGrades(refreshedGrades as Grade[]);
       }
 
-      const sampleKeys = Object.keys(trRows[0] || {}).slice(0, 8).join(", ");
+      const keysList = Object.keys(trRows[0] || {}).join(", ");
       alert(
-        `Sinkronisasi selesai: ${toInsert.length} baru, ${toUpdate.length} diperbarui (total E-Rapor: ${trRows.length}). Kolom tr_grades: ${sampleKeys}`
+        `Sinkronisasi selesai: ${toInsert.length} baru, ${toUpdate.length} diperbarui (total E-Rapor: ${trRows.length}). Kolom tr_grades: ${keysList}`
       );
     } catch (e: any) {
       alert("Gagal sinkron E-Rapor: " + (e?.message || e));
