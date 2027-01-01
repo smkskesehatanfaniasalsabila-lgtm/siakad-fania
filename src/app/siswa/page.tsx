@@ -259,7 +259,7 @@ export default function SiswaPage() {
             <ImportSiswaExcel onSuccess={fetchData} />
           <button
               onClick={handlePrintF4}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#cfe0da] bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#cfe0da] bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-100 transition-colors"
             >
               <Printer className="h-4 w-4 text-teal-600" />
               Download PDF / Cetak F4
@@ -389,7 +389,7 @@ export default function SiswaPage() {
               <button
                 type="button"
                 onClick={resetForm}
-                className="rounded-xl border border-[#cfe0da] px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                className="rounded-xl border border-[#cfe0da] px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100"
               >
                 Batal
               </button>
@@ -409,7 +409,7 @@ export default function SiswaPage() {
         )}
 
         <div className="rounded-2xl border border-[#cfe0da] bg-white shadow-sm overflow-hidden print:rounded-none print:border-black print:shadow-none">
-          <div className="print:hidden flex items-center justify-between border-b border-slate-100 p-4 gap-4">
+          <div className="print:hidden flex items-center justify-between border-b border-slate-300 p-4 gap-4">
             <div className="relative flex-1 max-w-sm">
               <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -454,7 +454,7 @@ export default function SiswaPage() {
                     setMajorFilter("ALL");
                     setClassFilter("ALL");
                   }}
-                  className="rounded-xl border border-[#cfe0da] bg-slate-50 px-2.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100"
+                  className="rounded-xl border border-[#cfe0da] bg-slate-100 px-2.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100"
                 >
                   Reset Filter
                 </button>
@@ -468,7 +468,7 @@ export default function SiswaPage() {
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm print:text-xs">
-              <thead className="bg-slate-50 text-xs font-semibold uppercase text-slate-500 border-b border-slate-100 print:bg-slate-100 print:text-black print:border-black">
+              <thead className="bg-slate-100 text-xs font-semibold uppercase text-slate-500 border-b border-slate-300 print:bg-slate-100 print:text-black print:border-black">
                 <tr>
                   <th className="px-4 py-3 print:border print:border-black print:py-2 w-12 text-center">
                     No
@@ -491,25 +491,25 @@ export default function SiswaPage() {
                   <th className="px-4 py-3 print:border print:border-black print:py-2">
                     Status
                   </th>
-                  <th className="print:hidden px-4 py-3 text-right">Aksi</th>
+                  <th className="print:hidden px-4 py-3 text-right border border-slate-300">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 print:divide-black">
+              <tbody className="divide-y divide-slate-300 print:divide-black">
                 {loading ? (
                   <tr>
-                    <td colSpan={8} className="px-4 py-8 text-center text-slate-400">
+                    <td colSpan={8} className="px-4 py-8 text-center text-slate-400 border border-slate-300">
                       Memuat data dari Supabase...
                     </td>
                   </tr>
                 ) : filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="px-4 py-8 text-center text-slate-400">
+                    <td colSpan={8} className="px-4 py-8 text-center text-slate-400 border border-slate-300">
                       Belum ada data siswa. Klik tombol <b>Tambah Siswa</b> untuk memulai.
                     </td>
                   </tr>
                 ) : (
                   filtered.map((s, idx) => (
-                    <tr key={s.id} className="hover:bg-slate-50/70">
+                    <tr key={s.id} className="hover:bg-slate-100/70">
                       <td className="px-4 py-3 text-center text-slate-500 print:border print:border-black print:py-1.5 print:text-black">
                         {idx + 1}
                       </td>
@@ -539,7 +539,7 @@ export default function SiswaPage() {
                           {s.status}
                         </span>
                       </td>
-                      <td className="print:hidden px-4 py-3 text-right">
+                      <td className="print:hidden px-4 py-3 text-right border border-slate-300">
                         <div className="inline-flex items-center gap-1">
                           <button
                             onClick={() => handleEdit(s)}
@@ -577,5 +577,6 @@ export default function SiswaPage() {
     </main>
   );
 }
+
 
 
