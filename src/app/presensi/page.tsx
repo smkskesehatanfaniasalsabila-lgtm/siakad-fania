@@ -93,9 +93,7 @@ export default function PresensiPage() {
         .then(({ data, error }) => {
           if (error || !data) return;
           if (data.tahun_ajaran) setAcademicYear(String(data.tahun_ajaran));
-          if (data.semester) setSemester(String(data.semester));
-        })
-        .catch(() => {});
+        }, () => {});
     }
   }, []);
 
