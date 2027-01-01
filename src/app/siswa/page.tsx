@@ -49,13 +49,19 @@ export default function SiswaPage() {
 
   async function fetchData() {
     setLoading(true);
-    const [{ data: sData }, { data: mData }] = await Promise.all([
-      supabase
+    let sRes = await supabase
+      .from("md_students")
+      .select("id, nisn, nis, full_name, rombel, gender, status, major_id, md_majors(code, name)")
+      .order("full_name", { ascending: true });
+    if (sRes.error) {
+      // rombelFallback: jika kolom rombel belum ada di skema DB, pakai query dasar
+      sRes = await supabase
         .from("md_students")
         .select("id, nisn, nis, full_name, gender, status, major_id, md_majors(code, name)")
-        .order("full_name", { ascending: true }),
-      supabase.from("md_majors").select("id, code, name").order("code"),
-    ]);
+        .order("full_name", { ascending: true });
+    }
+    const { data: mData } = await supabase.from("md_majors").select("id, code, name").order("code");
+    const sData = sRes.data;
 
     setStudents((sData as unknown as Student[]) || []);
     supabase
@@ -489,6 +495,9 @@ export default function SiswaPage() {
                       </td>
                       <td className="px-4 py-3 font-medium text-slate-900 print:border print:border-black print:py-1.5 print:text-black">
                         {s.full_name}
+                      </td>
+                      <td className="px-4 py-3 text-slate-600 print:border print:border-black print:py-1.5 print:text-black">
+                        {getRombelName(s) || "-"}
                       </td>
                       <td className="px-4 py-3 text-center text-slate-600 print:border print:border-black print:py-1.5 print:text-black">
                         {s.gender ?? "-"}
