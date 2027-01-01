@@ -312,31 +312,50 @@ export default function TranskripPage() {
     try {
       const { data: trRows, error: trErr } = await supabase
         .from("tr_grades")
-        .select("student_id, subject_code, subject_name, academic_year, semester, final_score");
+        .select("*");
       if (trErr) throw trErr;
       if (!trRows || trRows.length === 0) {
         alert("Tidak ada data di tr_grades untuk disinkronkan.");
         return;
       }
-      const payload = trRows.map((r: any) => ({
-        student_id: r.student_id,
-        subject_code: r.subject_code,
-        subject_name: r.subject_name,
-        academic_year: r.academic_year,
-        semester: r.semester,
-        final_score: Number(r.final_score) || 0,
-      }));
+
+      const payload = trRows.map((r: any) => {
+        const rawScore =
+          r.final_score ?? r.nilai_akhir ?? r.score ?? r.grade ?? r.value ?? 0;
+        const row: Record<string, any> = {
+          student_name: r.student_name ?? r.nama_siswa ?? null,
+          nisn: r.nisn ?? null,
+          rombel_name: r.rombel_name ?? r.rombel ?? null,
+          academic_year: r.academic_year ?? r.tahun_ajaran ?? null,
+          semester: r.semester ?? null,
+          final_score: Number(rawScore) || 0,
+        };
+        if (r.subject_code ?? r.kode_mapel) {
+          row.subject_code = r.subject_code ?? r.kode_mapel;
+        }
+        if (r.subject_name ?? r.nama_mapel ?? r.mapel) {
+          row.subject_name = r.subject_name ?? r.nama_mapel ?? r.mapel;
+        }
+        return row;
+      });
+
+      // Coba upsert jika ada unique key, lalu fallback insert jika constraint belum ada
       const { error: upErr } = await supabase
         .from("md_grades")
-        .upsert(payload, { onConflict: "student_id,subject_code,academic_year,semester" });
-      if (upErr) throw upErr;
-      alert(`Sinkronisasi selesai: ${payload.length} baris nilai masuk ke transkrip.`);
+        .upsert(payload, { onConflict: "nisn,academic_year,semester,subject_name" });
+
+      if (upErr) {
+        const { error: insErr } = await supabase.from("md_grades").insert(payload);
+        if (insErr) throw insErr;
+      }
+
       const { data: refreshedGrades, error: refErr } = await supabase
         .from("md_grades")
         .select("*");
       if (!refErr && Array.isArray(refreshedGrades)) {
         setGrades(refreshedGrades as Grade[]);
       }
+      alert(`Sinkronisasi selesai: ${payload.length} baris nilai diproses.`);
     } catch (e: any) {
       alert("Gagal sinkron E-Rapor: " + (e?.message || e));
     }
