@@ -56,6 +56,21 @@ export default function PenggunaPage() {
     fetchAll();
   }, []);
 
+  // DUPLICATE-STUDENT-ID-SET
+  const duplicateStudentIds = (() => {
+    const counts = new Map<string, number>();
+    for (const row of users) {
+      const sid = String(row.student_id || "").trim();
+      if (!sid) continue;
+      counts.set(sid, (counts.get(sid) || 0) + 1);
+    }
+    const dupes = new Set<string>();
+    for (const [sid, count] of counts.entries()) {
+      if (count > 1) dupes.add(sid);
+    }
+    return dupes;
+  })();
+
   const handleLinkStudent = async (userId: string, studentId: string) => {
     // GUARD-DUPLICATE-STUDENT-LINK
     if (studentId) {
@@ -178,12 +193,23 @@ export default function PenggunaPage() {
                     {u.role === "siswa" ? (
                       <div className="inline-flex items-center gap-1.5 w-full">
                         <Link2 className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-                        <StudentLinkCombobox
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <StudentLinkCombobox
                             students={students}
                             value={u.student_id || ""}
                             accountNameHint={u.full_name || ""}
                             onChange={(studentId) => handleLinkStudent(u.id, studentId)}
                           />
+                          {/* DUPLICATE-STUDENT-BADGE */}
+                          {u.student_id && duplicateStudentIds.has(String(u.student_id)) && (
+                            <span
+                              title="ID siswa ini tertaut ke lebih dari satu akun"
+                              className="inline-flex items-center rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800"
+                            >
+                              Duplikat
+                            </span>
+                          )}
+                        </div>
                       </div>
                     ) : (
                       <span className="text-slate-400">-</span>
