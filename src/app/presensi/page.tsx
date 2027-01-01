@@ -219,6 +219,19 @@ export default function PresensiPage() {
     }
   }
 
+  
+  function canonTeacherKey(raw: string): string {
+    return String(raw || "")
+      .toLowerCase()
+      .replace(/\b(drs?|dra|prof|h|hj|s\.pd|s\.kom|s\.si|s\.sos|s\.e|m\.pd|m\.kom|m\.si|gr|apt|ners)\b/gi, " ")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim()
+      .replace(/\s+/g, " ");
+  }
+  function canonClassKey(raw: string): string {
+    return String(raw || "").trim().toLowerCase().replace(/\s+/g, " ");
+  }
+
   function setStudentStatus(studentId: string, st: "H" | "S" | "I" | "A") {
     setAttendanceMap((prev) => {
       const next = { ...prev, [studentId]: st };
@@ -793,25 +806,27 @@ export default function PresensiPage() {
             const teacherCanonicalMap = new Map<string, string>();
             for (const mt of masterTeachers) {
               const clean = String(mt || "").trim();
-              if (!clean) continue;
-              const k = clean.toLowerCase();
+              const k = canonTeacherKey(clean);
+              if (!k) continue;
               if (!teacherCanonicalMap.has(k)) teacherCanonicalMap.set(k, clean);
               teacherOptionsSet.add(teacherCanonicalMap.get(k)!);
             }
             for (const j of (items || []) as Array<Record<string, unknown>>) {
               const tName = String(j.teacher_name || "").trim();
-              if (tName) {
-                const k = tName.toLowerCase();
+              const k = canonTeacherKey(tName);
+              const dKey = String(j.journal_date || "").slice(0, 10);
+              const rKey = canonClassKey(String(j.rombel_name || ""));
+              const sRaw = String(j.subject_name || "").trim().toLowerCase();
+              const sCode = sRaw.replace(/[^a-z0-9]+/g, "");
+              if (k) {
                 const canon = teacherCanonicalMap.get(k) || tName;
                 teacherCanonicalMap.set(k, canon);
                 teacherOptionsSet.add(canon);
-              }
-              const dKey = String(j.journal_date || "").slice(0, 10);
-              const rKey = String(j.rombel_name || "").trim().toLowerCase();
-              const sKey = String(j.subject_name || "").trim().toLowerCase();
-              if (tName && dKey && rKey) {
-                journalTeacherMap.set(`${dKey}|${rKey}|${sKey}`, tName);
-                journalTeacherMap.set(`${dKey}|${rKey}|`, tName);
+                if (dKey && rKey) {
+                  if (sRaw) journalTeacherMap.set(`${dKey}|${rKey}|${sRaw}`, canon);
+                  if (sCode) journalTeacherMap.set(`${dKey}|${rKey}|${sCode}`, canon);
+                  journalTeacherMap.set(`${dKey}|${rKey}|`, canon);
+                }
               }
             }
             const teacherOptions = Array.from(teacherOptionsSet).sort((a, b) => a.localeCompare(b, "id"));
@@ -827,12 +842,15 @@ export default function PresensiPage() {
               const dKey = String(r.attendance_date || "").slice(0, 10);
               const rKey = rowClass.toLowerCase();
               const sKey = String(r.subject_code || "").trim().toLowerCase();
+              const sRawRec = String(r.subject_code || "").trim().toLowerCase();
+              const sCodeRec = sRawRec.replace(/[^a-z0-9]+/g, "");
               const rowTeacher =
-                journalTeacherMap.get(`${dKey}|${rKey}|${sKey}`) ||
+                journalTeacherMap.get(`${dKey}|${rKey}|${sRawRec}`) ||
+                journalTeacherMap.get(`${dKey}|${rKey}|${sCodeRec}`) ||
                 journalTeacherMap.get(`${dKey}|${rKey}|`) ||
                 "-";
-              if (recapTeacher !== "ALL" && rowTeacher.toLowerCase() !== recapTeacher.toLowerCase()) continue;
-              if (recapClass !== "ALL" && rowClass !== recapClass) continue;
+              if (recapTeacher !== "ALL" && canonTeacherKey(rowTeacher) !== canonTeacherKey(recapTeacher)) continue;
+              if (recapClass !== "ALL" && canonClassKey(rowClass) !== canonClassKey(recapClass)) continue;
               const stCode = String(r.status || "").toUpperCase();
               if (stCode !== "A" && stCode !== "I" && stCode !== "S") continue;
               const sid = String(r.student_id || "").trim();
