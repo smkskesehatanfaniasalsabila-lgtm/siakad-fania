@@ -309,25 +309,28 @@ export default function TranskripPage() {
     }
   }
   
+const toNum = (v: unknown): number | null => {
+  if (v === null || v === undefined || v === "") return null;
+  const n = Number(String(v).replace(",", "."));
+  return Number.isNaN(n) ? null : n;
+};
+
 const extractGradeScore = (r: Record<string, any>): number => {
-  const candidates = [
-    "final_score", "nilai_akhir", "nilai_rapor", "rapor", "nilai",
-    "score", "grade", "avg", "average", "rerata", "rata_rata", "value",
-    "uts", "uas", "pts", "pas", "sas", "sumatif", "knowledge_score", "skill_score"
-  ];
-  for (const k of candidates) {
-    if (k in r && r[k] !== null && r[k] !== undefined && r[k] !== "") {
-      const n = Number(String(r[k]).replace(",", "."));
-      if (!Number.isNaN(n)) return n;
-    }
+  const parts = [toNum(r.tugas), toNum(r.uts), toNum(r.uas)].filter(
+    (n): n is number => n !== null
+  );
+  if (parts.length > 0) {
+    const avg = parts.reduce((a, b) => a + b, 0) / parts.length;
+    return Number(avg.toFixed(2));
   }
-  // Fallback: cari kolom angka pertama yang bukan ID/NISN/tahun/semester
-  for (const [k, v] of Object.entries(r)) {
-    if (/id|nisn|nis|nip|year|tahun|semester|sem|created|updated|code|kode/i.test(k)) continue;
-    if (typeof v === "number" && !Number.isNaN(v)) return v;
-    if (typeof v === "string" && v.trim() !== "" && !Number.isNaN(Number(v.replace(",", ".")))) {
-      return Number(v.replace(",", "."));
-    }
+
+  const directCandidates = [
+    "final_score", "nilai_akhir", "nilai_rapor", "rapor", "nilai",
+    "score", "grade", "avg", "average", "rerata", "rata_rata", "value"
+  ];
+  for (const k of directCandidates) {
+    const n = toNum(r[k]);
+    if (n !== null) return Number(n.toFixed(2));
   }
   return 0;
 };
@@ -345,17 +348,20 @@ const syncFromERapor = async () => {
 
       const studentById = new Map<string, { name: string; nisn: string | null; rombel: string | null }>();
       const studentByNisn = new Map<string, { name: string; rombel: string | null }>();
-      for (const tbl of ["md_students", "students"]) {
+      for (const tbl of ["md_students", "students", "profiles"]) {
         const { data: stRows, error: stErr } = await supabase.from(tbl).select("*");
         if (!stErr && Array.isArray(stRows) && stRows.length > 0) {
           for (const s of stRows as any[]) {
             const name = (s.full_name ?? s.student_name ?? s.name ?? s.nama ?? "").toString().trim();
             const nisn = (s.nisn ?? s.nis ?? "").toString().trim() || null;
-            const rombel = (s.rombel_name ?? s.rombel ?? s.class_name ?? s.kelas ?? "").toString().trim() || null;
+            const rombel =
+              (s.rombel_name ?? s.rombel ?? s.class_name ?? s.kelas ?? "").toString().trim() || null;
             if (s.id && name) studentById.set(String(s.id), { name, nisn, rombel });
+            if (s.user_id && name && !studentById.has(String(s.user_id))) {
+              studentById.set(String(s.user_id), { name, nisn, rombel });
+            }
             if (nisn && name) studentByNisn.set(nisn, { name, rombel });
           }
-          break;
         }
       }
 
@@ -411,14 +417,14 @@ const syncFromERapor = async () => {
           (r.student_name ?? r.nama_siswa ?? r.full_name ?? r.nama ?? "").toString().trim() ||
           matchedById?.name ||
           matchedByNisn?.name ||
-          "Tanpa Nama";
+          (stId ? `Siswa ${stId.slice(0, 8)}` : "Tanpa Nama");
         const nisn = rawNisn || matchedById?.nisn || null;
         const rombelName =
           (r.rombel_name ?? r.rombel ?? r.class_name ?? r.kelas ?? "").toString().trim() ||
           matchedById?.rombel ||
           matchedByNisn?.rombel ||
           "Tanpa Rombel";
-        const academicYear = (r.academic_year ?? r.tahun_ajaran ?? "2026/2027").toString().trim();
+        const academicYear = (r.tahun_ajaran ?? r.academic_year ?? "2026/2027").toString().trim();
         const semester = (r.semester ?? "Ganjil").toString().trim();
 
         const rawCode = (r.subject_code ?? r.kode_mapel ?? r.code ?? "").toString().trim();
@@ -442,15 +448,22 @@ const syncFromERapor = async () => {
 
         const existing = existingByKey.get(key);
         if (existing?.id) {
-          const prevScore = extractGradeScore(existing);
-          const prevName = (existing.student_name ?? existing.nama_siswa ?? "").toString().trim();
+          const prevScore = toNum(existing[kScore] ?? existing.final_score ?? existing.nilai_akhir ?? existing.score) ?? 0;
+          const prevName = (existing[kStudent] ?? existing.student_name ?? "").toString().trim();
+          const prevRombel = (existing[kRombel] ?? existing.rombel_name ?? "").toString().trim();
           const patch: Record<string, any> = {};
-          if (studentName !== "Tanpa Nama" && (!prevName || prevName === "Tanpa Nama")) {
-            patch[kStudent] = studentName;
+
+          if (!prevName || prevName === "Tanpa Nama" || prevName.startsWith("Siswa ")) {
+            if (!studentName.startsWith("Siswa ") && studentName !== "Tanpa Nama") {
+              patch[kStudent] = studentName;
+            }
           }
-          if (nisn && !existing.nisn) patch[kNisn] = nisn;
-          if (rombelName !== "Tanpa Rombel" && !existing.rombel_name) patch[kRombel] = rombelName;
-          if (finalScore !== prevScore) patch[kScore] = finalScore;
+          if (nisn && !existing[kNisn]) patch[kNisn] = nisn;
+          if ((!prevRombel || prevRombel === "Tanpa Rombel") && rombelName !== "Tanpa Rombel") {
+            patch[kRombel] = rombelName;
+          }
+          if (Math.abs(finalScore - prevScore) > 0.001) patch[kScore] = finalScore;
+
           if (Object.keys(patch).length > 0) {
             toUpdate.push({ id: existing.id, patch });
           }
@@ -492,9 +505,8 @@ const syncFromERapor = async () => {
         setGrades(refreshedGrades as Grade[]);
       }
 
-      const keysList = Object.keys(trRows[0] || {}).join(", ");
       alert(
-        `Sinkronisasi selesai: ${toInsert.length} baru, ${toUpdate.length} diperbarui (total E-Rapor: ${trRows.length}). Kolom tr_grades: ${keysList}`
+        `Sinkronisasi selesai: ${toInsert.length} baru, ${toUpdate.length} diperbarui (total E-Rapor: ${trRows.length}).`
       );
     } catch (e: any) {
       alert("Gagal sinkron E-Rapor: " + (e?.message || e));
