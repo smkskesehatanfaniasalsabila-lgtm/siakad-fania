@@ -64,9 +64,7 @@ const ADMIN_GROUPS: MenuGroup[] = [
     label: "Akademik & Penilaian",
     items: [
       { href: "/mapel", label: "Mata Pelajaran", icon: BookOpen },
-      { href: "/jadwal", label: "Jadwal Blok", icon: CalendarDays },
-      { href: "/portal-siswa/guru", label: "Data Guru", icon: UserCheck },
-      { href: "/presensi", label: "Presensi & Jurnal", icon: ClipboardCheck },
+      { href: "/jadwal", label: "Jadwal Blok", icon: CalendarDays },      { href: "/presensi", label: "Presensi & Jurnal", icon: ClipboardCheck },
       { href: "/nilai", label: "E-Rapor", icon: FileSpreadsheet },
       { href: "/nilai/transkrip", label: "Transkrip & Ijazah", icon: GraduationCap },
       { href: "/pkl", label: "PKL / DUDIKA", icon: Briefcase },
@@ -134,6 +132,7 @@ const SISWA_GROUPS: MenuGroup[] = [
       { href: "/portal-siswa/nilai", label: "Nilai E-Rapor (KHS)", icon: Award },
       { href: "/portal-siswa/presensi", label: "Presensi & Kehadiran", icon: CalendarCheck },
       { href: "/jadwal", label: "Jadwal Blok", icon: CalendarDays },
+      { href: "/portal-siswa/guru", label: "Data Guru", icon: UserCheck },
       { href: "/presensi", label: "Presensi & Jurnal", icon: ClipboardCheck },
     ],
   },
