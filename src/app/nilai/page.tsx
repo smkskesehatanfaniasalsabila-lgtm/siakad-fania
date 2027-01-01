@@ -59,6 +59,12 @@ export default function NilaiPage() {
   const [rombel, setRombel] = useState("SEMUA");
   const [selectedAcademicYear, setSelectedAcademicYear] = useState<string>("2026/2027");
   const [selectedSemester, setSelectedSemester] = useState<string>("Genap");
+  const [academicYearOptions, setAcademicYearOptions] = useState<string[]>([
+    "2024/2025",
+    "2025/2026",
+    "2026/2027",
+    "2027/2028",
+  ]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [selectedMapel, setSelectedMapel] = useState("");
   const [allStudents, setAllStudents] = useState<Student[]>([]);
@@ -81,7 +87,9 @@ export default function NilaiPage() {
       if (cfgRes.data) {
         setTahunAjaran(cfgRes.data.tahun_ajaran || "2026/2027");
         setSemester(cfgRes.data.semester || "Genap");
-        setSelectedAcademicYear(cfgRes.data.tahun_ajaran || "2026/2027");
+        const cfgYear = cfgRes.data.tahun_ajaran || "2026/2027";
+        setSelectedAcademicYear(cfgYear);
+        setAcademicYearOptions((prev) => Array.from(new Set([...prev, cfgYear])).sort());
         setSelectedSemester(cfgRes.data.semester || "Genap");
       }
 
@@ -104,6 +112,7 @@ export default function NilaiPage() {
   useEffect(() => {
     if (!selectedMapel) return;
     const loadGrades = async () => {
+      setScores({});
       const { data } = await supabase
         .from("tr_grades")
         .select("student_id, tugas, uts, uas")
@@ -132,6 +141,37 @@ export default function NilaiPage() {
   const activeSubject = subjects.find((m) => m.code === selectedMapel) || { code: "-", name: "-", kktp: 75 };
   const kktp = activeSubject.kktp;
   const periode = `TA ${selectedAcademicYear} • Semester ${selectedSemester}`;
+
+  
+  const shiftAcademicYear = (year: string, delta: number) => {
+    const parts = year.split("/").map((n) => Number(n));
+    if (parts.length === 2 && Number.isFinite(parts[0]) && Number.isFinite(parts[1])) {
+      return `${parts[0] + delta}/${parts[1] + delta}`;
+    }
+    return year;
+  };
+
+  const handleStepPeriod = (direction: "prev" | "next") => {
+    if (direction === "next") {
+      if (selectedSemester === "Ganjil") {
+        setSelectedSemester("Genap");
+      } else {
+        const nextYear = shiftAcademicYear(selectedAcademicYear, 1);
+        setAcademicYearOptions((prev) => Array.from(new Set([...prev, nextYear])).sort());
+        setSelectedAcademicYear(nextYear);
+        setSelectedSemester("Ganjil");
+      }
+    } else {
+      if (selectedSemester === "Genap") {
+        setSelectedSemester("Ganjil");
+      } else {
+        const prevYear = shiftAcademicYear(selectedAcademicYear, -1);
+        setAcademicYearOptions((prev) => Array.from(new Set([...prev, prevYear])).sort());
+        setSelectedAcademicYear(prevYear);
+        setSelectedSemester("Genap");
+      }
+    }
+  };
 
   const handleChangeScore = (studentId: string, field: keyof ScoreEntry, val: string) => {
     const num = Math.max(0, Math.min(100, Number(val) || 0));
@@ -276,17 +316,27 @@ export default function NilaiPage() {
               ))}
             </select>
           </div>
-            {/* Filter Tahun Ajaran & Semester */}
-<div className="flex flex-wrap gap-2">
+            {/* Filter Tahun Ajaran & Semester (Historis & Berikutnya) */}
+<div className="flex flex-wrap items-center gap-2">
+  <button
+    type="button"
+    onClick={() => handleStepPeriod("prev")}
+    className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+    title="Semester sebelumnya"
+  >
+    &larr; Prev
+  </button>
   <select
     value={selectedAcademicYear}
     onChange={(e) => setSelectedAcademicYear(e.target.value)}
     className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
     aria-label="Filter Tahun Ajaran"
   >
-    <option value="2024/2025">TA 2024/2025</option>
-    <option value="2025/2026">TA 2025/2026</option>
-    <option value="2026/2027">TA 2026/2027</option>
+    {academicYearOptions.map((yr) => (
+      <option key={yr} value={yr}>
+        TA {yr}
+      </option>
+    ))}
   </select>
   <select
     value={selectedSemester}
@@ -297,6 +347,25 @@ export default function NilaiPage() {
     <option value="Ganjil">Semester Ganjil</option>
     <option value="Genap">Semester Genap</option>
   </select>
+  <button
+    type="button"
+    onClick={() => handleStepPeriod("next")}
+    className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+    title="Semester berikutnya"
+  >
+    Next &rarr;
+  </button>
+  <span
+    className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+      selectedAcademicYear === tahunAjaran && selectedSemester === semester
+        ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+        : "bg-amber-50 text-amber-700 border border-amber-200"
+    }`}
+  >
+    {selectedAcademicYear === tahunAjaran && selectedSemester === semester
+      ? "Periode Aktif"
+      : "Mode Revisi / Periode Lain"}
+  </span>
 </div>
           <div>
             <label className="block text-[11px] font-semibold text-slate-600 mb-1">
