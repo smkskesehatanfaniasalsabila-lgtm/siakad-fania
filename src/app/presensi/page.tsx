@@ -873,6 +873,7 @@ export default function PresensiPage() {
                           <th className="py-2 px-3 text-center">Alpa</th>
                           <th className="py-2 px-3 text-center">Izin</th>
                           <th className="py-2 px-3 text-center">Sakit</th>
+                        <th className="px-3 py-2 text-right font-semibold text-slate-600">TOTAL</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
