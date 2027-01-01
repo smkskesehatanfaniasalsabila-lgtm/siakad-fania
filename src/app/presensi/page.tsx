@@ -26,6 +26,27 @@ const ROMBELS = [
 ];
 
 export default function PresensiPage() {
+  const [isStudentBlocked, setIsStudentBlocked] = useState(false);
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("siakad_session");
+      const parsed = raw ? JSON.parse(raw) : null;
+      const r = String(parsed?.role || "").toUpperCase();
+      if (r === "SISWA") {
+        setIsStudentBlocked(true);
+        window.location.replace("/portal-siswa/presensi");
+      }
+    } catch {}
+  }, []);
+  if (isStudentBlocked) {
+    return (
+      <div className="p-6 max-w-2xl mx-auto">
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+          Halaman input presensi hanya untuk Admin/Guru. Mengalihkan ke rekap presensi siswa...
+        </div>
+      </div>
+    );
+  }
   const [items, setItems] = useState<Journal[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
