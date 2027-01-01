@@ -45,6 +45,7 @@ export default function PresensiPage() {
   type RosterStudent = { id: string; name: string; nisn?: string | null };
   const [roster, setRoster] = useState<RosterStudent[]>([]);
   const [rosterSearch, setRosterSearch] = useState("");
+  const [availableRombels, setAvailableRombels] = useState<string[]>([]);
   const [attendanceMap, setAttendanceMap] = useState<Record<string, "H" | "S" | "I" | "A">>({});
   const [academicYear, setAcademicYear] = useState("2026/2027");
   const [semesterLabel, setSemesterLabel] = useState("Ganjil");
@@ -76,24 +77,56 @@ export default function PresensiPage() {
   useEffect(() => {
     let active = true;
     async function loadRoster() {
-      const { data } = await supabase
-        .from("user_profiles")
-        .select("id, student_id, full_name, nisn, rombel_name, role")
-        .eq("rombel_name", rombelName);
+      const norm = (v: unknown) =>
+        String(v ?? "")
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, "");
+      const targetNorm = norm(rombelName);
+      const collected: RosterStudent[] = [];
+      const seen = new Set<string>();
+      const foundRombels = new Set<string>();
+
+      const { data: mdData, error: mdErr } = await supabase
+        .from("md_students")
+        .select("*")
+        .limit(2000);
+
+      if (!mdErr && Array.isArray(mdData)) {
+        for (const r of mdData) {
+          const rRombel = String(
+            r?.rombel_name ?? r?.rombel ?? r?.kelas ?? r?.class_name ?? ""
+          ).trim();
+          if (rRombel) foundRombels.add(rRombel);
+          if (targetNorm && norm(rRombel) !== targetNorm) continue;
+
+          const name = String(
+            r?.full_name ?? r?.student_name ?? r?.nama_siswa ?? r?.nama ?? r?.name ?? ""
+          ).trim();
+          if (!name) continue;
+
+          const nisnVal = r?.nisn ?? r?.nis ?? null;
+          const id = String(r?.id ?? r?.student_id ?? nisnVal ?? name).trim();
+          const dedupeKey = String(nisnVal || name).trim().toLowerCase();
+          if (seen.has(dedupeKey)) continue;
+          seen.add(dedupeKey);
+
+          collected.push({
+            id,
+            name,
+            nisn: nisnVal ? String(nisnVal).trim() : null,
+          });
+        }
+      }
+
       if (!active) return;
-      const list: RosterStudent[] = (data || [])
-        .filter((r: any) => !r.role || String(r.role).toLowerCase() === "siswa")
-        .map((r: any) => ({
-          id: String(r.student_id || r.id),
-          name: String(r.full_name || "Siswa").trim(),
-          nisn: r.nisn ?? null,
-        }))
-        .sort((a, b) => a.name.localeCompare(b.name, "id"));
-      setRoster(list);
+      setAvailableRombels(Array.from(foundRombels).sort((a, b) => a.localeCompare(b, "id")));
+      collected.sort((a, b) => a.name.localeCompare(b.name, "id"));
+      setRoster(collected);
+
       const nextMap: Record<string, "H" | "S" | "I" | "A"> = {};
-      for (const s of list) nextMap[s.id] = "H";
+      for (const s of collected) nextMap[s.id] = "H";
       setAttendanceMap(nextMap);
-      setPresentCount(list.length);
+      setPresentCount(collected.length);
       setAbsentCount(0);
     }
     loadRoster();
@@ -463,6 +496,11 @@ export default function PresensiPage() {
                       <tr>
                         <td colSpan={4} className="py-6 text-center text-slate-400">
                           Belum ada siswa terdaftar di rombel {rombelName} (atau jumlah hadir/tidak hadir bisa diisi manual di atas).
+                          {availableRombels.length > 0 && (
+                            <div className="mt-1 text-[11px] text-slate-500">
+                              Rombel terdeteksi di md_students: {availableRombels.join(", ")}
+                            </div>
+                          )}
                         </td>
                       </tr>
                     ) : (
