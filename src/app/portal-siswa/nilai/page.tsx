@@ -130,7 +130,7 @@ export default function NilaiSiswaPage() {
 
   const calcFinalScore = (g: GradeRow) => {
     const direct = g?.final_score ?? g?.nilai_akhir;
-    if (direct !== null && direct !== undefined && direct !== "" && Number.isFinite(Number(direct))) {
+    if (direct !== null && direct !== undefined && String(direct).trim() !== "" && Number.isFinite(Number(direct))) {
       return Number(direct);
     }
     return Math.round(
